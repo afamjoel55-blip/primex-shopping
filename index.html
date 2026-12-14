@@ -480,7 +480,35 @@ const supabaseClient = window.supabase.createClient(
       setTimeout(() => notice.style.display = "none", 2500);
     }
 
+
+async function loadProducts() {
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("id, title, price, image_url, status, category_id, categories(name)")
+    .eq("status", "active");
+
+  if (error) {
+    console.error("Product loading error:", error);
+    showNotice("Could not load database products.");
+    return;
+  }
+
+  if (data && data.length > 0) {
+    const databaseProducts = data.map(p => ({
+      id: p.id,
+      name: p.title,
+      category: p.categories?.name || "Other",
+      price: Number(p.price),
+      image: p.image_url || ""
+    }));
+
+    products.splice(0, products.length, ...databaseProducts);
     renderProducts(products);
+  }
+}
+    
+  renderProducts(products);
+  loadProducts();
   </script>
 </body>
 </html>
