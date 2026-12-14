@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c35">
+  <title>PrimeX Shopping | Shop Beyond Limits</title>
+  <meta name="description" content="Discover phones, fashion, electronics and more at PrimeX Shopping, your online marketplace.">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #101c35;
+      --orange: #ff9f24;
+      --light: #f5f7fb;
+      --muted: #718096;
+      --white: #fff;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--light);
+      color: #202a3b;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { text-decoration: none; color: inherit; }
+
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 10px 6%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    header {
+      background: white;
+      padding: 18px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 12px #0000000c;
+    }
+    .logo {
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+    .logo span { color: var(--orange); }
+    .search {
+      flex: 1;
+      max-width: 520px;
+      display: flex;
+      background: #f1f3f7;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      padding: 13px;
+    }
+    .search button {
+      background: var(--orange);
+      border: 0;
+      padding: 0 20px;
+      font-weight: bold;
+    }
+    .header-actions { display: flex; gap: 16px; align-items: center; }
+    .header-actions button {
+      border: 0;
+      background: white;
+      font-weight: bold;
+      color: var(--navy);
+    }
+    .cart-count {
+      background: var(--orange);
+      border-radius: 20px;
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    .hero {
+      margin: 28px 6%;
+      border-radius: 15px;
+      background: linear-gradient(110deg, #101c35 50%, #243b61);
+      min-height: 310px;
+      padding: 55px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+      overflow: hidden;
+    }
+    .hero-content { max-width: 530px; }
+    .hero small { color: var(--orange); font-weight: bold; letter-spacing: 2px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 52px); margin: 15px 0; }
+    .hero p { color: #d5ddec; line-height: 1.7; }
+    .hero button {
+      margin-top: 25px;
+      padding: 14px 24px;
+      background: var(--orange);
+      border: 0;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .hero-icon { font-size: 115px; }
+
+    .section { margin: 45px 6%; }
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 10px;
+    }
+    .section-heading h2 { color: var(--navy); font-size: 23px; }
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 15px;
+    }
+    .category {
+      background: white;
+      padding: 22px 8px;
+      text-align: center;
+      border-radius: 10px;
+      border: 1px solid #edf0f5;
+      transition: .2s;
+    }
+    .category:hover {
+      border-color: var(--orange);
+      transform: translateY(-3px);
+    }
+    .category div { font-size: 31px; margin-bottom: 10px; }
+    .category strong { font-size: 13px; }
+
+    .filters { display: flex; gap: 9px; flex-wrap: wrap; }
+    .filter {
+      border: 1px solid #e1e5ed;
+      background: white;
+      padding: 9px 15px;
+      border-radius: 25px;
+      font-size: 13px;
+    }
+    .filter.active {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .product {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #edf0f5;
+      transition: .2s;
+    }
+    .product:hover { transform: translateY(-4px); box-shadow: 0 8px 22px #0000000d; }
+    .product img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      background: #eee;
+    }
+    .product-info { padding: 15px; }
+    .product-info small { color: var(--muted); }
+    .product-info h3 { font-size: 15px; margin: 9px 0; }
+    .price { color: var(--navy); font-weight: 900; font-size: 18px; }
+    .add {
+      width: 100%;
+      margin-top: 13px;
+      background: var(--navy);
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      padding: 11px;
+      font-weight: bold;
+    }
+    .add:hover { background: #263f68; }
+
+    .trust {
+      background: white;
+      padding: 30px 6%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      text-align: center;
+    }
+    .trust strong { display: block; margin: 8px; color: var(--navy); }
+    .trust p { color: var(--muted); font-size: 13px; }
+    footer {
+      background: var(--navy);
+      color: white;
+      padding: 40px 6%;
+      text-align: center;
+    }
+    footer p { color: #bdc9dc; margin-top: 12px; font-size: 13px; }
+
+    .cart-panel {
+      display: none;
+      position: fixed;
+      z-index: 30;
+      right: 0;
+      top: 0;
+      height: 100%;
+      width: min(380px, 100%);
+      background: white;
+      box-shadow: -5px 0 30px #0002;
+      padding: 25px;
+      overflow-y: auto;
+    }
+    .cart-panel.open { display: block; }
+    .cart-head { display: flex; justify-content: space-between; margin-bottom: 25px; }
+    .cart-head button { border: 0; background: none; font-size: 24px; }
+    .cart-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .checkout {
+      width: 100%;
+      padding: 13px;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--orange);
+      font-weight: bold;
+    }
+    .empty { color: var(--muted); text-align: center; padding: 30px 0; }
+    .notice {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      display: none;
+      z-index: 50;
+    }
+
+    @media(max-width: 850px) {
+      .categories { grid-template-columns: repeat(3, 1fr); }
+      .products { grid-template-columns: repeat(2, 1fr); }
+      .hero { padding: 35px; }
+      .hero-icon { font-size: 75px; }
+    }
+    @media(max-width: 550px) {
+      .topbar { justify-content: center; }
+      .topbar span:last-child { display: none; }
+      header { flex-wrap: wrap; padding: 14px 5%; gap: 13px; }
+      .logo { font-size: 21px; }
+      .search { order: 3; flex-basis: 100%; max-width: none; }
+      .header-actions { margin-left: auto; }
+      .hero { margin: 18px 4%; padding: 27px 22px; min-height: 270px; }
+      .hero-icon { display: none; }
+      .section { margin: 32px 4%; }
+      .products { gap: 10px; }
+      .product img { height: 135px; }
+      .product-info { padding: 11px; }
+      .product-info h3 { font-size: 13px; }
+      .price { font-size: 16px; }
+      .trust { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span>Welcome to PrimeX Shopping</span>
+    <span>Shop Beyond Limits | Nigeria</span>
+  </div>
+
+  <header>
+    <a href="#" class="logo">PRIME<span>X</span></a>
+
+    <form class="search" id="searchForm">
+      <input id="searchInput" type="search" placeholder="Search for phones, fashion, electronics...">
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="header-actions">
+      <button onclick="showNotice('Customer accounts coming soon!')">Account</button>
+      <button onclick="toggleCart()">Cart <span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <small>WELCOME TO PRIMEX SHOPPING</small>
+      <h1>Shop Beyond Limits.</h1>
+      <p>Discover amazing products from different sellers. From electronics to fashion, find what you need in one place.</p>
+      <button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Explore Products →</button>
+    </div>
+    <div class="hero-icon">🛍️</div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading"><h2>Shop by Category</h2></div>
+    <div class="categories">
+      <button class="category" onclick="filterProducts('Electronics')"><div>📱</div><strong>Electronics</strong></button>
+      <button class="category" onclick="filterProducts('Fashion')"><div>👕</div><strong>Fashion</strong></button>
+      <button class="category" onclick="filterProducts('Shoes')"><div>👟</div><strong>Shoes</strong></button>
+      <button class="category" onclick="filterProducts('Home')"><div>🏠</div><strong>Home</strong></button>
+      <button class="category" onclick="filterProducts('Beauty')"><div>✨</div><strong>Beauty</strong></button>
+      <button class="category" onclick="filterProducts('Accessories')"><div>🎧</div><strong>Accessories</strong></button>
+    </div>
+  </section>
+
+  <section class="section" id="productsSection">
+    <div class="section-heading"><h2>Discover Products</h2></div>
+    <div class="filters">
+      <button class="filter active" onclick="filterProducts('All',this)">All</button>
+      <button class="filter" onclick="filterProducts('Electronics',this)">Electronics</button>
+      <button class="filter" onclick="filterProducts('Fashion',this)">Fashion</button>
+      <button class="filter" onclick="filterProducts('Shoes',this)">Shoes</button>
+      <button class="filter" onclick="filterProducts('Home',this)">Home</button>
+      <button class="filter" onclick="filterProducts('Beauty',this)">Beauty</button>
+      <button class="filter" onclick="filterProducts('Accessories',this)">Accessories</button>
+    </div>
+    <div class="products" id="productGrid"></div>
+  </section>
+
+  <section class="trust">
+    <div><div>🚚</div><strong>Convenient Shopping</strong><p>Discover products from different sellers.</p></div>
+    <div><div>🏪</div><strong>Multiple Sellers</strong><p>A marketplace for buyers and businesses.</p></div>
+    <div><div>💬</div><strong>Customer Support</strong><p>We're here to help with your shopping.</p></div>
+  </section>
+
+  <footer>
+    <div class="logo" style="color:white">PRIME<span>X</span> SHOPPING</div>
+    <p>Shop Beyond Limits.</p>
+    <p>© 2026 PrimeX Shopping. All rights reserved.</p>
+    <p>Contact: support@primexshopping.com (demo address — not active)</p>
+  </footer>
+
+  <aside class="cart-panel" id="cartPanel">
+    <div class="cart-head">
+      <h2>Your Shopping Cart</h2>
+      <button onclick="toggleCart()">×</button>
+    </div>
+    <div id="cartItems"><p class="empty">Your cart is empty.</p></div>
+    <h3 id="cartTotal">Total: ₦0</h3>
+    <button class="checkout" onclick="checkout()">Continue to Order</button>
+  </aside>
+
+  <div class="notice" id="notice"></div>
+
+  <script>
+    const products = [
+      {id:1,name:"Wireless Headphones",category:"Electronics",price:18500,image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"},
+      {id:2,name:"Classic Wrist Watch",category:"Accessories",price:12000,image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"},
+      {id:3,name:"Modern Sneakers",category:"Shoes",price:28000,image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"},
+      {id:4,name:"Stylish Backpack",category:"Fashion",price:15000,image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600"},
+      {id:5,name:"Smart Phone",category:"Electronics",price:125000,image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600"},
+      {id:6,name:"Modern Sunglasses",category:"Accessories",price:9500,image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600"},
+      {id:7,name:"Home Table Lamp",category:"Home",price:22000,image:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600"},
+      {id:8,name:"Beauty Skincare Set",category:"Beauty",price:17500,image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600"}
+    ];
+
+    let cart = [];
+    let currentCategory = "All";
+
+    const money = amount => "₦" + amount.toLocaleString("en-NG");
+
+    function renderProducts(list) {
+      const grid = document.getElementById("productGrid");
+      if (!list.length) {
+        grid.innerHTML = '<p>No products found. Try another search.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(p => `
+        <article class="product">
+          <img src="${p.image}" alt="${p.name}" loading="lazy">
+          <div class="product-info">
+            <small>${p.category}</small>
+            <h3>${p.name}</h3>
+            <div class="price">${money(p.price)}</div>
+            <button class="add" onclick="addToCart(${p.id})">Add to Cart</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function filterProducts(category, button) {
+      currentCategory = category;
+      document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      if (button) button.classList.add("active");
+      else {
+        const match = [...document.querySelectorAll(".filter")].find(b => b.textContent === category);
+        if (match) match.classList.add("active");
+      }
+      renderProducts(category === "All" ? products : products.filter(p => p.category === category));
+      document.getElementById("productsSection").scrollIntoView({behavior:"smooth"});
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const found = products.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+      currentCategory = "Search";
+      document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      renderProducts(found);
+      document.getElementById("productsSection").scrollIntoView({behavior:"smooth"});
+    });
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.quantity++;
+      else cart.push({...product,quantity:1});
+      updateCart();
+      showNotice(product.name + " added to cart!");
+    }
+
+    function updateCart() {
+      document.getElementById("cartCount").textContent = cart.reduce((n,p) => n + p.quantity,0);
+      document.getElementById("cartItems").innerHTML = cart.length ? cart.map(p => `
+        <div class="cart-item">
+          <div><strong>${p.name}</strong><br><small>${p.quantity} × ${money(p.price)}</small></div>
+          <button onclick="removeFromCart(${p.id})">Remove</button>
+        </div>
+      `).join("") : '<p class="empty">Your cart is empty.</p>';
+      const total = cart.reduce((sum,p) => sum + p.price * p.quantity,0);
+      document.getElementById("cartTotal").textContent = "Total: " + money(total);
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(p => p.id !== id);
+      updateCart();
+    }
+
+    function toggleCart() {
+      document.getElementById("cartPanel").classList.toggle("open");
+    }
+
+    function checkout() {
+      if (!cart.length) {
+        showNotice("Please add a product first.");
+        return;
+      }
+      showNotice("Order placement will be connected in our next development stage.");
+    }
+
+    function showNotice(message) {
+      const notice = document.getElementById("notice");
+      notice.textContent = message;
+      notice.style.display = "block";
+      setTimeout(() => notice.style.display = "none", 2500);
+    }
+
+    renderProducts(products);
+  </script>
+</body>
+</html>
