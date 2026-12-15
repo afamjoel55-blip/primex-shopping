@@ -510,5 +510,38 @@ async function loadProducts() {
   renderProducts(products);
   loadProducts();
   </script>
+  <!-- PRIMEX AUTHENTICATION -->
+<div id="authModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; justify-content:center; align-items:center; padding:20px;">
+
+  <div style="background:white; padding:25px; border-radius:14px; width:100%; max-width:400px; color:#222;">
+
+    <h2 id="authTitle">Login to PrimeX</h2>
+
+    <div id="registerFields" style="display:none;">
+      <input id="authName" type="text" placeholder="Full name" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+      <input id="authPhone" type="tel" placeholder="Phone number" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+    </div>
+
+    <input id="authEmail" type="email" placeholder="Email address" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <input id="authPassword" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <button onclick="submitAuth()" style="width:100%;padding:13px;background:#172554;color:white;border:0;border-radius:8px;margin-top:10px;cursor:pointer;">
+      Continue
+    </button>
+
+    <p id="authSwitch" onclick="toggleAuthMode()" style="cursor:pointer;color:#2563eb;margin-top:15px;">
+      Don't have an account? Register
+    </p>
+
+    <p onclick="closeAuth()" style="cursor:pointer;text-align:center;color:#666;">
+      Close
+    </p>
+
+    <p id="authMessage" style="font-size:14px;"></p>
+
+  </div>
+</div>
 </body>
 </html>
