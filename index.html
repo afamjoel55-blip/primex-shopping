@@ -298,7 +298,7 @@
     </form>
 
     <div class="header-actions">
-      <button onclick="openAuth()">Account</button>
+      <button onclick="openAccountDashboard()">Account</button>
       <button onclick="toggleCart()">Cart <span class="cart-count" id="cartCount">0</span></button>
     </div>
   </header>
@@ -592,9 +592,9 @@ async function submitAuth() {
 
       if (error) throw error;
 
-      message.textContent = "Login successful!";
-      closeAuth();
-      showNotice("Welcome back to PrimeX Shopping!");
+message.textContent = "Login successful!";
+closeAuth();
+openAccountDashboard();
     } else {
       const fullName = document.getElementById("authName").value.trim();
       const phone = document.getElementById("authPhone").value.trim();
@@ -621,6 +621,86 @@ async function submitAuth() {
     message.textContent = error.message;
   }
 }
+async function openAccountDashboard() {
+  const { data: { user }, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !user) {
+    openAuth();
+    return;
+  }
+
+  document.getElementById("accountDashboard").style.display = "flex";
+
+  const { data: profile, error: profileError } =
+    await supabaseClient
+      .from("profiles")
+      .select("full_name, phone")
+      .eq("id", user.id)
+      .single();
+
+  document.getElementById("profileName").textContent =
+    profile?.full_name || "Not provided";
+
+  document.getElementById("profileEmail").textContent =
+    user.email || "Not available";
+
+  document.getElementById("profilePhone").textContent =
+    profile?.phone || "Not provided";
+
+  if (profileError) console.error(profileError);
+}
+
+function closeAccountDashboard() {
+  document.getElementById("accountDashboard").style.display = "none";
+}
+
+async function logoutPrimeX() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showNotice(error.message);
+    return;
+  }
+
+  closeAccountDashboard();
+  showNotice("You have logged out successfully.");
+}
 </script>
+  <!-- PRIMEX MY ACCOUNT -->
+<div id="accountDashboard" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:10000; justify-content:center; align-items:center; padding:15px;">
+
+  <div style="background:white; color:#222; width:100%; max-width:450px; max-height:90vh; overflow-y:auto; border-radius:15px; padding:25px;">
+
+    <h2>My PrimeX Account</h2>
+    <p>Manage your account and shopping activities.</p>
+
+    <hr>
+
+    <h3>My Profile</h3>
+    <p><strong>Full name:</strong> <span id="profileName">Loading...</span></p>
+    <p><strong>Email:</strong> <span id="profileEmail">Loading...</span></p>
+    <p><strong>Phone:</strong> <span id="profilePhone">Loading...</span></p>
+
+    <hr>
+
+    <h3>My Activities</h3>
+
+    <button onclick="showNotice('Your order history will be available soon.')" style="width:100%;padding:12px;margin:5px 0;">My Orders</button>
+
+    <button onclick="showNotice('Seller application section coming next.')" style="width:100%;padding:12px;margin:5px 0;">Become a Seller</button>
+
+    <button onclick="showNotice('Seller dashboard coming next.')" style="width:100%;padding:12px;margin:5px 0;">Seller Dashboard</button>
+
+    <button onclick="showNotice('Account settings coming next.')" style="width:100%;padding:12px;margin:5px 0;">Account Settings</button>
+
+    <hr>
+
+    <button onclick="logoutPrimeX()" style="width:100%;padding:12px;background:#b91c1c;color:white;border:0;border-radius:7px;">Logout</button>
+
+    <p onclick="closeAccountDashboard()" style="text-align:center;cursor:pointer;color:#555;margin-top:15px;">Close</p>
+
+  </div>
+</div>
 </body>
 </html>
