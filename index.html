@@ -298,7 +298,7 @@
     </form>
 
     <div class="header-actions">
-      <button onclick="showNotice('Customer accounts coming soon!')">Account</button>
+      <button onclick="openAuth()">Account</button>
       <button onclick="toggleCart()">Cart <span class="cart-count" id="cartCount">0</span></button>
     </div>
   </header>
@@ -543,5 +543,84 @@ async function loadProducts() {
 
   </div>
 </div>
+  <script>
+let authMode = "login";
+
+function openAuth() {
+  document.getElementById("authModal").style.display = "flex";
+}
+
+function closeAuth() {
+  document.getElementById("authModal").style.display = "none";
+}
+
+function toggleAuthMode() {
+  authMode = authMode === "login" ? "register" : "login";
+
+  document.getElementById("authTitle").textContent =
+    authMode === "login" ? "Login to PrimeX" : "Create PrimeX Account";
+
+  document.getElementById("registerFields").style.display =
+    authMode === "register" ? "block" : "none";
+
+  document.getElementById("authSwitch").textContent =
+    authMode === "login"
+      ? "Don't have an account? Register"
+      : "Already have an account? Login";
+
+  document.getElementById("authMessage").textContent = "";
+}
+
+async function submitAuth() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  if (!email || !password) {
+    message.textContent = "Enter your email and password.";
+    return;
+  }
+
+  message.textContent = "Please wait...";
+
+  try {
+    if (authMode === "login") {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      message.textContent = "Login successful!";
+      closeAuth();
+      showNotice("Welcome back to PrimeX Shopping!");
+    } else {
+      const fullName = document.getElementById("authName").value.trim();
+      const phone = document.getElementById("authPhone").value.trim();
+
+      if (!fullName || !phone) {
+        message.textContent = "Enter your full name and phone number.";
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName }
+        }
+      });
+
+      if (error) throw error;
+
+      message.textContent =
+        "Registration successful! Check your email to confirm your account.";
+    }
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+</script>
 </body>
 </html>
