@@ -756,38 +756,28 @@ async function logoutPrimeX() {
 }
 </script>
   <!-- PRIMEX MY ACCOUNT -->
-<div id="accountDashboard" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:10000; justify-content:center; align-items:center; padding:15px;">
+<div id="accountDashboard" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); z-index:10000; justify-content:center; align-items:center; padding:18px;">
+  <div class="primex-account-card" style="background:#fff;color:#202a3b;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;border-radius:16px;padding:26px;box-shadow:0 18px 55px #0003;">
+    <h2 style="font-size:23px;margin:0 0 6px;color:#101c35;">My PrimeX Account</h2>
+    <p style="font-size:14px;color:#718096;margin:0 0 20px;">Manage your account and shopping activities.</p>
 
-  <div style="background:white; color:#222; width:100%; max-width:450px; max-height:90vh; overflow-y:auto; border-radius:15px; padding:25px;">
+    <section style="background:#f5f7fb;border:1px solid #e6eaf1;border-radius:10px;padding:16px;margin-bottom:20px;">
+      <h3 style="font-size:16px;color:#101c35;margin:0 0 12px;">My Profile</h3>
+      <p style="font-size:14px;line-height:1.7;margin:7px 0;"><strong>Full name</strong><br><span id="profileName">Loading...</span></p>
+      <p style="font-size:14px;line-height:1.7;margin:7px 0;"><strong>Email</strong><br><span id="profileEmail">Loading...</span></p>
+      <p style="font-size:14px;line-height:1.7;margin:7px 0 0;"><strong>Phone</strong><br><span id="profilePhone">Loading...</span></p>
+    </section>
 
-    <h2>My PrimeX Account</h2>
-    <p>Manage your account and shopping activities.</p>
+    <h3 style="font-size:16px;color:#101c35;margin:0 0 10px;">My Activities</h3>
+    <div style="display:grid;gap:9px;">
+      <button onclick="showNotice('Your order history will be available soon.')" style="width:100%;padding:12px;border:1px solid #d9dee8;border-radius:8px;background:#fff;text-align:left;">My Orders</button>
+      <button onclick="showNotice('Seller application section coming next.')" style="width:100%;padding:12px;border:1px solid #d9dee8;border-radius:8px;background:#fff;text-align:left;">Become a Seller</button>
+      <button onclick="showNotice('Seller dashboard coming next.')" style="width:100%;padding:12px;border:1px solid #d9dee8;border-radius:8px;background:#fff;text-align:left;">Seller Dashboard</button>
+      <button onclick="openAccountSettings()" style="width:100%;padding:12px;border:0;border-radius:8px;background:#101c35;color:#fff;text-align:left;font-weight:bold;">Account Settings</button>
+    </div>
 
-    <hr>
-
-    <h3>My Profile</h3>
-    <p><strong>Full name:</strong> <span id="profileName">Loading...</span></p>
-    <p><strong>Email:</strong> <span id="profileEmail">Loading...</span></p>
-    <p><strong>Phone:</strong> <span id="profilePhone">Loading...</span></p>
-
-    <hr>
-
-    <h3>My Activities</h3>
-
-    <button onclick="showNotice('Your order history will be available soon.')" style="width:100%;padding:12px;margin:5px 0;">My Orders</button>
-
-    <button onclick="showNotice('Seller application section coming next.')" style="width:100%;padding:12px;margin:5px 0;">Become a Seller</button>
-
-    <button onclick="showNotice('Seller dashboard coming next.')" style="width:100%;padding:12px;margin:5px 0;">Seller Dashboard</button>
-
-   <button onclick="openAccountSettings()" style="width:100%;padding:12px;margin:5px 0;">Account Settings</button>
-
-    <hr>
-
-    <button onclick="logoutPrimeX()" style="width:100%;padding:12px;background:#b91c1c;color:white;border:0;border-radius:7px;">Logout</button>
-
-    <p onclick="closeAccountDashboard()" style="text-align:center;cursor:pointer;color:#555;margin-top:15px;">Close</p>
-
+    <button onclick="logoutPrimeX()" style="width:100%;padding:12px;margin-top:18px;background:#b91c1c;color:#fff;border:0;border-radius:8px;font-weight:bold;">Logout</button>
+    <button onclick="closeAccountDashboard()" style="display:block;margin:12px auto 0;padding:7px 16px;border:0;background:transparent;color:#64748b;cursor:pointer;">Close</button>
   </div>
 </div>
 
