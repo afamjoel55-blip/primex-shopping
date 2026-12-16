@@ -96,6 +96,8 @@ body{background:#edf1f6;color:#17243a}
 .product-info h3{color:#1b2d48;font-size:14px}
 .price{color:#102847}
 @media(max-width:1100px){.home-wrap{padding-left:22px;padding-right:22px}.hero-layout{grid-template-columns:210px minmax(0,1fr)}.promo-stack{display:none}.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ===== PrimeX Admin Centre ===== */
+.admin-action{display:none}.admin-modal{display:none;position:fixed;inset:0;z-index:10020;background:rgba(7,16,31,.82);padding:18px;align-items:center;justify-content:center}.admin-card{width:100%;max-width:900px;max-height:92vh;overflow:auto;background:#f5f7fb;border-radius:16px;box-shadow:0 24px 70px #0005;color:#18263d}.admin-head{background:#101c35;color:#fff;padding:22px 25px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px 16px 0 0}.admin-head small{color:#f3b53b;letter-spacing:1.5px;font-weight:800}.admin-head h2{margin-top:5px;font-size:23px}.admin-head button{border:0;background:#ffffff1c;color:white;border-radius:50%;width:38px;height:38px;font-size:22px}.admin-body{padding:22px}.admin-summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.admin-stat{background:white;border:1px solid #e4e9f1;border-radius:10px;padding:14px 18px;min-width:145px}.admin-stat small{display:block;color:#7b8798;font-size:11px}.admin-stat strong{display:block;font-size:23px;margin-top:5px}.admin-list{display:grid;gap:12px}.admin-application{background:#fff;border:1px solid #e2e7ef;border-radius:12px;padding:17px}.admin-application h3{font-size:16px;margin-bottom:7px}.admin-application p{font-size:13px;color:#647187;line-height:1.55;margin:6px 0}.admin-meta{font-size:11px;color:#8792a2;margin-top:10px}.admin-buttons{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}.admin-buttons button{border:0;border-radius:7px;padding:10px 15px;font-weight:800;font-size:12px}.admin-approve{background:#16834b;color:white}.admin-reject{background:#fff0ef;color:#b42318}.admin-refresh{background:#e8edf5;color:#253650}.admin-message{color:#647187;font-size:13px;line-height:1.5;margin-bottom:14px}.admin-empty{background:#fff;padding:25px;text-align:center;border:1px dashed #cbd4e1;border-radius:10px;color:#718096}
 @media(max-width:760px){
  .topbar{padding:7px 4%;font-size:10px}
  header{padding:12px 4%;gap:12px;flex-wrap:wrap}
@@ -560,6 +562,7 @@ async function openAccountDashboard() {
 
   const dashboard = document.getElementById("accountDashboard");
   dashboard.style.display = "block";
+  checkPrimeXAdminAccess();
 
   const sidebarName = document.getElementById("accountSidebarName");
   const sidebarEmail = document.getElementById("accountSidebarEmail");
@@ -715,6 +718,111 @@ async function submitSellerApplication(event) {
   document.getElementById("sellerStatusBadge").textContent = "PENDING";
 }
 
+// ===== PrimeX Admin Centre: protected seller approval =====
+async function checkPrimeXAdminAccess() {
+  const navButton = document.getElementById("adminNavButton");
+  const sideButton = document.getElementById("adminSideButton");
+  if (navButton) navButton.style.display = "none";
+  if (sideButton) sideButton.style.display = "none";
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) return false;
+  const { data, error } = await supabaseClient.rpc("is_primex_admin");
+  if (error || data !== true) return false;
+  if (navButton) navButton.style.display = "inline-flex";
+  if (sideButton) sideButton.style.display = "flex";
+  return true;
+}
+
+async function openAdminCentre() {
+  const modal = document.getElementById("adminCentreModal");
+  modal.style.display = "flex";
+  document.getElementById("adminCentreMessage").textContent = "Verifying administrator access...";
+  const allowed = await checkPrimeXAdminAccess();
+  if (!allowed) {
+    modal.style.display = "none";
+    showNotice("Admin access is restricted to authorised PrimeX administrators.");
+    return;
+  }
+  await loadAdminApplications();
+}
+
+function closeAdminCentre() {
+  document.getElementById("adminCentreModal").style.display = "none";
+}
+
+async function loadAdminApplications() {
+  const message = document.getElementById("adminCentreMessage");
+  const list = document.getElementById("adminApplicationList");
+  const count = document.getElementById("adminPendingCount");
+  message.textContent = "Loading pending applications...";
+  list.innerHTML = "";
+  const { data, error } = await supabaseClient
+    .from("seller_profiles")
+    .select("user_id, store_name, description, status, created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
+  if (error) {
+    count.textContent = "—";
+    message.textContent = "Could not load applications: " + error.message + ". Check that the admin SELECT policy is enabled.";
+    return;
+  }
+  const applications = data || [];
+  count.textContent = String(applications.length);
+  message.textContent = applications.length
+    ? "Review each store carefully before approving it. Approval enables the seller stage; it does not publish products automatically."
+    : "There are currently no pending seller applications.";
+  if (!applications.length) {
+    list.innerHTML = '<div class="admin-empty">All caught up. No pending applications.</div>';
+    return;
+  }
+  applications.forEach(app => {
+    const card = document.createElement("article");
+    card.className = "admin-application";
+    const title = document.createElement("h3");
+    title.textContent = app.store_name || "Unnamed store";
+    const desc = document.createElement("p");
+    desc.textContent = app.description || "No store description provided.";
+    const meta = document.createElement("div");
+    meta.className = "admin-meta";
+    meta.textContent = "Seller account: " + app.user_id + (app.created_at ? " • Applied: " + new Date(app.created_at).toLocaleString() : "");
+    const actions = document.createElement("div");
+    actions.className = "admin-buttons";
+    const approve = document.createElement("button");
+    approve.className = "admin-approve";
+    approve.textContent = "✓ Approve seller";
+    approve.onclick = () => updateSellerApplication(app.user_id, "approved", approve, reject);
+    const reject = document.createElement("button");
+    reject.className = "admin-reject";
+    reject.textContent = "✕ Reject application";
+    reject.onclick = () => updateSellerApplication(app.user_id, "rejected", reject, approve);
+    actions.append(approve, reject);
+    card.append(title, desc, meta, actions);
+    list.appendChild(card);
+  });
+}
+
+async function updateSellerApplication(userId, newStatus, clickedButton, otherButton) {
+  const action = newStatus === "approved" ? "approve" : "reject";
+  if (!confirm("Are you sure you want to " + action + " this seller application?")) return;
+  clickedButton.disabled = true;
+  otherButton.disabled = true;
+  clickedButton.textContent = "Saving...";
+  const { error } = await supabaseClient
+    .from("seller_profiles")
+    .update({ status: newStatus })
+    .eq("user_id", userId)
+    .eq("status", "pending");
+  if (error) {
+    showNotice("Could not update application: " + error.message);
+    clickedButton.disabled = false;
+    otherButton.disabled = false;
+    clickedButton.textContent = newStatus === "approved" ? "✓ Approve seller" : "✕ Reject application";
+    return;
+  }
+  showNotice(newStatus === "approved" ? "Seller application approved." : "Seller application rejected.");
+  await loadAdminApplications();
+}
+
 </script>
   <!-- PRIMEX PREMIUM ACCOUNT DASHBOARD -->
 <div id="accountDashboard" class="account-shell">
@@ -724,7 +832,7 @@ async function submitSellerApplication(event) {
     <form class="account-search" onsubmit="event.preventDefault();closeAccountDashboard();document.getElementById('searchInput').focus();"><input type="search" placeholder="Search for products, brands and stores..."><button type="submit">Search</button></form>
     <div class="account-head-links"><button onclick="showNotice('Wishlist will be available in a later development stage.')">♡ Wishlist</button><button onclick="closeAccountDashboard();toggleCart()">🛒 Cart</button></div>
   </div>
-  <nav class="account-nav"><button onclick="closeAccountDashboard()">☰ All Categories</button><button onclick="closeAccountDashboard()">Home</button><button onclick="showNotice('Deals section coming soon.')">Deals</button><button onclick="showNotice('Best sellers section coming soon.')">Best Sellers</button><button onclick="showNotice('New arrivals section coming soon.')">New Arrivals</button><button onclick="openSellerCentre()">Seller Centre</button><button onclick="showNotice('Help Centre coming soon.')">Help</button></nav>
+  <nav class="account-nav"><button onclick="closeAccountDashboard()">☰ All Categories</button><button onclick="closeAccountDashboard()">Home</button><button onclick="showNotice('Deals section coming soon.')">Deals</button><button onclick="showNotice('Best sellers section coming soon.')">Best Sellers</button><button onclick="showNotice('New arrivals section coming soon.')">New Arrivals</button><button onclick="openSellerCentre()">Seller Centre</button><button id="adminNavButton" class="admin-action" onclick="openAdminCentre()">Admin Centre</button><button onclick="showNotice('Help Centre coming soon.')">Help</button></nav>
   <div class="account-layout">
     <aside class="account-sidebar">
       <div class="account-user"><div class="account-avatar" id="accountAvatar">A</div><div><strong id="accountSidebarName">My Account</strong><small id="accountSidebarEmail">Loading account...</small><span class="account-verified">✓ Account Member</span></div></div>
@@ -734,6 +842,7 @@ async function submitSellerApplication(event) {
         <button onclick="showNotice('Wishlist will be available soon.')">♡ My Wishlist</button>
         <button onclick="openSellerCentre()">▤ Become a Seller</button>
         <button onclick="openSellerCentre()">▥ Seller Dashboard</button>
+        <button id="adminSideButton" class="admin-action" onclick="openAdminCentre()">🛡 Admin Centre</button>
         <button onclick="openAccountSettings()">⚙ Account Settings</button>
         <button onclick="showNotice('Customer support section coming soon.')">☏ Help Centre</button>
         <button class="logout" onclick="logoutPrimeX()">⇥ Log Out</button>
@@ -788,6 +897,19 @@ async function submitSellerApplication(event) {
       <p id="sellerStatusDetails" style="color:#657187;font-size:14px;line-height:1.6;margin-top:8px;"></p>
     </div>
     <p style="font-size:11px;color:#8993a3;line-height:1.5;margin-top:18px;">PrimeX will never ask you to pay a personal account to apply to become a seller.</p>
+  </div>
+</div>
+
+<!-- PRIMEX ADMIN CENTRE -->
+<div id="adminCentreModal" class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminCentreTitle">
+  <div class="admin-card">
+    <div class="admin-head"><div><small>PRIMEX MARKETPLACE • CONTROL PANEL</small><h2 id="adminCentreTitle">Seller Applications</h2></div><button onclick="closeAdminCentre()" aria-label="Close">×</button></div>
+    <div class="admin-body">
+      <div class="admin-summary"><div class="admin-stat"><small>Pending applications</small><strong id="adminPendingCount">—</strong></div><div class="admin-stat"><small>Admin access</small><strong style="font-size:16px;color:#16834b">Verified</strong></div></div>
+      <p id="adminCentreMessage" class="admin-message">Loading seller applications...</p>
+      <div id="adminApplicationList" class="admin-list"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="admin-buttons admin-refresh" onclick="loadAdminApplications()" style="background:#e8edf5;color:#253650;border:0;border-radius:7px;padding:11px 16px;font-weight:800">↻ Refresh applications</button></div>
+    </div>
   </div>
 </div>
 
