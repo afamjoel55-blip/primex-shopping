@@ -295,6 +295,100 @@
 @media(max-width:700px){.account-layout{width:100%;max-width:100%;}.account-topline{display:none}.account-header{padding:13px 4%;flex-wrap:wrap;gap:12px}.account-brand{font-size:25px}.account-search{order:3;flex-basis:100%;max-width:none}.account-head-links{gap:12px}.account-nav{overflow-x:auto;gap:20px;padding:0 4%;white-space:nowrap}.account-layout{display:block;padding:12px 3%}.account-sidebar{min-height:0;margin-bottom:13px}.account-user{display:flex;align-items:center;text-align:left;gap:12px;padding:13px}.account-avatar{width:48px;height:48px;flex:0 0 48px;margin:0;font-size:22px}.account-user small{font-size:11px}.account-verified{margin-top:5px}.account-menu{display:flex;overflow-x:auto;padding:0 5px}.account-menu button{width:auto;white-space:nowrap;padding:12px;font-size:12px}.account-menu .logout{border:0;margin:0}.account-welcome{padding:25px 22px;min-height:180px}.account-welcome:after{font-size:42px;right:4%;bottom:12px;opacity:.45}.account-welcome h1{font-size:25px;max-width:75%}.account-welcome p{font-size:13px;max-width:80%}.account-stats{gap:8px}.account-stat{padding:12px;gap:9px}.account-stat-icon{width:40px;height:40px;flex-basis:40px;font-size:19px}.account-stat strong{font-size:16px}.account-orderline{grid-template-columns:1fr}.account-orderpic{display:none}.account-step{font-size:10px}.account-step i{width:32px;height:32px}.account-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-service{padding:12px;gap:8px}.account-help{align-items:flex-start;flex-direction:column}}
 @media(max-width:390px){.account-stats{grid-template-columns:1fr 1fr}.account-service-grid{grid-template-columns:1fr}}
 
+  
+/* ===== PrimeX premium storefront refresh ===== */
+:root{
+  --navy:#101c35;--orange:#f5a623;--light:#f5f6f8;--muted:#748094;--white:#fff;
+  --ink:#172238;--line:#e8ebf0;--gold:#d99a22;
+}
+body{font-family:Inter,Arial,sans-serif;background:#f6f7f9;color:var(--ink);line-height:1.45}
+.topbar{background:#101c35;color:#dce4f0;padding:9px 5.5%;font-size:11px;letter-spacing:.2px}
+header{padding:17px 5.5%;gap:34px;background:#fff;box-shadow:0 3px 18px #15213a0b}
+.logo{font-size:29px;letter-spacing:-1.3px}
+.search{max-width:660px;border:1px solid #e6e9ef;border-radius:7px;background:#f7f8fa}
+.search input{padding:14px 17px;font-size:14px}
+.search button{padding:0 25px;background:#f5a623;color:#172238}
+.header-actions{gap:22px}
+.header-actions button{font-size:14px}
+.cart-count{margin-left:4px}
+.hero{
+  margin:25px 5.5% 0;border-radius:12px;min-height:340px;padding:48px 5.5%;
+  background:linear-gradient(105deg,#0d1930 0%,#172b4b 62%,#253d60 100%);
+  position:relative;isolation:isolate
+}
+.hero:after{content:"";position:absolute;z-index:-1;width:390px;height:390px;border:1px solid #ffffff18;border-radius:50%;right:8%;top:-90px;box-shadow:0 0 0 38px #ffffff08,0 0 0 78px #ffffff05}
+.hero-content{max-width:560px}
+.hero small{font-size:11px;letter-spacing:2.5px;color:#f5b63d}
+.hero h1{font-size:clamp(35px,4.8vw,57px);line-height:1.08;letter-spacing:-1.7px;margin:16px 0}
+.hero p{font-size:15px;max-width:470px;color:#d4dceb;line-height:1.8}
+.hero button{padding:14px 23px;border-radius:5px;background:#f5a623;color:#172238;font-size:14px;transition:.2s}
+.hero button:hover{background:#ffb83e;transform:translateY(-2px)}
+.hero-icon{font-size:104px;filter:drop-shadow(0 15px 20px #0005);margin-right:5%}
+.section{margin:38px 5.5%}
+.section-heading{margin-bottom:17px}
+.section-heading h2{font-size:22px;letter-spacing:-.4px}
+.categories{grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+.category{border:1px solid #e9ecf1;border-radius:8px;padding:19px 8px;background:#fff;transition:.2s}
+.category:hover{border-color:#e2ad4b;transform:translateY(-3px);box-shadow:0 8px 20px #18243a0b}
+.category div{font-size:28px;margin-bottom:8px}
+.category strong{font-size:12px;color:#26344b}
+.filters{margin-bottom:17px}
+.filter{border-radius:5px;padding:9px 15px;font-size:12px;color:#48556a}
+.filter.active{background:#101c35;border-color:#101c35}
+.products{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.product{border:1px solid #e9ecf1;border-radius:8px;transition:.22s}
+.product:hover{transform:translateY(-4px);box-shadow:0 12px 25px #17223812}
+.product img{height:190px;object-fit:contain;padding:12px;background:#fff}
+.product-info{padding:14px}
+.product-info small{font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+.product-info h3{font-size:14px;font-weight:600;min-height:38px;color:#1e2b40}
+.price{font-size:17px;color:#101c35}
+.add{background:#101c35;border-radius:5px;padding:11px;font-size:12px;letter-spacing:.2px}
+.add:hover{background:#263d60}
+.trust{margin-top:52px;padding:32px 5.5%;background:#fff;border-top:1px solid #edf0f4;border-bottom:1px solid #edf0f4}
+.trust>div{padding:7px}
+.trust>div>div{font-size:25px}
+.trust strong{font-size:13px;margin:7px;color:#172238}
+.trust p{font-size:12px}
+footer{background:#101c35;padding:38px 5.5%}
+footer .logo{font-size:24px}
+footer p{font-size:12px}
+.cart-panel{border-left:1px solid #e8ebf0}
+.checkout{background:#f5a623;color:#172238}
+.notice{font-size:13px;box-shadow:0 8px 24px #0002}
+@media(max-width:850px){
+  .categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{padding:36px}
+}
+@media(max-width:550px){
+  .topbar{padding:8px 4%;font-size:10px}
+  header{padding:13px 4%;gap:12px}
+  .logo{font-size:23px}
+  .header-actions{gap:14px}
+  .header-actions button{font-size:13px}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .search input{padding:12px;font-size:13px}
+  .search button{padding:0 17px;font-size:12px}
+  .hero{margin:15px 4% 0;padding:29px 23px;min-height:260px;border-radius:9px}
+  .hero h1{font-size:35px}
+  .hero p{font-size:13px;line-height:1.7}
+  .hero-icon{display:none}
+  .section{margin:30px 4%}
+  .section-heading h2{font-size:19px}
+  .categories{gap:9px}
+  .category{padding:15px 5px}
+  .category div{font-size:25px}
+  .category strong{font-size:11px}
+  .products{gap:10px}
+  .product img{height:145px;padding:8px}
+  .product-info{padding:10px}
+  .product-info h3{font-size:12px;min-height:34px}
+  .price{font-size:15px}
+  .add{padding:10px 6px;font-size:11px}
+  .trust{grid-template-columns:1fr;padding:25px 5%}
+}
+
   </style>
 </head>
 <body>
@@ -320,16 +414,16 @@
 
   <section class="hero">
     <div class="hero-content">
-      <small>WELCOME TO PRIMEX SHOPPING</small>
-      <h1>Shop Beyond Limits.</h1>
-      <p>Discover amazing products from different sellers. From electronics to fashion, find what you need in one place.</p>
-      <button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Explore Products →</button>
+      <small>THE PRIMEX MARKETPLACE</small>
+      <h1>Everything you need. All in one place.</h1>
+      <p>Discover quality products from trusted marketplace sellers. Explore electronics, fashion, home essentials and more — all in one place.</p>
+      <button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Explore the Marketplace&nbsp; →</button>
     </div>
-    <div class="hero-icon">🛍️</div>
+    <div class="hero-icon" aria-hidden="true">🛍️</div>
   </section>
 
   <section class="section">
-    <div class="section-heading"><h2>Shop by Category</h2></div>
+    <div class="section-heading"><h2>Explore Categories</h2></div>
     <div class="categories">
       <button class="category" onclick="filterProducts('Electronics')"><div>📱</div><strong>Electronics</strong></button>
       <button class="category" onclick="filterProducts('Fashion')"><div>👕</div><strong>Fashion</strong></button>
@@ -341,7 +435,7 @@
   </section>
 
   <section class="section" id="productsSection">
-    <div class="section-heading"><h2>Discover Products</h2></div>
+    <div class="section-heading"><h2>Discover Products</h2><span style="font-size:12px;color:#748094">Find something you’ll love</span></div>
     <div class="filters">
       <button class="filter active" onclick="filterProducts('All',this)">All</button>
       <button class="filter" onclick="filterProducts('Electronics',this)">Electronics</button>
@@ -355,9 +449,9 @@
   </section>
 
   <section class="trust">
-    <div><div>🚚</div><strong>Convenient Shopping</strong><p>Discover products from different sellers.</p></div>
-    <div><div>🏪</div><strong>Multiple Sellers</strong><p>A marketplace for buyers and businesses.</p></div>
-    <div><div>💬</div><strong>Customer Support</strong><p>We're here to help with your shopping.</p></div>
+    <div><div>🚚</div><strong>Easy Shopping</strong><p>Find what you need from one marketplace.</p></div>
+    <div><div>🏪</div><strong>Marketplace Variety</strong><p>Explore products from different sellers.</p></div>
+    <div><div>💬</div><strong>Support When You Need It</strong><p>Help and guidance for your shopping journey.</p></div>
   </section>
 
   <footer>
