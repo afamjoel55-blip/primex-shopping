@@ -621,6 +621,94 @@ openAccountDashboard();
     message.textContent = error.message;
   }
 }
+async function openAccountSettings() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    openAuth();
+    return;
+  }
+
+  const { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("full_name, phone")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    showNotice("Could not load your profile: " + error.message);
+    return;
+  }
+
+  document.getElementById("settingsFullName").value = profile?.full_name || "";
+  document.getElementById("settingsPhone").value = profile?.phone || "";
+  document.getElementById("accountSettingsModal").style.display = "flex";
+}
+
+function closeAccountSettings() {
+  document.getElementById("accountSettingsModal").style.display = "none";
+}
+
+async function saveAccountProfile() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    showNotice("Please log in again.");
+    openAuth();
+    return;
+  }
+
+  const fullName = document.getElementById("settingsFullName").value.trim();
+  const phone = document.getElementById("settingsPhone").value.trim();
+
+  if (!fullName) {
+    showNotice("Please enter your full name.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .update({ full_name: fullName, phone: phone || null })
+    .eq("id", user.id);
+
+  if (error) {
+    showNotice("Could not save profile: " + error.message);
+    return;
+  }
+
+  document.getElementById("profileName").textContent = fullName;
+  document.getElementById("profilePhone").textContent = phone || "Not provided";
+  showNotice("Your profile has been updated.");
+}
+
+async function changeAccountPassword() {
+  const newPassword = document.getElementById("settingsNewPassword").value;
+  const confirmPassword = document.getElementById("settingsConfirmPassword").value;
+
+  if (newPassword.length < 6) {
+    showNotice("Your new password must be at least 6 characters.");
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    showNotice("The passwords do not match.");
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+
+  if (error) {
+    showNotice("Could not change password: " + error.message);
+    return;
+  }
+
+  document.getElementById("settingsNewPassword").value = "";
+  document.getElementById("settingsConfirmPassword").value = "";
+  showNotice("Your password has been changed successfully.");
+}
+
 async function openAccountDashboard() {
   const { data: { user }, error } =
     await supabaseClient.auth.getUser();
@@ -700,6 +788,34 @@ async function logoutPrimeX() {
 
     <p onclick="closeAccountDashboard()" style="text-align:center;cursor:pointer;color:#555;margin-top:15px;">Close</p>
 
+  </div>
+</div>
+
+<!-- PRIMEX ACCOUNT SETTINGS -->
+<div id="accountSettingsModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10001;justify-content:center;align-items:center;padding:15px;">
+  <div style="background:white;color:#222;width:100%;max-width:450px;max-height:90vh;overflow-y:auto;border-radius:15px;padding:25px;">
+    <h2>Account Settings</h2>
+    <p style="margin:8px 0 18px;">Update your profile details or change your password.</p>
+
+    <h3>Personal Information</h3>
+    <label for="settingsFullName">Full name</label>
+    <input id="settingsFullName" type="text" autocomplete="name" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+
+    <label for="settingsPhone">Phone number</label>
+    <input id="settingsPhone" type="tel" autocomplete="tel" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+
+    <button onclick="saveAccountProfile()" style="width:100%;padding:12px;background:#172554;color:white;border:0;border-radius:7px;">Save Profile</button>
+
+    <hr style="margin:22px 0;">
+    <h3>Change Password</h3>
+    <label for="settingsNewPassword">New password</label>
+    <input id="settingsNewPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+
+    <label for="settingsConfirmPassword">Confirm new password</label>
+    <input id="settingsConfirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+
+    <button onclick="changeAccountPassword()" style="width:100%;padding:12px;background:#15803d;color:white;border:0;border-radius:7px;">Change Password</button>
+    <button onclick="closeAccountSettings()" style="width:100%;padding:12px;margin-top:12px;border:1px solid #ccc;border-radius:7px;background:#f3f4f6;">Close</button>
   </div>
 </div>
 </body>
