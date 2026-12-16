@@ -610,6 +610,111 @@ async function logoutPrimeX() {
   closeAccountDashboard();
   showNotice("You have logged out successfully.");
 }
+
+
+// ===== PrimeX Seller Centre: application and status =====
+async function openSellerCentre() {
+  const modal = document.getElementById("sellerCentreModal");
+  const form = document.getElementById("sellerApplicationForm");
+  const statusBox = document.getElementById("sellerApplicationStatus");
+  const submitButton = document.getElementById("sellerApplyButton");
+  statusBox.style.display = "none";
+  form.style.display = "block";
+  submitButton.disabled = false;
+  submitButton.textContent = "Submit application";
+
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) { openAuth(); return; }
+
+  modal.style.display = "flex";
+  document.getElementById("sellerApplicationMessage").textContent = "Checking your application...";
+  submitButton.disabled = true;
+
+  const { data, error } = await supabaseClient
+    .from("seller_profiles")
+    .select("store_name, description, status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    document.getElementById("sellerApplicationMessage").textContent =
+      "We couldn't check your application: " + error.message;
+    submitButton.disabled = false;
+    return;
+  }
+
+  if (data) {
+    form.style.display = "none";
+    statusBox.style.display = "block";
+    const status = (data.status || "pending").toLowerCase();
+    const details = status === "approved"
+      ? "Your seller account is approved. Seller dashboard access will be enabled in the next stage."
+      : status === "rejected"
+        ? "Your application was not approved. Please contact PrimeX support for guidance."
+        : "Your application has been received and is waiting for admin approval.";
+    document.getElementById("sellerStatusTitle").textContent =
+      status === "approved" ? "Seller application approved" : status === "rejected" ? "Application not approved" : "Application under review";
+    document.getElementById("sellerStatusDetails").textContent = details;
+    document.getElementById("sellerStatusStore").textContent = data.store_name || "Your store";
+    document.getElementById("sellerStatusBadge").textContent = status.toUpperCase();
+  } else {
+    document.getElementById("sellerApplicationMessage").textContent =
+      "Create your store application. Our team will review it before you can list products.";
+    submitButton.disabled = false;
+  }
+}
+
+function closeSellerCentre() {
+  document.getElementById("sellerCentreModal").style.display = "none";
+}
+
+async function submitSellerApplication(event) {
+  event.preventDefault();
+  const button = document.getElementById("sellerApplyButton");
+  const message = document.getElementById("sellerApplicationMessage");
+  const storeName = document.getElementById("sellerStoreName").value.trim();
+  const description = document.getElementById("sellerStoreDescription").value.trim();
+  if (storeName.length < 3) { message.textContent = "Store name must be at least 3 characters."; return; }
+  if (description.length < 20) { message.textContent = "Please describe your store in at least 20 characters."; return; }
+
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) { message.textContent = "Please log in again."; openAuth(); return; }
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "Sending your application securely...";
+
+  const { data: existing, error: checkError } = await supabaseClient
+    .from("seller_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (checkError) {
+    message.textContent = "Could not check existing application: " + checkError.message;
+    button.disabled = false; button.textContent = "Submit application"; return;
+  }
+  if (existing) {
+    message.textContent = "An application already exists for this account. Open Seller Centre to check its status.";
+    button.disabled = false; button.textContent = "Submit application"; return;
+  }
+
+  const { error } = await supabaseClient.from("seller_profiles").insert({
+    user_id: user.id,
+    store_name: storeName,
+    description: description,
+    status: "pending"
+  });
+
+  if (error) {
+    message.textContent = "Application could not be submitted: " + error.message;
+    button.disabled = false; button.textContent = "Submit application"; return;
+  }
+
+  document.getElementById("sellerApplicationForm").style.display = "none";
+  document.getElementById("sellerApplicationStatus").style.display = "block";
+  document.getElementById("sellerStatusTitle").textContent = "Application submitted";
+  document.getElementById("sellerStatusDetails").textContent = "Thanks for applying. Your application is now pending admin approval. You cannot upload products until your store is approved.";
+  document.getElementById("sellerStatusStore").textContent = storeName;
+  document.getElementById("sellerStatusBadge").textContent = "PENDING";
+}
+
 </script>
   <!-- PRIMEX PREMIUM ACCOUNT DASHBOARD -->
 <div id="accountDashboard" class="account-shell">
@@ -619,7 +724,7 @@ async function logoutPrimeX() {
     <form class="account-search" onsubmit="event.preventDefault();closeAccountDashboard();document.getElementById('searchInput').focus();"><input type="search" placeholder="Search for products, brands and stores..."><button type="submit">Search</button></form>
     <div class="account-head-links"><button onclick="showNotice('Wishlist will be available in a later development stage.')">♡ Wishlist</button><button onclick="closeAccountDashboard();toggleCart()">🛒 Cart</button></div>
   </div>
-  <nav class="account-nav"><button onclick="closeAccountDashboard()">☰ All Categories</button><button onclick="closeAccountDashboard()">Home</button><button onclick="showNotice('Deals section coming soon.')">Deals</button><button onclick="showNotice('Best sellers section coming soon.')">Best Sellers</button><button onclick="showNotice('New arrivals section coming soon.')">New Arrivals</button><button onclick="showNotice('Seller Centre coming soon.')">Seller Centre</button><button onclick="showNotice('Help Centre coming soon.')">Help</button></nav>
+  <nav class="account-nav"><button onclick="closeAccountDashboard()">☰ All Categories</button><button onclick="closeAccountDashboard()">Home</button><button onclick="showNotice('Deals section coming soon.')">Deals</button><button onclick="showNotice('Best sellers section coming soon.')">Best Sellers</button><button onclick="showNotice('New arrivals section coming soon.')">New Arrivals</button><button onclick="openSellerCentre()">Seller Centre</button><button onclick="showNotice('Help Centre coming soon.')">Help</button></nav>
   <div class="account-layout">
     <aside class="account-sidebar">
       <div class="account-user"><div class="account-avatar" id="accountAvatar">A</div><div><strong id="accountSidebarName">My Account</strong><small id="accountSidebarEmail">Loading account...</small><span class="account-verified">✓ Account Member</span></div></div>
@@ -627,8 +732,8 @@ async function logoutPrimeX() {
         <button class="active" onclick="showAccountHome()">⌂ Dashboard</button>
         <button onclick="showNotice('Your order history will be available soon.')">▣ My Orders</button>
         <button onclick="showNotice('Wishlist will be available soon.')">♡ My Wishlist</button>
-        <button onclick="showNotice('Seller application section coming next.')">▤ Become a Seller</button>
-        <button onclick="showNotice('Seller dashboard coming next.')">▥ Seller Dashboard</button>
+        <button onclick="openSellerCentre()">▤ Become a Seller</button>
+        <button onclick="openSellerCentre()">▥ Seller Dashboard</button>
         <button onclick="openAccountSettings()">⚙ Account Settings</button>
         <button onclick="showNotice('Customer support section coming soon.')">☏ Help Centre</button>
         <button class="logout" onclick="logoutPrimeX()">⇥ Log Out</button>
@@ -639,12 +744,12 @@ async function logoutPrimeX() {
       <section class="account-stats">
         <div class="account-stat"><div class="account-stat-icon">▣</div><div><small>Total Orders</small><strong>—</strong><a onclick="showNotice('Your order history will be available soon.')">View Orders →</a></div></div>
         <div class="account-stat"><div class="account-stat-icon">♡</div><div><small>Wishlist Items</small><strong>—</strong><a onclick="showNotice('Wishlist will be available soon.')">View Wishlist →</a></div></div>
-        <div class="account-stat"><div class="account-stat-icon">▤</div><div><small>My Store</small><strong style="font-size:15px">Not Active</strong><a onclick="showNotice('Seller application section coming next.')">Apply Now →</a></div></div>
+        <div class="account-stat"><div class="account-stat-icon">▤</div><div><small>My Store</small><strong style="font-size:15px">Not Active</strong><a onclick="openSellerCentre()">Apply Now →</a></div></div>
         <div class="account-stat"><div class="account-stat-icon">▰</div><div><small>Wallet Balance</small><strong>₦0.00</strong><a onclick="showNotice('Wallet feature is not active yet.')">Wallet details →</a></div></div>
       </section>
       <div class="account-midgrid">
         <section class="account-panel"><h2>🚚 &nbsp;Order Tracking</h2><div class="account-orderline"><div class="account-orderpic">📦</div><div class="account-steps"><div class="account-step done"><i>✓</i>Order Placed</div><div class="account-step"><i>▣</i>Processing</div><div class="account-step"><i>🚚</i>Shipped</div><div class="account-step"><i>✓</i>Delivered</div></div></div><p style="font-size:12px;color:#7b8495;margin-top:15px">Your order updates will appear here when orders are enabled.</p></section>
-        <section class="account-panel account-seller"><div><h2>Become a Seller<br>Grow Your Business on PrimeX</h2><button onclick="showNotice('Seller application section coming next.')">Apply Now →</button></div><div style="font-size:65px">🏪</div></section>
+        <section class="account-panel account-seller"><div><h2>Become a Seller<br>Grow Your Business on PrimeX</h2><button onclick="openSellerCentre()">Apply Now →</button></div><div style="font-size:65px">🏪</div></section>
       </div>
       <section class="account-panel account-services"><h2>⚙ &nbsp;Account Services</h2><div class="account-service-grid">
         <button class="account-service" onclick="openAccountSettings()"><span style="font-size:25px">👤</span><span><b>My Profile</b><small>View and edit your details</small></span></button>
@@ -656,6 +761,33 @@ async function logoutPrimeX() {
       </div></section>
       <section class="account-help"><div><strong>Need Help?</strong><p style="color:#68758a;font-size:13px;margin-top:5px">Our support section is being prepared.</p></div><button onclick="showNotice('Customer support is not connected yet.')">Contact Support →</button></section>
     </main>
+  </div>
+</div>
+
+
+<!-- PRIMEX SELLER CENTRE -->
+<div id="sellerCentreModal" style="display:none;position:fixed;inset:0;background:rgba(8,18,35,.78);z-index:10002;justify-content:center;align-items:center;padding:16px;">
+  <div style="background:#fff;color:#172033;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px;padding:25px;box-shadow:0 20px 60px #0004;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+      <div><small style="color:#b77913;font-weight:800;letter-spacing:1px;">PRIMEX MARKETPLACE</small><h2 style="margin-top:5px;">Seller Centre</h2></div>
+      <button onclick="closeSellerCentre()" aria-label="Close" style="border:0;background:#eef1f5;border-radius:50%;width:36px;height:36px;font-size:21px;">×</button>
+    </div>
+    <p style="color:#657187;font-size:14px;line-height:1.6;margin:10px 0 18px;">Apply to open your store on PrimeX. Every application is reviewed before selling is enabled.</p>
+    <form id="sellerApplicationForm" onsubmit="submitSellerApplication(event)">
+      <label for="sellerStoreName" style="display:block;font-weight:700;font-size:13px;margin:12px 0 6px;">Store name</label>
+      <input id="sellerStoreName" required minlength="3" maxlength="80" placeholder="e.g. PrimeX Gadgets" style="width:100%;padding:13px;border:1px solid #cfd6e1;border-radius:8px;">
+      <label for="sellerStoreDescription" style="display:block;font-weight:700;font-size:13px;margin:14px 0 6px;">What will your store sell?</label>
+      <textarea id="sellerStoreDescription" required minlength="20" maxlength="600" rows="4" placeholder="Tell us about your products and store..." style="width:100%;padding:13px;border:1px solid #cfd6e1;border-radius:8px;resize:vertical;"></textarea>
+      <p id="sellerApplicationMessage" style="font-size:13px;color:#657187;line-height:1.5;margin:12px 0;"></p>
+      <button id="sellerApplyButton" type="submit" style="width:100%;padding:14px;background:#14233d;color:#fff;border:0;border-radius:8px;font-weight:800;">Submit application</button>
+    </form>
+    <div id="sellerApplicationStatus" style="display:none;background:#f5f7fa;border:1px solid #e0e6ef;border-radius:12px;padding:18px;margin-top:12px;">
+      <span id="sellerStatusBadge" style="display:inline-block;padding:6px 10px;border-radius:20px;background:#fff0cf;color:#80540a;font-size:11px;font-weight:800;">PENDING</span>
+      <h3 id="sellerStatusTitle" style="margin:13px 0 7px;">Application under review</h3>
+      <strong id="sellerStatusStore"></strong>
+      <p id="sellerStatusDetails" style="color:#657187;font-size:14px;line-height:1.6;margin-top:8px;"></p>
+    </div>
+    <p style="font-size:11px;color:#8993a3;line-height:1.5;margin-top:18px;">PrimeX will never ask you to pay a personal account to apply to become a seller.</p>
   </div>
 </div>
 
