@@ -9,278 +9,53 @@
   <meta name="description" content="Discover phones, fashion, electronics and more at PrimeX Shopping, your online marketplace.">
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --navy: #101c35;
-      --orange: #ff9f24;
-      --light: #f5f7fb;
-      --muted: #718096;
-      --white: #fff;
-    }
-    body {
-      font-family: Arial, sans-serif;
-      background: var(--light);
-      color: #202a3b;
-    }
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-    a { text-decoration: none; color: inherit; }
-
-    .topbar {
-      background: var(--navy);
-      color: white;
-      padding: 10px 6%;
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-    }
-    header {
-      background: white;
-      padding: 18px 6%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      box-shadow: 0 2px 12px #0000000c;
-    }
-    .logo {
-      font-size: 25px;
-      font-weight: 900;
-      color: var(--navy);
-      white-space: nowrap;
-    }
-    .logo span { color: var(--orange); }
-    .search {
-      flex: 1;
-      max-width: 520px;
-      display: flex;
-      background: #f1f3f7;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .search input {
-      width: 100%;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      padding: 13px;
-    }
-    .search button {
-      background: var(--orange);
-      border: 0;
-      padding: 0 20px;
-      font-weight: bold;
-    }
-    .header-actions { display: flex; gap: 16px; align-items: center; }
-    .header-actions button {
-      border: 0;
-      background: white;
-      font-weight: bold;
-      color: var(--navy);
-    }
-    .cart-count {
-      background: var(--orange);
-      border-radius: 20px;
-      padding: 3px 7px;
-      font-size: 11px;
-    }
-
-    .hero {
-      margin: 28px 6%;
-      border-radius: 15px;
-      background: linear-gradient(110deg, #101c35 50%, #243b61);
-      min-height: 310px;
-      padding: 55px;
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 25px;
-      overflow: hidden;
-    }
-    .hero-content { max-width: 530px; }
-    .hero small { color: var(--orange); font-weight: bold; letter-spacing: 2px; }
-    .hero h1 { font-size: clamp(32px, 5vw, 52px); margin: 15px 0; }
-    .hero p { color: #d5ddec; line-height: 1.7; }
-    .hero button {
-      margin-top: 25px;
-      padding: 14px 24px;
-      background: var(--orange);
-      border: 0;
-      border-radius: 6px;
-      font-weight: bold;
-    }
-    .hero-icon { font-size: 115px; }
-
-    .section { margin: 45px 6%; }
-    .section-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      gap: 10px;
-    }
-    .section-heading h2 { color: var(--navy); font-size: 23px; }
-    .categories {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 15px;
-    }
-    .category {
-      background: white;
-      padding: 22px 8px;
-      text-align: center;
-      border-radius: 10px;
-      border: 1px solid #edf0f5;
-      transition: .2s;
-    }
-    .category:hover {
-      border-color: var(--orange);
-      transform: translateY(-3px);
-    }
-    .category div { font-size: 31px; margin-bottom: 10px; }
-    .category strong { font-size: 13px; }
-
-    .filters { display: flex; gap: 9px; flex-wrap: wrap; }
-    .filter {
-      border: 1px solid #e1e5ed;
-      background: white;
-      padding: 9px 15px;
-      border-radius: 25px;
-      font-size: 13px;
-    }
-    .filter.active {
-      background: var(--navy);
-      color: white;
-      border-color: var(--navy);
-    }
-
-    .products {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-    }
-    .product {
-      background: white;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid #edf0f5;
-      transition: .2s;
-    }
-    .product:hover { transform: translateY(-4px); box-shadow: 0 8px 22px #0000000d; }
-    .product img {
-      width: 100%;
-      height: 175px;
-      object-fit: cover;
-      background: #eee;
-    }
-    .product-info { padding: 15px; }
-    .product-info small { color: var(--muted); }
-    .product-info h3 { font-size: 15px; margin: 9px 0; }
-    .price { color: var(--navy); font-weight: 900; font-size: 18px; }
-    .add {
-      width: 100%;
-      margin-top: 13px;
-      background: var(--navy);
-      color: white;
-      border: 0;
-      border-radius: 6px;
-      padding: 11px;
-      font-weight: bold;
-    }
-    .add:hover { background: #263f68; }
-
-    .trust {
-      background: white;
-      padding: 30px 6%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      text-align: center;
-    }
-    .trust strong { display: block; margin: 8px; color: var(--navy); }
-    .trust p { color: var(--muted); font-size: 13px; }
-    footer {
-      background: var(--navy);
-      color: white;
-      padding: 40px 6%;
-      text-align: center;
-    }
-    footer p { color: #bdc9dc; margin-top: 12px; font-size: 13px; }
-
-    .cart-panel {
-      display: none;
-      position: fixed;
-      z-index: 30;
-      right: 0;
-      top: 0;
-      height: 100%;
-      width: min(380px, 100%);
-      background: white;
-      box-shadow: -5px 0 30px #0002;
-      padding: 25px;
-      overflow-y: auto;
-    }
-    .cart-panel.open { display: block; }
-    .cart-head { display: flex; justify-content: space-between; margin-bottom: 25px; }
-    .cart-head button { border: 0; background: none; font-size: 24px; }
-    .cart-item {
-      padding: 12px 0;
-      border-bottom: 1px solid #eee;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .checkout {
-      width: 100%;
-      padding: 13px;
-      margin-top: 20px;
-      border: 0;
-      border-radius: 6px;
-      background: var(--orange);
-      font-weight: bold;
-    }
-    .empty { color: var(--muted); text-align: center; padding: 30px 0; }
-    .notice {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--navy);
-      color: white;
-      padding: 12px 20px;
-      border-radius: 8px;
-      display: none;
-      z-index: 50;
-    }
-
-    @media(max-width: 850px) {
-      .categories { grid-template-columns: repeat(3, 1fr); }
-      .products { grid-template-columns: repeat(2, 1fr); }
-      .hero { padding: 35px; }
-      .hero-icon { font-size: 75px; }
-    }
-    @media(max-width: 550px) {
-      .topbar { justify-content: center; }
-      .topbar span:last-child { display: none; }
-      header { flex-wrap: wrap; padding: 14px 5%; gap: 13px; }
-      .logo { font-size: 21px; }
-      .search { order: 3; flex-basis: 100%; max-width: none; }
-      .header-actions { margin-left: auto; }
-      .hero { margin: 18px 4%; padding: 27px 22px; min-height: 270px; }
-      .hero-icon { display: none; }
-      .section { margin: 32px 4%; }
-      .products { gap: 10px; }
-      .product img { height: 135px; }
-      .product-info { padding: 11px; }
-      .product-info h3 { font-size: 13px; }
-      .price { font-size: 16px; }
-      .trust { grid-template-columns: 1fr; }
-    }
-
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#14233d;--gold:#f4a928;--ink:#202b3d;--muted:#7a8494;--paper:#f5f6f8}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--paper);color:var(--ink)}
+button,input{font:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit}
+.topbar{background:#101c32;color:#e8edf5;padding:8px 5%;display:flex;justify-content:space-between;font-size:11px}
+header{background:#fff;padding:15px 5%;display:flex;align-items:center;gap:25px;position:sticky;top:0;z-index:10;box-shadow:0 3px 15px #13223b12}
+.logo{font-size:29px;font-weight:900;letter-spacing:-1.4px;color:#14233d;white-space:nowrap}.logo span{color:#f2a51f}
+.search{display:flex;flex:1;max-width:690px;height:46px;border:2px solid #f0a51f;border-radius:7px;overflow:hidden;background:#fff}
+.search input{width:100%;min-width:0;border:0;outline:0;padding:0 15px;font-size:13px}.search button{background:#f3a51f;border:0;padding:0 24px;color:#172238;font-weight:800}
+.header-actions{display:flex;align-items:center;gap:20px}.header-actions button{background:none;border:0;color:#18263d;font-size:13px;font-weight:700;white-space:nowrap}
+.cart-count{background:#f2a51f;border-radius:20px;padding:3px 7px;font-size:11px}
+.main-nav{background:#fff;border-top:1px solid #f0f1f4;display:flex;gap:27px;padding:12px 5%;font-size:12px;font-weight:700;color:#485367;overflow-x:auto;white-space:nowrap}.main-nav a:first-child{color:#d88908}
+.home-wrap{max-width:1440px;margin:auto;padding:0 5%}
+.hero-layout{display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:14px;margin:18px 0 24px}
+.hero-cats,.promo-stack{background:#fff;border-radius:9px;overflow:hidden}
+.hero-cats h3{font-size:13px;padding:16px 17px;background:#14233d;color:#fff}
+.hero-cats button{display:flex;align-items:center;gap:11px;width:100%;padding:12px 15px;border:0;border-bottom:1px solid #f0f1f4;background:#fff;text-align:left;font-size:12px;color:#354258}
+.hero-cats button:hover{background:#fff8e9;color:#b8790c}
+.hero{margin:0;min-height:350px;border-radius:9px;padding:45px 40px;color:#fff;display:flex;align-items:center;position:relative;overflow:hidden;background:linear-gradient(90deg,#111e35 0%,#172d4b 55%,#172d4b55 100%),url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=85');background-size:cover;background-position:center}
+.hero:after{content:"";position:absolute;right:-40px;top:-60px;width:310px;height:310px;border-radius:50%;border:1px solid #ffffff35;box-shadow:0 0 0 35px #ffffff0b,0 0 0 70px #ffffff08}
+.hero-content{position:relative;z-index:1;max-width:470px}.hero small{color:#ffc34f;font-weight:800;letter-spacing:2px;font-size:10px}
+.hero h1{font-size:clamp(32px,4vw,49px);line-height:1.08;margin:15px 0 12px;letter-spacing:-1.3px}.hero p{font-size:13px;line-height:1.8;color:#e0e7f1;max-width:390px}
+.hero button{margin-top:21px;padding:13px 22px;background:#f5ae2b;border:0;border-radius:5px;font-weight:800;color:#18263d}.hero-icon{font-size:90px;margin-left:auto;filter:drop-shadow(0 12px 14px #0006)}
+.promo-stack{display:grid;grid-template-rows:1fr 1fr;gap:10px;background:transparent}
+.promo-card{border-radius:8px;padding:18px;color:#fff;display:flex;flex-direction:column;justify-content:center;overflow:hidden}.promo-card:first-child{background:linear-gradient(130deg,#bd621d,#f4b13b)}.promo-card:last-child{background:linear-gradient(130deg,#1c3150,#42648c)}
+.promo-card small{font-size:10px;letter-spacing:1px;font-weight:800}.promo-card strong{font-size:20px;line-height:1.15;margin:8px 0}.promo-card span{font-size:11px}
+.section{margin:28px 0}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.section-heading h2{font-size:21px;color:#18263d;letter-spacing:-.4px}.section-heading a{font-size:12px;color:#bd790c;font-weight:700}
+.deal-strip{background:#fff;border-radius:9px;padding:17px 18px;border:1px solid #e9edf2}.deal-head{display:flex;align-items:center;gap:13px;margin-bottom:15px}.deal-head strong{font-size:18px;color:#d77e13}.deal-head span{font-size:11px;color:#7b8492}
+.categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+.category{background:#fff;border:1px solid #eceff3;border-radius:9px;padding:17px 8px;text-align:center;transition:.2s}
+.category:hover{transform:translateY(-3px);border-color:#e8b34e;box-shadow:0 8px 18px #1722380d}
+.category div{width:58px;height:58px;margin:0 auto 9px;border-radius:50%;display:grid;place-items:center;background:#fff4dc;font-size:27px}.category strong{font-size:12px;color:#354258}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.filter{border:1px solid #e1e5eb;background:#fff;padding:8px 14px;border-radius:20px;font-size:11px;color:#526075}
+.filter.active{background:#14233d;color:#fff;border-color:#14233d}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.product{background:#fff;border:1px solid #e9edf2;border-radius:8px;overflow:hidden;transition:.2s}.product:hover{transform:translateY(-4px);box-shadow:0 12px 24px #17223812}
+.product img{width:100%;height:190px;object-fit:contain;padding:12px;background:#fff}.product-info{padding:13px}
+.product-info small{font-size:10px;color:#8490a0;text-transform:uppercase;letter-spacing:.7px}.product-info h3{font-size:13px;margin:7px 0 9px;min-height:34px;color:#26344a}
+.price{font-size:17px;color:#172943;font-weight:900}.add{width:100%;margin-top:12px;padding:10px;background:#14233d;color:#fff;border:0;border-radius:5px;font-size:11px;font-weight:800}
+.add:hover{background:#29466f}.trust{background:#fff;padding:25px 5%;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:center;border-top:1px solid #e9edf2}
+.trust strong{display:block;margin:7px;color:#172943;font-size:13px}.trust p{font-size:11px;color:#7b8492}
+footer{background:#101c32;color:#fff;padding:36px 5%;text-align:center}footer p{color:#bac5d5;margin-top:10px;font-size:12px}
+.cart-panel{display:none;position:fixed;z-index:30;right:0;top:0;height:100%;width:min(380px,100%);background:#fff;box-shadow:-5px 0 30px #0002;padding:25px;overflow-y:auto}
+.cart-panel.open{display:block}.cart-head{display:flex;justify-content:space-between;margin-bottom:25px}.cart-head button{border:0;background:none;font-size:24px}
+.cart-item{padding:12px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px}.checkout{width:100%;padding:13px;margin-top:20px;border:0;border-radius:6px;background:#f4a928;font-weight:bold}
+.empty{color:#7a8494;text-align:center;padding:30px 0}.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14233d;color:#fff;padding:12px 20px;border-radius:8px;display:none;z-index:50}
 /* ===== PrimeX premium account dashboard ===== */
 .account-shell{position:fixed;inset:0;z-index:10000;background:#f3f5f9;display:none;overflow-x:hidden;overflow-y:auto;color:#172033;font-family:Arial,sans-serif;box-sizing:border-box}.account-shell *{box-sizing:border-box}.account-shell img{max-width:100%}
 .account-topline{height:42px;background:#0c172b;color:#eef2f8;display:flex;align-items:center;justify-content:space-between;padding:0 3.2%;font-size:12px}
@@ -295,171 +70,46 @@
 @media(max-width:700px){.account-layout{width:100%;max-width:100%;}.account-topline{display:none}.account-header{padding:13px 4%;flex-wrap:wrap;gap:12px}.account-brand{font-size:25px}.account-search{order:3;flex-basis:100%;max-width:none}.account-head-links{gap:12px}.account-nav{overflow-x:auto;gap:20px;padding:0 4%;white-space:nowrap}.account-layout{display:block;padding:12px 3%}.account-sidebar{min-height:0;margin-bottom:13px}.account-user{display:flex;align-items:center;text-align:left;gap:12px;padding:13px}.account-avatar{width:48px;height:48px;flex:0 0 48px;margin:0;font-size:22px}.account-user small{font-size:11px}.account-verified{margin-top:5px}.account-menu{display:flex;overflow-x:auto;padding:0 5px}.account-menu button{width:auto;white-space:nowrap;padding:12px;font-size:12px}.account-menu .logout{border:0;margin:0}.account-welcome{padding:25px 22px;min-height:180px}.account-welcome:after{font-size:42px;right:4%;bottom:12px;opacity:.45}.account-welcome h1{font-size:25px;max-width:75%}.account-welcome p{font-size:13px;max-width:80%}.account-stats{gap:8px}.account-stat{padding:12px;gap:9px}.account-stat-icon{width:40px;height:40px;flex-basis:40px;font-size:19px}.account-stat strong{font-size:16px}.account-orderline{grid-template-columns:1fr}.account-orderpic{display:none}.account-step{font-size:10px}.account-step i{width:32px;height:32px}.account-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-service{padding:12px;gap:8px}.account-help{align-items:flex-start;flex-direction:column}}
 @media(max-width:390px){.account-stats{grid-template-columns:1fr 1fr}.account-service-grid{grid-template-columns:1fr}}
 
-  
-/* ===== PrimeX premium storefront refresh ===== */
-:root{
-  --navy:#101c35;--orange:#f5a623;--light:#f5f6f8;--muted:#748094;--white:#fff;
-  --ink:#172238;--line:#e8ebf0;--gold:#d99a22;
-}
-body{font-family:Inter,Arial,sans-serif;background:#f6f7f9;color:var(--ink);line-height:1.45}
-.topbar{background:#101c35;color:#dce4f0;padding:9px 5.5%;font-size:11px;letter-spacing:.2px}
-header{padding:17px 5.5%;gap:34px;background:#fff;box-shadow:0 3px 18px #15213a0b}
-.logo{font-size:29px;letter-spacing:-1.3px}
-.search{max-width:660px;border:1px solid #e6e9ef;border-radius:7px;background:#f7f8fa}
-.search input{padding:14px 17px;font-size:14px}
-.search button{padding:0 25px;background:#f5a623;color:#172238}
-.header-actions{gap:22px}
-.header-actions button{font-size:14px}
-.cart-count{margin-left:4px}
-.hero{
-  margin:25px 5.5% 0;border-radius:12px;min-height:340px;padding:48px 5.5%;
-  background:linear-gradient(105deg,#0d1930 0%,#172b4b 62%,#253d60 100%);
-  position:relative;isolation:isolate
-}
-.hero:after{content:"";position:absolute;z-index:-1;width:390px;height:390px;border:1px solid #ffffff18;border-radius:50%;right:8%;top:-90px;box-shadow:0 0 0 38px #ffffff08,0 0 0 78px #ffffff05}
-.hero-content{max-width:560px}
-.hero small{font-size:11px;letter-spacing:2.5px;color:#f5b63d}
-.hero h1{font-size:clamp(35px,4.8vw,57px);line-height:1.08;letter-spacing:-1.7px;margin:16px 0}
-.hero p{font-size:15px;max-width:470px;color:#d4dceb;line-height:1.8}
-.hero button{padding:14px 23px;border-radius:5px;background:#f5a623;color:#172238;font-size:14px;transition:.2s}
-.hero button:hover{background:#ffb83e;transform:translateY(-2px)}
-.hero-icon{font-size:104px;filter:drop-shadow(0 15px 20px #0005);margin-right:5%}
-.section{margin:38px 5.5%}
-.section-heading{margin-bottom:17px}
-.section-heading h2{font-size:22px;letter-spacing:-.4px}
-.categories{grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
-.category{border:1px solid #e9ecf1;border-radius:8px;padding:19px 8px;background:#fff;transition:.2s}
-.category:hover{border-color:#e2ad4b;transform:translateY(-3px);box-shadow:0 8px 20px #18243a0b}
-.category div{font-size:28px;margin-bottom:8px}
-.category strong{font-size:12px;color:#26344b}
-.filters{margin-bottom:17px}
-.filter{border-radius:5px;padding:9px 15px;font-size:12px;color:#48556a}
-.filter.active{background:#101c35;border-color:#101c35}
-.products{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
-.product{border:1px solid #e9ecf1;border-radius:8px;transition:.22s}
-.product:hover{transform:translateY(-4px);box-shadow:0 12px 25px #17223812}
-.product img{height:190px;object-fit:contain;padding:12px;background:#fff}
-.product-info{padding:14px}
-.product-info small{font-size:11px;text-transform:uppercase;letter-spacing:.7px}
-.product-info h3{font-size:14px;font-weight:600;min-height:38px;color:#1e2b40}
-.price{font-size:17px;color:#101c35}
-.add{background:#101c35;border-radius:5px;padding:11px;font-size:12px;letter-spacing:.2px}
-.add:hover{background:#263d60}
-.trust{margin-top:52px;padding:32px 5.5%;background:#fff;border-top:1px solid #edf0f4;border-bottom:1px solid #edf0f4}
-.trust>div{padding:7px}
-.trust>div>div{font-size:25px}
-.trust strong{font-size:13px;margin:7px;color:#172238}
-.trust p{font-size:12px}
-footer{background:#101c35;padding:38px 5.5%}
-footer .logo{font-size:24px}
-footer p{font-size:12px}
-.cart-panel{border-left:1px solid #e8ebf0}
-.checkout{background:#f5a623;color:#172238}
-.notice{font-size:13px;box-shadow:0 8px 24px #0002}
-@media(max-width:850px){
-  .categories{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero{padding:36px}
-}
-@media(max-width:550px){
-  .topbar{padding:8px 4%;font-size:10px}
-  header{padding:13px 4%;gap:12px}
-  .logo{font-size:23px}
-  .header-actions{gap:14px}
-  .header-actions button{font-size:13px}
-  .search{order:3;flex-basis:100%;max-width:none}
-  .search input{padding:12px;font-size:13px}
-  .search button{padding:0 17px;font-size:12px}
-  .hero{margin:15px 4% 0;padding:29px 23px;min-height:260px;border-radius:9px}
-  .hero h1{font-size:35px}
-  .hero p{font-size:13px;line-height:1.7}
-  .hero-icon{display:none}
-  .section{margin:30px 4%}
-  .section-heading h2{font-size:19px}
-  .categories{gap:9px}
-  .category{padding:15px 5px}
-  .category div{font-size:25px}
-  .category strong{font-size:11px}
-  .products{gap:10px}
-  .product img{height:145px;padding:8px}
-  .product-info{padding:10px}
-  .product-info h3{font-size:12px;min-height:34px}
-  .price{font-size:15px}
-  .add{padding:10px 6px;font-size:11px}
-  .trust{grid-template-columns:1fr;padding:25px 5%}
-}
-
   </style>
 </head>
 <body>
 
-  <div class="topbar">
-    <span>Welcome to PrimeX Shopping</span>
-    <span>Shop Beyond Limits | Nigeria</span>
-  </div>
-
+  <div class="topbar"><span>Welcome to PrimeX Shopping</span><span>Shop Beyond Limits&nbsp; | &nbsp;Nigeria</span></div>
   <header>
     <a href="#" class="logo">PRIME<span>X</span></a>
-
-    <form class="search" id="searchForm">
-      <input id="searchInput" type="search" placeholder="Search for phones, fashion, electronics...">
-      <button type="submit">Search</button>
-    </form>
-
-    <div class="header-actions">
-      <button onclick="openAccountDashboard()">Account</button>
-      <button onclick="toggleCart()">Cart <span class="cart-count" id="cartCount">0</span></button>
-    </div>
+    <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="Search products, brands and more..."><button type="submit">Search</button></form>
+    <div class="header-actions"><button onclick="openAccountDashboard()">♙ Account</button><button onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button></div>
   </header>
-
-  <section class="hero">
-    <div class="hero-content">
-      <small>THE PRIMEX MARKETPLACE</small>
-      <h1>Everything you need. All in one place.</h1>
-      <p>Discover quality products from trusted marketplace sellers. Explore electronics, fashion, home essentials and more — all in one place.</p>
-      <button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Explore the Marketplace&nbsp; →</button>
+  <nav class="main-nav"><a href="#categoriesSection">☰ All Categories</a><a href="#productsSection">Discover</a><a href="#dealsSection">Hot Deals</a><a href="#productsSection">Electronics</a><a href="#productsSection">Fashion</a><a href="#productsSection">Home & Living</a><a href="#footer">Help Centre</a></nav>
+  <main class="home-wrap">
+    <div class="hero-layout">
+      <aside class="hero-cats"><h3>Shop Departments</h3>
+        <button onclick="filterProducts('Electronics')">📱 &nbsp; Electronics</button><button onclick="filterProducts('Fashion')">👕 &nbsp; Fashion & Clothing</button>
+        <button onclick="filterProducts('Shoes')">👟 &nbsp; Shoes & Sneakers</button><button onclick="filterProducts('Home')">🏠 &nbsp; Home & Living</button>
+        <button onclick="filterProducts('Beauty')">✨ &nbsp; Beauty & Care</button><button onclick="filterProducts('Accessories')">⌚ &nbsp; Accessories</button>
+      </aside>
+      <section class="hero"><div class="hero-content"><small>WELCOME TO THE PRIMEX MARKETPLACE</small><h1>Big finds.<br>Better shopping.</h1>
+        <p>Explore exciting products across electronics, fashion, home essentials and more — all in one marketplace.</p>
+        <button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Shop Now&nbsp; →</button></div><div class="hero-icon" aria-hidden="true">🛍️</div></section>
+      <aside class="promo-stack"><div class="promo-card"><small>DISCOVER MORE</small><strong>Style your<br>everyday</strong><span>Fashion & accessories</span></div><div class="promo-card"><small>UPGRADE YOUR TECH</small><strong>Tech you<br>will love</strong><span>Explore electronics</span></div></aside>
     </div>
-    <div class="hero-icon" aria-hidden="true">🛍️</div>
-  </section>
-
-  <section class="section">
-    <div class="section-heading"><h2>Explore Categories</h2></div>
-    <div class="categories">
-      <button class="category" onclick="filterProducts('Electronics')"><div>📱</div><strong>Electronics</strong></button>
-      <button class="category" onclick="filterProducts('Fashion')"><div>👕</div><strong>Fashion</strong></button>
-      <button class="category" onclick="filterProducts('Shoes')"><div>👟</div><strong>Shoes</strong></button>
-      <button class="category" onclick="filterProducts('Home')"><div>🏠</div><strong>Home</strong></button>
-      <button class="category" onclick="filterProducts('Beauty')"><div>✨</div><strong>Beauty</strong></button>
-      <button class="category" onclick="filterProducts('Accessories')"><div>🎧</div><strong>Accessories</strong></button>
-    </div>
-  </section>
-
-  <section class="section" id="productsSection">
-    <div class="section-heading"><h2>Discover Products</h2><span style="font-size:12px;color:#748094">Find something you’ll love</span></div>
-    <div class="filters">
-      <button class="filter active" onclick="filterProducts('All',this)">All</button>
-      <button class="filter" onclick="filterProducts('Electronics',this)">Electronics</button>
-      <button class="filter" onclick="filterProducts('Fashion',this)">Fashion</button>
-      <button class="filter" onclick="filterProducts('Shoes',this)">Shoes</button>
-      <button class="filter" onclick="filterProducts('Home',this)">Home</button>
-      <button class="filter" onclick="filterProducts('Beauty',this)">Beauty</button>
-      <button class="filter" onclick="filterProducts('Accessories',this)">Accessories</button>
-    </div>
-    <div class="products" id="productGrid"></div>
-  </section>
-
-  <section class="trust">
-    <div><div>🚚</div><strong>Easy Shopping</strong><p>Find what you need from one marketplace.</p></div>
-    <div><div>🏪</div><strong>Marketplace Variety</strong><p>Explore products from different sellers.</p></div>
-    <div><div>💬</div><strong>Support When You Need It</strong><p>Help and guidance for your shopping journey.</p></div>
-  </section>
-
-  <footer>
-    <div class="logo" style="color:white">PRIME<span>X</span> SHOPPING</div>
-    <p>Shop Beyond Limits.</p>
-    <p>© 2026 PrimeX Shopping. All rights reserved.</p>
-    <p>Contact: support@primexshopping.com (demo address — not active)</p>
-  </footer>
+    <section class="section" id="categoriesSection"><div class="section-heading"><h2>Shop by category</h2><a href="#productsSection">View products →</a></div>
+      <div class="categories">
+        <button class="category" onclick="filterProducts('Electronics')"><div>📱</div><strong>Electronics</strong></button>
+        <button class="category" onclick="filterProducts('Fashion')"><div>👕</div><strong>Fashion</strong></button>
+        <button class="category" onclick="filterProducts('Shoes')"><div>👟</div><strong>Shoes</strong></button>
+        <button class="category" onclick="filterProducts('Home')"><div>🏠</div><strong>Home</strong></button>
+        <button class="category" onclick="filterProducts('Beauty')"><div>✨</div><strong>Beauty</strong></button>
+        <button class="category" onclick="filterProducts('Accessories')"><div>⌚</div><strong>Accessories</strong></button>
+      </div>
+    </section>
+    <section class="section deal-strip" id="dealsSection"><div class="deal-head"><strong>⚡ Discover great finds</strong><span>Fresh picks from the PrimeX marketplace</span></div>
+      <div class="filters"><button class="filter active" onclick="filterProducts('All',this)">All products</button><button class="filter" onclick="filterProducts('Electronics',this)">Electronics</button><button class="filter" onclick="filterProducts('Fashion',this)">Fashion</button><button class="filter" onclick="filterProducts('Shoes',this)">Shoes</button><button class="filter" onclick="filterProducts('Home',this)">Home</button><button class="filter" onclick="filterProducts('Beauty',this)">Beauty</button><button class="filter" onclick="filterProducts('Accessories',this)">Accessories</button></div>
+    </section>
+    <section class="section" id="productsSection"><div class="section-heading"><h2>Popular on PrimeX</h2><a href="#productsSection">Explore all →</a></div><div class="products" id="productGrid"></div></section>
+  </main>
+  <section class="trust"><div><div>🛡️</div><strong>Shop with confidence</strong><p>Discover products in one organised marketplace.</p></div><div><div>🏪</div><strong>Marketplace sellers</strong><p>Explore a growing range of products and stores.</p></div><div><div>💬</div><strong>Support when you need it</strong><p>Help and guidance for your shopping journey.</p></div></section>
+  <footer id="footer"><div class="logo" style="color:white">PRIME<span>X</span> SHOPPING</div><p>Shop Beyond Limits.</p><p>© 2026 PrimeX Shopping. All rights reserved.</p><p>Contact: support@primexshopping.com (demo address — not active)</p></footer>
 
   <aside class="cart-panel" id="cartPanel">
     <div class="cart-head">
