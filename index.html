@@ -136,6 +136,18 @@ body{background:#edf1f6;color:#17243a}
  .trust{grid-template-columns:1fr;padding:20px 5%;gap:15px}
 }
 @media(max-width:390px){.hero{min-height:235px}.hero-icon{font-size:43px}.categories{gap:7px}.category{padding:11px 3px}.product img{height:125px}}
+/* Mobile usability fixes */
+.product.image-missing::before{content:"Product image unavailable";display:flex;align-items:center;justify-content:center;height:145px;margin:8px;background:linear-gradient(135deg,#edf2f8,#dfe7f1);color:#53647b;font-size:12px;font-weight:700;border-radius:8px}
+@media(max-width:760px){
+  header{position:relative;top:auto}
+  .main-nav{gap:18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .main-nav::-webkit-scrollbar{display:none}
+  .search{height:41px}
+  .search input{font-size:12px;padding:0 11px}
+  .search button{padding:0 13px;font-size:12px}
+  .header-actions{gap:10px}
+}
+@media(max-width:390px){.product.image-missing::before{height:125px}}
 
   </style>
 </head>
@@ -228,7 +240,7 @@ const supabaseClient = window.supabase.createClient(
       }
       grid.innerHTML = list.map(p => `
         <article class="product">
-          <img src="${p.image}" alt="${p.name}" loading="lazy">
+          <img src="${p.image || ''}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.closest('.product').classList.add('image-missing')">
           <div class="product-info">
             <small>${p.category}</small>
             <h3>${p.name}</h3>
