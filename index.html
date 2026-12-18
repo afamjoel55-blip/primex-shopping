@@ -2146,6 +2146,1208 @@ function setPrimeXSavedIds(ids){try{localStorage.setItem(PRIMEX_SAVED_KEY,JSON.s
 function isPrimeXSaved(id){return getPrimeXSavedIds().includes(String(id));}
 function togglePrimeXSaved(id){
  const ids=getPrimeXSavedIds();const key=String(id);const next=ids.includes(key)?ids.filter(x=>x!==key):[...ids,key];setPrimeXSavedIds(next);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c35">
+  <title>PrimeX Shopping | Shop Beyond Limits</title>
+  <meta name="description" content="Discover phones, fashion, electronics and more at PrimeX Shopping, your online marketplace.">
+
+  <style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#14233d;--gold:#f4a928;--ink:#202b3d;--muted:#7a8494;--paper:#f5f6f8}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--paper);color:var(--ink)}
+button,input{font:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit}
+.topbar{background:#101c32;color:#e8edf5;padding:8px 5%;display:flex;justify-content:space-between;font-size:11px}
+header{background:#fff;padding:15px 5%;display:flex;align-items:center;gap:25px;position:sticky;top:0;z-index:10;box-shadow:0 3px 15px #13223b12}
+.logo{font-size:29px;font-weight:900;letter-spacing:-1.4px;color:#14233d;white-space:nowrap}.logo span{color:#f2a51f}
+.search{display:flex;flex:1;max-width:690px;height:46px;border:2px solid #f0a51f;border-radius:7px;overflow:hidden;background:#fff}
+.search input{width:100%;min-width:0;border:0;outline:0;padding:0 15px;font-size:13px}.search button{background:#f3a51f;border:0;padding:0 24px;color:#172238;font-weight:800}
+.header-actions{display:flex;align-items:center;gap:20px}.header-actions button{background:none;border:0;color:#18263d;font-size:13px;font-weight:700;white-space:nowrap}
+.cart-count{background:#f2a51f;border-radius:20px;padding:3px 7px;font-size:11px}
+.main-nav{background:#fff;border-top:1px solid #f0f1f4;display:flex;gap:27px;padding:12px 5%;font-size:12px;font-weight:700;color:#485367;overflow-x:auto;white-space:nowrap}.main-nav a:first-child{color:#d88908}
+.home-wrap{max-width:1440px;margin:auto;padding:0 5%}
+.hero-layout{display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:14px;margin:18px 0 24px}
+.hero-cats,.promo-stack{background:#fff;border-radius:9px;overflow:hidden}
+.hero-cats h3{font-size:13px;padding:16px 17px;background:#14233d;color:#fff}
+.hero-cats button{display:flex;align-items:center;gap:11px;width:100%;padding:12px 15px;border:0;border-bottom:1px solid #f0f1f4;background:#fff;text-align:left;font-size:12px;color:#354258}
+.hero-cats button:hover{background:#fff8e9;color:#b8790c}
+.hero{margin:0;min-height:350px;border-radius:9px;padding:45px 40px;color:#fff;display:flex;align-items:center;position:relative;overflow:hidden;background:linear-gradient(90deg,#111e35 0%,#172d4b 55%,#172d4b55 100%),url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=85');background-size:cover;background-position:center}
+.hero:after{content:"";position:absolute;right:-40px;top:-60px;width:310px;height:310px;border-radius:50%;border:1px solid #ffffff35;box-shadow:0 0 0 35px #ffffff0b,0 0 0 70px #ffffff08}
+.hero-content{position:relative;z-index:1;max-width:470px}.hero small{color:#ffc34f;font-weight:800;letter-spacing:2px;font-size:10px}
+.hero h1{font-size:clamp(32px,4vw,49px);line-height:1.08;margin:15px 0 12px;letter-spacing:-1.3px}.hero p{font-size:13px;line-height:1.8;color:#e0e7f1;max-width:390px}
+.hero button{margin-top:21px;padding:13px 22px;background:#f5ae2b;border:0;border-radius:5px;font-weight:800;color:#18263d}.hero-icon{font-size:90px;margin-left:auto;filter:drop-shadow(0 12px 14px #0006)}
+.promo-stack{display:grid;grid-template-rows:1fr 1fr;gap:10px;background:transparent}
+.promo-card{border-radius:8px;padding:18px;color:#fff;display:flex;flex-direction:column;justify-content:center;overflow:hidden}.promo-card:first-child{background:linear-gradient(130deg,#bd621d,#f4b13b)}.promo-card:last-child{background:linear-gradient(130deg,#1c3150,#42648c)}
+.promo-card small{font-size:10px;letter-spacing:1px;font-weight:800}.promo-card strong{font-size:20px;line-height:1.15;margin:8px 0}.promo-card span{font-size:11px}
+.section{margin:28px 0}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.section-heading h2{font-size:21px;color:#18263d;letter-spacing:-.4px}.section-heading a{font-size:12px;color:#bd790c;font-weight:700}
+.deal-strip{background:#fff;border-radius:9px;padding:17px 18px;border:1px solid #e9edf2}.deal-head{display:flex;align-items:center;gap:13px;margin-bottom:15px}.deal-head strong{font-size:18px;color:#d77e13}.deal-head span{font-size:11px;color:#7b8492}
+.categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+.category{background:#fff;border:1px solid #eceff3;border-radius:9px;padding:17px 8px;text-align:center;transition:.2s}
+.category:hover{transform:translateY(-3px);border-color:#e8b34e;box-shadow:0 8px 18px #1722380d}
+.category div{width:58px;height:58px;margin:0 auto 9px;border-radius:50%;display:grid;place-items:center;background:#fff4dc;font-size:27px}.category strong{font-size:12px;color:#354258}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.filter{border:1px solid #e1e5eb;background:#fff;padding:8px 14px;border-radius:20px;font-size:11px;color:#526075}
+.filter.active{background:#14233d;color:#fff;border-color:#14233d}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.product{background:#fff;border:1px solid #e9edf2;border-radius:8px;overflow:hidden;transition:.2s}.product:hover{transform:translateY(-4px);box-shadow:0 12px 24px #17223812}
+.product img{width:100%;height:190px;object-fit:contain;padding:12px;background:#fff}.product-info{padding:13px}
+.product-info small{font-size:10px;color:#8490a0;text-transform:uppercase;letter-spacing:.7px}.product-info h3{font-size:13px;margin:7px 0 9px;min-height:34px;color:#26344a}
+.price{font-size:17px;color:#172943;font-weight:900}.add{width:100%;margin-top:12px;padding:10px;background:#14233d;color:#fff;border:0;border-radius:5px;font-size:11px;font-weight:800}
+.add:hover{background:#29466f}.trust{background:#fff;padding:25px 5%;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:center;border-top:1px solid #e9edf2}
+.trust strong{display:block;margin:7px;color:#172943;font-size:13px}.trust p{font-size:11px;color:#7b8492}
+footer{background:#101c32;color:#fff;padding:36px 5%;text-align:center}footer p{color:#bac5d5;margin-top:10px;font-size:12px}
+.cart-panel{display:none;position:fixed;z-index:30;right:0;top:0;height:100%;width:min(380px,100%);background:#fff;box-shadow:-5px 0 30px #0002;padding:25px;overflow-y:auto}
+.cart-panel.open{display:block}.cart-head{display:flex;justify-content:space-between;margin-bottom:25px}.cart-head button{border:0;background:none;font-size:24px}
+.cart-item{padding:12px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px}.checkout{width:100%;padding:13px;margin-top:20px;border:0;border-radius:6px;background:#f4a928;font-weight:bold}
+.empty{color:#7a8494;text-align:center;padding:30px 0}.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14233d;color:#fff;padding:12px 20px;border-radius:8px;display:none;z-index:50}
+/* ===== PrimeX premium account dashboard ===== */
+.account-shell{position:fixed;inset:0;z-index:10000;background:#f3f5f9;display:none;overflow-x:hidden;overflow-y:auto;color:#172033;font-family:Arial,sans-serif;box-sizing:border-box}.account-shell *{box-sizing:border-box}.account-shell img{max-width:100%}
+.account-topline{height:42px;background:#0c172b;color:#eef2f8;display:flex;align-items:center;justify-content:space-between;padding:0 3.2%;font-size:12px}
+.account-topline span{margin-right:22px}.account-header{min-height:96px;background:#101c35;color:white;display:flex;align-items:center;gap:28px;padding:16px 3.2%;border-bottom:1px solid #273653}
+.account-brand{font-size:30px;font-weight:900;white-space:nowrap}.account-brand b{color:#f2ae28}.account-search{display:flex;flex:1;max-width:700px;height:48px;background:#fff;border-radius:30px;overflow:hidden}.account-search input{flex:1;min-width:0;border:0;padding:0 20px;outline:0;color:#172033}.account-search button{border:0;background:#f2ae28;padding:0 28px;font-weight:700;color:#101c35}.account-head-links{margin-left:auto;display:flex;gap:20px;align-items:center}.account-head-links button{background:transparent;color:white;border:0;font-weight:700}
+.account-nav{background:#111d34;color:white;display:flex;gap:28px;align-items:center;padding:0 3.2%;min-height:48px;font-size:14px}.account-nav button{border:0;background:transparent;color:white;padding:14px 0;font-weight:600}.account-nav button:first-child{background:#e9a51f;color:#111d34;padding:13px 20px;border-radius:7px}
+.account-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:18px 2%;max-width:1700px;margin:auto}.account-sidebar{background:#101c35;color:#fff;border-radius:13px;overflow:hidden;align-self:start;min-height:650px;box-shadow:0 5px 20px #15223a18}.account-user{padding:25px 18px;text-align:center;border-bottom:1px solid #33415a}.account-avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:linear-gradient(135deg,#f6c34d,#d98c08);font-size:34px;font-weight:800;color:white}.account-user strong{display:block;font-size:17px}.account-user small{display:block;color:#c4cede;margin-top:7px;overflow-wrap:anywhere}.account-verified{display:inline-block;margin-top:12px;padding:6px 11px;border:1px solid #b88627;border-radius:20px;color:#f4c45c;font-size:11px}.account-menu{padding:10px 0}.account-menu button{display:flex;align-items:center;gap:13px;width:100%;padding:15px 20px;border:0;background:transparent;color:#edf2fa;text-align:left;font-size:14px}.account-menu button:hover,.account-menu button.active{background:linear-gradient(90deg,#e9a51f,#805719);color:#fff}.account-menu .logout{color:#ff6b61;margin-top:10px;border-top:1px solid #35425a}
+.account-main{min-width:0}.account-welcome{min-height:200px;border-radius:14px;background:linear-gradient(105deg,#101c35 0%,#182b4a 58%,#7b4b0e 100%);color:white;padding:36px 40px;display:flex;justify-content:space-between;align-items:center;gap:18px;overflow:hidden;position:relative}.account-welcome:after{content:'🛒  🛍️';font-size:76px;opacity:.85;letter-spacing:10px;position:absolute;right:5%;bottom:25px;filter:drop-shadow(0 10px 8px #0005)}.account-welcome h1{font-size:clamp(25px,3vw,39px);margin-bottom:12px}.account-welcome h1 span{color:#f3b52f}.account-welcome p{color:#d8e0ed;line-height:1.6}.account-edit{margin-top:20px;padding:11px 18px;border:1px solid #e9ad2b;background:transparent;color:#ffca53;border-radius:24px;font-weight:700}
+.account-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:17px 0}.account-stat{background:white;border:1px solid #e5e9f0;border-radius:13px;padding:18px;display:flex;align-items:center;gap:13px;box-shadow:0 3px 12px #15223a08}.account-stat-icon{width:54px;height:54px;flex:0 0 54px;border-radius:50%;background:#fff1d2;display:grid;place-items:center;font-size:24px}.account-stat small{display:block;color:#68758a;margin-bottom:5px}.account-stat strong{font-size:20px;color:#111c32}.account-stat a{display:block;color:#bd7900;font-size:12px;margin-top:6px;font-weight:700}
+.account-midgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.9fr);gap:15px}.account-panel{background:white;border:1px solid #e4e8ef;border-radius:13px;padding:19px;box-shadow:0 3px 12px #15223a08}.account-panel h2{font-size:19px;color:#101c35;margin-bottom:17px}.account-orderline{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center}.account-orderpic{height:100px;background:#f0f2f6;border-radius:12px;display:grid;place-items:center;font-size:48px}.account-steps{display:flex;justify-content:space-between;gap:8px;text-align:center}.account-step{flex:1;font-size:12px;color:#344158}.account-step i{width:38px;height:38px;border-radius:50%;background:#e9edf4;display:grid;place-items:center;margin:0 auto 9px;font-style:normal;font-size:17px}.account-step.done i{background:#e9a51f;color:#fff}.account-seller{background:linear-gradient(120deg,#342016,#a95d16);color:white;display:flex;align-items:center;justify-content:space-between;min-height:180px;overflow:hidden}.account-seller h2{color:white;font-size:23px;line-height:1.3;max-width:230px}.account-seller button{border:0;background:#f0ad24;color:#172033;padding:11px 17px;border-radius:7px;font-weight:800}.account-services{margin-top:15px}.account-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.account-service{border:1px solid #e5e9f0;background:#f8f9fc;border-radius:10px;padding:15px;display:flex;gap:12px;align-items:center;text-align:left;color:#172033}.account-service:hover{border-color:#d99a20;background:#fffaf0}.account-service b{display:block;font-size:13px}.account-service small{display:block;color:#758096;font-size:11px;margin-top:4px}.account-help{margin-top:15px;background:#eef1f6;border-radius:12px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:15px}.account-help button{background:#101c35;color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:700}
+@media(max-width:1050px){.account-layout{grid-template-columns:210px minmax(0,1fr);width:100%;}.account-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.account-midgrid{grid-template-columns:1fr}.account-seller{min-height:130px}}
+@media(max-width:700px){.account-layout{width:100%;max-width:100%;}.account-topline{display:none}.account-header{padding:13px 4%;flex-wrap:wrap;gap:12px}.account-brand{font-size:25px}.account-search{order:3;flex-basis:100%;max-width:none}.account-head-links{gap:12px}.account-nav{overflow-x:auto;gap:20px;padding:0 4%;white-space:nowrap}.account-layout{display:block;padding:12px 3%}.account-sidebar{min-height:0;margin-bottom:13px}.account-user{display:flex;align-items:center;text-align:left;gap:12px;padding:13px}.account-avatar{width:48px;height:48px;flex:0 0 48px;margin:0;font-size:22px}.account-user small{font-size:11px}.account-verified{margin-top:5px}.account-menu{display:flex;overflow-x:auto;padding:0 5px}.account-menu button{width:auto;white-space:nowrap;padding:12px;font-size:12px}.account-menu .logout{border:0;margin:0}.account-welcome{padding:25px 22px;min-height:180px}.account-welcome:after{font-size:42px;right:4%;bottom:12px;opacity:.45}.account-welcome h1{font-size:25px;max-width:75%}.account-welcome p{font-size:13px;max-width:80%}.account-stats{gap:8px}.account-stat{padding:12px;gap:9px}.account-stat-icon{width:40px;height:40px;flex-basis:40px;font-size:19px}.account-stat strong{font-size:16px}.account-orderline{grid-template-columns:1fr}.account-orderpic{display:none}.account-step{font-size:10px}.account-step i{width:32px;height:32px}.account-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-service{padding:12px;gap:8px}.account-help{align-items:flex-start;flex-direction:column}}
+@media(max-width:390px){.account-stats{grid-template-columns:1fr 1fr}.account-service-grid{grid-template-columns:1fr}}
+
+
+/* ===== PrimeX storefront clarity + responsive refinement ===== */
+body{background:#edf1f6;color:#17243a}
+.home-wrap{width:min(100%,1680px);max-width:1680px;padding-left:clamp(18px,3.2vw,52px);padding-right:clamp(18px,3.2vw,52px)}
+.hero-layout{grid-template-columns:245px minmax(0,1fr) 230px;gap:16px}
+.hero-cats,.deal-strip,.category,.product{box-shadow:0 4px 16px rgba(18,35,61,.07)}
+.hero-cats{background:#fff;border:1px solid #d8e0eb}
+.hero-cats h3{padding:17px 18px;font-size:14px;letter-spacing:.2px}
+.hero-cats button{min-height:45px;padding:13px 17px;background:#f8fafc;border-bottom:1px solid #e3e8ef;color:#253650;font-size:13px;font-weight:600}
+.hero-cats button:nth-child(even){background:#eef3f9}
+.hero-cats button:hover{background:#fff0d1;color:#895600}
+.section-heading h2{font-size:22px;font-weight:800}
+.categories{gap:15px}
+.category{background:linear-gradient(180deg,#fff 0%,#f3f6fb 100%);border:1px solid #d5deea;padding:20px 9px;min-height:124px}
+.category div{width:62px;height:62px;background:#ffe9b8;border:1px solid #f4d38d}
+.category strong{display:block;font-size:13px;font-weight:800;color:#1c2e49}
+.deal-strip{background:linear-gradient(120deg,#fff 0%,#f5f8fc 100%);border:1px solid #d5deea;padding:20px;border-left:4px solid #f0a51f}
+.deal-head strong{font-size:19px;color:#a95d08}
+.deal-head span{color:#58677c;font-size:12px}
+.filter{background:#edf2f8;border-color:#cbd5e2;color:#263852;font-weight:700;padding:9px 15px}
+.filter.active{background:#142b4c;border-color:#142b4c;color:#fff}
+.product{border:1px solid #d8e0eb;background:#fff}
+.product img{background:#f7f9fc}
+.product-info h3{color:#1b2d48;font-size:14px}
+.price{color:#102847}
+@media(max-width:1100px){.home-wrap{padding-left:22px;padding-right:22px}.hero-layout{grid-template-columns:210px minmax(0,1fr)}.promo-stack{display:none}.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ===== PrimeX Admin Centre ===== */
+.admin-action{display:none}.admin-modal{display:none;position:fixed;inset:0;z-index:10020;background:rgba(7,16,31,.82);padding:18px;align-items:center;justify-content:center}.admin-card{width:100%;max-width:900px;max-height:92vh;overflow:auto;background:#f5f7fb;border-radius:16px;box-shadow:0 24px 70px #0005;color:#18263d}.admin-head{background:#101c35;color:#fff;padding:22px 25px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px 16px 0 0}.admin-head small{color:#f3b53b;letter-spacing:1.5px;font-weight:800}.admin-head h2{margin-top:5px;font-size:23px}.admin-head button{border:0;background:#ffffff1c;color:white;border-radius:50%;width:38px;height:38px;font-size:22px}.admin-body{padding:22px}.admin-summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.admin-stat{background:white;border:1px solid #e4e9f1;border-radius:10px;padding:14px 18px;min-width:145px}.admin-stat small{display:block;color:#7b8798;font-size:11px}.admin-stat strong{display:block;font-size:23px;margin-top:5px}.admin-list{display:grid;gap:12px}.admin-application{background:#fff;border:1px solid #e2e7ef;border-radius:12px;padding:17px}.admin-application h3{font-size:16px;margin-bottom:7px}.admin-application p{font-size:13px;color:#647187;line-height:1.55;margin:6px 0}.admin-meta{font-size:11px;color:#8792a2;margin-top:10px}.admin-buttons{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}.admin-buttons button{border:0;border-radius:7px;padding:10px 15px;font-weight:800;font-size:12px}.admin-approve{background:#16834b;color:white}.admin-reject{background:#fff0ef;color:#b42318}.admin-refresh{background:#e8edf5;color:#253650}.admin-message{color:#647187;font-size:13px;line-height:1.5;margin-bottom:14px}.admin-empty{background:#fff;padding:25px;text-align:center;border:1px dashed #cbd4e1;border-radius:10px;color:#718096}
+@media(max-width:760px){
+ .topbar{padding:7px 4%;font-size:10px}
+ header{padding:12px 4%;gap:12px;flex-wrap:wrap}
+ .logo{font-size:25px}
+ .search{order:3;flex:1 1 100%;max-width:none;height:43px}
+ .search button{padding:0 17px}
+ .header-actions{margin-left:auto;gap:12px}
+ .header-actions button{font-size:12px}
+ .main-nav{padding:11px 4%;gap:21px}
+ .home-wrap{padding:0 4%;width:100%}
+ .hero-layout{display:flex;flex-direction:column;gap:12px;margin:13px 0 20px}
+ .hero{order:0;min-height:250px;padding:27px 23px;background-position:center}
+ .hero h1{font-size:clamp(29px,8vw,39px);margin:11px 0}
+ .hero p{font-size:12px;max-width:270px}
+ .hero-icon{font-size:52px;position:absolute;right:16px;bottom:18px;opacity:.9}
+ .hero-cats{order:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:9px}
+ .hero-cats h3{grid-column:1/-1;padding:13px 15px}
+ .hero-cats button{min-height:43px;padding:10px 12px;font-size:12px}
+ .promo-stack{display:none}
+ .section{margin:22px 0}
+ .section-heading{align-items:flex-end}
+ .section-heading h2{font-size:19px}
+ .categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .category{min-height:110px;padding:13px 5px}
+ .category div{width:51px;height:51px;font-size:24px}
+ .category strong{font-size:11px}
+ .deal-strip{padding:15px 13px}
+ .deal-head{align-items:flex-start;flex-direction:column;gap:4px}
+ .deal-head strong{font-size:17px}
+ .filters{gap:7px}
+ .filter{padding:8px 11px;font-size:10px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product img{height:145px;padding:8px}
+ .product-info{padding:10px}
+ .product-info h3{font-size:12px;min-height:30px}
+ .price{font-size:15px}
+ .add{padding:10px 7px;font-size:10px}
+ .trust{grid-template-columns:1fr;padding:20px 5%;gap:15px}
+}
+@media(max-width:390px){.hero{min-height:235px}.hero-icon{font-size:43px}.categories{gap:7px}.category{padding:11px 3px}.product img{height:125px}}
+/* Mobile usability fixes */
+.product.image-missing::before{content:"Product image unavailable";display:flex;align-items:center;justify-content:center;height:145px;margin:8px;background:linear-gradient(135deg,#edf2f8,#dfe7f1);color:#53647b;font-size:12px;font-weight:700;border-radius:8px}
+@media(max-width:760px){
+  header{position:relative;top:auto}
+  .main-nav{gap:18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .main-nav::-webkit-scrollbar{display:none}
+  .search{height:41px}
+  .search input{font-size:12px;padding:0 11px}
+  .search button{padding:0 13px;font-size:12px}
+  .header-actions{gap:10px}
+}
+@media(max-width:390px){.product.image-missing::before{height:125px}}
+
+
+/* ===== PrimeX Seller Dashboard + Jiji-style product details ===== */
+.px-overlay{display:none;position:fixed;inset:0;z-index:10030;background:rgba(5,14,29,.82);padding:14px;align-items:center;justify-content:center}
+.px-shell{width:min(1180px,100%);height:min(94vh,900px);overflow:auto;background:#f4f6fa;border-radius:16px;color:#17243a;box-shadow:0 25px 80px #0006}
+.px-head{position:sticky;top:0;z-index:2;background:#101c35;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.px-head small{color:#f3b53b;font-weight:800;letter-spacing:1.4px}.px-head h2{font-size:22px;margin-top:5px}.px-close{border:0;background:#ffffff20;color:#fff;border-radius:50%;width:38px;height:38px;font-size:23px}
+.px-content{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);gap:18px}.px-panel{background:#fff;border:1px solid #e0e6ef;border-radius:13px;padding:18px;min-width:0}.px-panel h3{font-size:17px;margin-bottom:14px;color:#14233d}.px-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.px-field label{font-size:12px;font-weight:800;color:#43516a}.px-field input,.px-field textarea,.px-field select{width:100%;padding:11px 12px;border:1px solid #ccd5e2;border-radius:8px;background:#fff;color:#18263d;outline-color:#e8a526}.px-field textarea{min-height:82px;resize:vertical}.px-formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.px-btn{border:0;border-radius:8px;padding:12px 15px;background:#14233d;color:#fff;font-weight:800}.px-btn.gold{background:#f1ad29;color:#17243a}.px-btn.light{background:#e9eef5;color:#243650}.px-btn.danger{background:#fff0ef;color:#b42318}.px-btn:disabled{opacity:.55;cursor:wait}.px-message{font-size:13px;color:#68758a;line-height:1.5;margin:8px 0}.px-product-list{display:grid;gap:10px}.px-seller-product{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:11px;border:1px solid #e4e9f0;border-radius:10px}.px-seller-product img{width:72px;height:72px;object-fit:contain;background:#f4f6f9;border-radius:8px}.px-seller-product h4{font-size:13px;margin:2px 0 5px}.px-seller-product p{font-size:12px;color:#657187;margin:3px 0}.px-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.px-actions button{font-size:11px;padding:7px 10px}.px-specs{background:#f7f9fc;border:1px solid #e5eaf1;border-radius:10px;padding:13px;margin:10px 0}.px-specs h4{font-size:13px;margin-bottom:10px;color:#14233d}.px-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:22px;padding:22px}.px-detail-image{width:100%;height:350px;object-fit:contain;background:#fff;border:1px solid #e6ebf2;border-radius:12px}.px-detail-price{font-size:28px;font-weight:900;color:#132744;margin:12px 0}.px-spec-table{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.px-spec-item{background:#f4f6fa;border-radius:8px;padding:10px}.px-spec-item small{display:block;color:#758196;font-size:10px;text-transform:uppercase;letter-spacing:.5px}.px-spec-item strong{font-size:13px;display:block;margin-top:4px;overflow-wrap:anywhere}.px-detail-description{font-size:13px;line-height:1.7;color:#5d6b80;white-space:pre-wrap}.px-detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:760px){.px-content,.px-detail-layout{grid-template-columns:1fr;padding:13px}.px-shell{height:96vh}.px-head{padding:14px}.px-detail-image{height:250px}.px-formgrid{grid-template-columns:1fr 1fr}.px-panel{padding:14px}}
+@media(max-width:430px){.px-formgrid,.px-spec-table{grid-template-columns:1fr}.px-overlay{padding:6px}.px-shell{border-radius:11px}}
+
+
+/* ===== PrimeX refreshed marketplace home + mobile navigation ===== */
+:root{--px-canvas:#eaf0f7;--px-navy:#14233d;--px-gold:#f4a928;--px-card:#fff}
+body{background:var(--px-canvas);color:#1b2b43}
+.home-wrap{background:transparent}
+.topbar{background:#101c35}
+header{background:#fff}
+.main-nav{background:#f8fafd;border-bottom:1px solid #dce4ef}
+.hero-layout{margin-top:18px}
+.hero{box-shadow:0 12px 28px rgba(16,31,55,.14)}
+.section{scroll-margin-top:18px}
+.recommend-section{margin:22px 0 28px}
+.recommend-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:13px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.recommend-card{min-width:0;background:#fff;border:1px solid #d8e1ed;border-radius:13px;overflow:hidden;text-align:left;cursor:pointer;scroll-snap-align:start;box-shadow:0 4px 14px rgba(18,35,61,.06);color:#1d2c43}
+.recommend-card img{display:block;width:100%;height:145px;object-fit:cover;background:#e5ebf3}
+.recommend-card span{display:block;padding:10px 11px 12px;font-size:13px;font-weight:800}
+.category{box-shadow:0 4px 14px rgba(18,35,61,.06)}
+.deal-strip{background:linear-gradient(120deg,#fff,#f5f8fc)}
+.product{position:relative}
+.product-save{position:absolute;right:9px;top:9px;z-index:1;width:35px;height:35px;border:0;border-radius:50%;background:#fff;color:#243650;font-size:19px;box-shadow:0 2px 9px #0002}
+.product-save.saved{color:#d92d45}
+.product-save:focus-visible,.bottom-nav button:focus-visible{outline:3px solid #f4a928;outline-offset:2px}
+.bottom-nav{display:none}
+.saved-overlay{display:none;position:fixed;inset:0;z-index:10040;background:rgba(6,15,30,.72);padding:14px;align-items:center;justify-content:center}
+.saved-panel{width:min(760px,100%);max-height:88vh;overflow:auto;background:#f5f8fc;border-radius:16px;padding:20px;box-shadow:0 20px 60px #0005}
+.saved-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.saved-head h2{color:#14233d}
+.saved-head button{border:0;background:#e5ebf3;border-radius:50%;width:36px;height:36px;font-size:22px}
+.saved-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.saved-card{background:#fff;border:1px solid #dce4ee;border-radius:10px;overflow:hidden}
+.saved-card img{width:100%;height:125px;object-fit:contain;background:#f1f4f8}
+.saved-card div{padding:10px}
+.saved-card strong{display:block;font-size:13px;min-height:34px}
+.saved-card small{display:block;margin:6px 0;color:#14233d;font-weight:800}
+.saved-card button{border:0;background:#14233d;color:#fff;border-radius:6px;padding:8px 10px;font-size:11px;margin:3px 3px 0 0}
+body{padding-bottom:0}
+@media(max-width:760px){
+ body{padding-bottom:76px}
+ .topbar{font-size:10px}
+ header{background:#fff;box-shadow:0 3px 14px #13223b12}
+ .hero-layout{margin:12px 0 16px}
+ .hero{min-height:205px;padding:22px 18px;border-radius:12px}
+ .hero small{font-size:9px;letter-spacing:1.2px}
+ .hero h1{font-size:clamp(27px,7.5vw,35px);max-width:260px}
+ .hero p{font-size:11px;line-height:1.55;max-width:245px}
+ .hero button{margin-top:14px;padding:11px 17px;font-size:12px}
+ .hero-icon{font-size:42px;right:12px;bottom:12px}
+ .hero-cats{border-radius:11px}
+ .recommend-section{margin:17px 0 22px}
+ .recommend-row{grid-auto-columns:145px;gap:10px;margin-right:-4vw;padding-right:4vw}
+ .recommend-card{border-radius:11px}
+ .recommend-card img{height:118px}
+ .recommend-card span{font-size:12px;padding:9px}
+ .section-heading h2{font-size:18px}
+ .categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .category{min-height:105px;border-radius:11px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .product{border-radius:10px}
+ .product img{height:142px}
+ .product-info{padding:9px}
+ .product-info h3{font-size:12px}
+ .product .add{font-size:10px}
+ .bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:9998;left:0;right:0;bottom:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#101c2b;border-top:1px solid #344258;box-shadow:0 -5px 18px #07142624}
+ .bottom-nav button{border:0;background:transparent;color:#cbd5e1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:3px 1px;font-size:10px;font-weight:700}
+ .bottom-nav button .nav-icon{font-size:21px;line-height:1.1}
+ .bottom-nav button.active{color:#22c55e}
+ .bottom-nav button.sell-nav .nav-icon{color:#f4a928;font-size:23px}
+ .saved-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .saved-panel{padding:14px}
+ .trust{padding-bottom:22px}
+}
+@media(max-width:360px){
+ .bottom-nav button{font-size:9px}
+ .bottom-nav button .nav-icon{font-size:19px}
+ .recommend-row{grid-auto-columns:132px}
+}
+
+  </style>
+</head>
+<body>
+
+  <div class="topbar"><span>Welcome to PrimeX Shopping</span><span>Shop Beyond Limits&nbsp; | &nbsp;Nigeria</span></div>
+  <header>
+    <a href="#" class="logo">PRIME<span>X</span></a>
+    <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="Search products, brands and more..."><button type="submit">Search</button></form>
+    <div class="header-actions"><button onclick="openAccountDashboard()">♙ Account</button><button onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button></div>
+  </header>
+  <nav class="main-nav"><a href="#categoriesSection">☰ All Categories</a><a href="#productsSection">Discover</a><a href="#dealsSection">Hot Deals</a><a href="#productsSection">Electronics</a><a href="#productsSection">Fashion</a><a href="#productsSection">Home & Living</a><a href="#footer">Help Centre</a></nav>
+  <main class="home-wrap">
+    <div class="hero-layout">
+      <aside class="hero-cats"><h3>Shop Departments</h3>
+        <button onclick="filterProducts('Electronics')">📱 &nbsp; Electronics</button><button onclick="filterProducts('Fashion')">👕 &nbsp; Fashion & Clothing</button>
+        <button onclick="filterProducts('Shoes')">👟 &nbsp; Shoes & Sneakers</button><button onclick="filterProducts('Home')">🏠 &nbsp; Home & Living</button>
+        <button onclick="filterProducts('Beauty')">✨ &nbsp; Beauty & Care</button><button onclick="filterProducts('Accessories')">⌚ &nbsp; Accessories</button>
+      </aside>
+      <section class="hero"><div class="hero-content"><small>WELCOME TO THE PRIMEX MARKETPLACE</small><h1>Big finds.<br>Better shopping.</h1>
+        <p>Explore exciting products across electronics, fashion, home essentials and more — all in one marketplace.</p>
+        <button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Shop Now&nbsp; →</button></div><div class="hero-icon" aria-hidden="true">🛍️</div></section>
+      <aside class="promo-stack"><div class="promo-card"><small>DISCOVER MORE</small><strong>Style your<br>everyday</strong><span>Fashion & accessories</span></div><div class="promo-card"><small>UPGRADE YOUR TECH</small><strong>Tech you<br>will love</strong><span>Explore electronics</span></div></aside>
+    </div>
+    <section class="section recommend-section" aria-label="Recommended for you">
+      <div class="section-heading"><h2>Recommended for you</h2><a href="#categoriesSection">Explore categories →</a></div>
+      <div class="recommend-row">
+        <button class="recommend-card" onclick="filterProducts('Electronics')"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&auto=format&fit=crop&q=80" alt="Mobile phones" loading="lazy"><span>Mobile Phones</span></button>
+        <button class="recommend-card" onclick="filterProducts('Beauty')"><img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500&auto=format&fit=crop&q=80" alt="Beauty and skincare" loading="lazy"><span>Beauty & Care</span></button>
+        <button class="recommend-card" onclick="filterProducts('Fashion')"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=500&auto=format&fit=crop&q=80" alt="Fashion" loading="lazy"><span>Fashion</span></button>
+        <button class="recommend-card" onclick="filterProducts('Home')"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=80" alt="Home and furniture" loading="lazy"><span>Home & Living</span></button>
+        <button class="recommend-card" onclick="filterProducts('Accessories')"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=80" alt="Accessories" loading="lazy"><span>Accessories</span></button>
+      </div>
+    </section>
+    <section class="section" id="categoriesSection"><div class="section-heading"><h2>Shop by category</h2><a href="#productsSection">View products →</a></div>
+      <div class="categories">
+        <button class="category" onclick="filterProducts('Electronics')"><div>📱</div><strong>Electronics</strong></button>
+        <button class="category" onclick="filterProducts('Fashion')"><div>👕</div><strong>Fashion</strong></button>
+        <button class="category" onclick="filterProducts('Shoes')"><div>👟</div><strong>Shoes</strong></button>
+        <button class="category" onclick="filterProducts('Home')"><div>🏠</div><strong>Home</strong></button>
+        <button class="category" onclick="filterProducts('Beauty')"><div>✨</div><strong>Beauty</strong></button>
+        <button class="category" onclick="filterProducts('Accessories')"><div>⌚</div><strong>Accessories</strong></button>
+      </div>
+    </section>
+    <section class="section deal-strip" id="dealsSection"><div class="deal-head"><strong>⚡ Discover great finds</strong><span>Fresh picks from the PrimeX marketplace</span></div>
+      <div class="filters"><button class="filter active" onclick="filterProducts('All',this)">All products</button><button class="filter" onclick="filterProducts('Electronics',this)">Electronics</button><button class="filter" onclick="filterProducts('Fashion',this)">Fashion</button><button class="filter" onclick="filterProducts('Shoes',this)">Shoes</button><button class="filter" onclick="filterProducts('Home',this)">Home</button><button class="filter" onclick="filterProducts('Beauty',this)">Beauty</button><button class="filter" onclick="filterProducts('Accessories',this)">Accessories</button></div>
+    </section>
+    <section class="section" id="productsSection"><div class="section-heading"><h2>Popular on PrimeX</h2><a href="#productsSection">Explore all →</a></div><div class="products" id="productGrid"></div></section>
+  </main>
+  <section class="trust"><div><div>🛡️</div><strong>Shop with confidence</strong><p>Discover products in one organised marketplace.</p></div><div><div>🏪</div><strong>Marketplace sellers</strong><p>Explore a growing range of products and stores.</p></div><div><div>💬</div><strong>Support when you need it</strong><p>Help and guidance for your shopping journey.</p></div></section>
+  <footer id="footer"><div class="logo" style="color:white">PRIME<span>X</span> SHOPPING</div><p>Shop Beyond Limits.</p><p>© 2026 PrimeX Shopping. All rights reserved.</p><p>Contact: support@primexshopping.com (demo address — not active)</p></footer>
+
+  <aside class="cart-panel" id="cartPanel">
+    <div class="cart-head">
+      <h2>Your Shopping Cart</h2>
+      <button onclick="toggleCart()">×</button>
+    </div>
+    <div id="cartItems"><p class="empty">Your cart is empty.</p></div>
+    <h3 id="cartTotal">Total: ₦0</h3>
+    <button class="checkout" onclick="checkout()">Continue to Order</button>
+  </aside>
+
+  <div class="notice" id="notice"></div>
+
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  
+
+
+const SUPABASE_URL = "https://tabciepzdxejgjtqbrov.supabase.co";
+const SUPABASE_KEY = "sb_publishable_P8DGnAtsoFCCkty6d2DUAQ_Te5ej11g";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// Your existing website code continues below...
+    const products = [
+      {id:1,name:"Wireless Headphones",category:"Electronics",price:18500,image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"},
+      {id:2,name:"Classic Wrist Watch",category:"Accessories",price:12000,image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"},
+      {id:3,name:"Modern Sneakers",category:"Shoes",price:28000,image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"},
+      {id:4,name:"Stylish Backpack",category:"Fashion",price:15000,image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600"},
+      {id:5,name:"Smart Phone",category:"Electronics",price:125000,image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600"},
+      {id:6,name:"Modern Sunglasses",category:"Accessories",price:9500,image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600"},
+      {id:7,name:"Home Table Lamp",category:"Home",price:22000,image:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600"},
+      {id:8,name:"Beauty Skincare Set",category:"Beauty",price:17500,image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600"}
+    ];
+
+    let cart = [];
+    let currentCategory = "All";
+
+    const money = amount => "₦" + amount.toLocaleString("en-NG");
+
+    function renderProducts(list) {
+      const grid = document.getElementById("productGrid");
+      if (!list.length) {
+        grid.innerHTML = '<p>No products found. Try another search.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(p => `
+        <article class="product">
+          <img src="${p.image || ''}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.style.display='none';this.closest('.product').classList.add('image-missing')">
+          <div class="product-info">
+            <small>${p.category}</small>
+            <h3>${p.name}</h3>
+            <div class="price">${money(p.price)}</div>
+            <button class="add" onclick="addToCart(${p.id})">Add to Cart</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function filterProducts(category, button) {
+      currentCategory = category;
+      document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      if (button) button.classList.add("active");
+      else {
+        const match = [...document.querySelectorAll(".filter")].find(b => b.textContent === category);
+        if (match) match.classList.add("active");
+      }
+      renderProducts(category === "All" ? products : products.filter(p => p.category === category));
+      document.getElementById("productsSection").scrollIntoView({behavior:"smooth"});
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const found = products.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+      currentCategory = "Search";
+      document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      renderProducts(found);
+      document.getElementById("productsSection").scrollIntoView({behavior:"smooth"});
+    });
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.quantity++;
+      else cart.push({...product,quantity:1});
+      updateCart();
+      showNotice(product.name + " added to cart!");
+    }
+
+    function updateCart() {
+      document.getElementById("cartCount").textContent = cart.reduce((n,p) => n + p.quantity,0);
+      document.getElementById("cartItems").innerHTML = cart.length ? cart.map(p => `
+        <div class="cart-item">
+          <div><strong>${p.name}</strong><br><small>${p.quantity} × ${money(p.price)}</small></div>
+          <button onclick="removeFromCart(${p.id})">Remove</button>
+        </div>
+      `).join("") : '<p class="empty">Your cart is empty.</p>';
+      const total = cart.reduce((sum,p) => sum + p.price * p.quantity,0);
+      document.getElementById("cartTotal").textContent = "Total: " + money(total);
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(p => p.id !== id);
+      updateCart();
+    }
+
+    function toggleCart() {
+      document.getElementById("cartPanel").classList.toggle("open");
+    }
+
+    function checkout() {
+      if (!cart.length) {
+        showNotice("Please add a product first.");
+        return;
+      }
+      showNotice("Order placement will be connected in our next development stage.");
+    }
+
+    function showNotice(message) {
+      const notice = document.getElementById("notice");
+      notice.textContent = message;
+      notice.style.display = "block";
+      setTimeout(() => notice.style.display = "none", 2500);
+    }
+
+
+async function loadProducts() {
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("id, title, price, image_url, status, category_id, categories(name)")
+    .eq("status", "active");
+
+  if (error) {
+    console.error("Product loading error:", error);
+    showNotice("Could not load database products.");
+    return;
+  }
+
+  if (data && data.length > 0) {
+    const databaseProducts = data.map(p => ({
+      id: p.id,
+      name: p.title,
+      category: p.categories?.name || "Other",
+      price: Number(p.price),
+      image: p.image_url || ""
+    }));
+
+    products.splice(0, products.length, ...databaseProducts);
+    renderProducts(products);
+  }
+}
+    
+  renderProducts(products);
+  loadProducts();
+  </script>
+  <!-- PRIMEX AUTHENTICATION -->
+<div id="authModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; justify-content:center; align-items:center; padding:20px;">
+
+  <div style="background:white; padding:25px; border-radius:14px; width:100%; max-width:400px; color:#222;">
+
+    <h2 id="authTitle">Login to PrimeX</h2>
+
+    <div id="registerFields" style="display:none;">
+      <input id="authName" type="text" placeholder="Full name" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+      <input id="authPhone" type="tel" placeholder="Phone number" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+    </div>
+
+    <input id="authEmail" type="email" placeholder="Email address" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <input id="authPassword" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <button onclick="submitAuth()" style="width:100%;padding:13px;background:#172554;color:white;border:0;border-radius:8px;margin-top:10px;cursor:pointer;">
+      Continue
+    </button>
+
+    <p id="authSwitch" onclick="toggleAuthMode()" style="cursor:pointer;color:#2563eb;margin-top:15px;">
+      Don't have an account? Register
+    </p>
+
+    <p onclick="closeAuth()" style="cursor:pointer;text-align:center;color:#666;">
+      Close
+    </p>
+
+    <p id="authMessage" style="font-size:14px;"></p>
+
+  </div>
+</div>
+  <script>
+let authMode = "login";
+
+function openAuth() {
+  document.getElementById("authModal").style.display = "flex";
+}
+
+function closeAuth() {
+  document.getElementById("authModal").style.display = "none";
+}
+
+function toggleAuthMode() {
+  authMode = authMode === "login" ? "register" : "login";
+
+  document.getElementById("authTitle").textContent =
+    authMode === "login" ? "Login to PrimeX" : "Create PrimeX Account";
+
+  document.getElementById("registerFields").style.display =
+    authMode === "register" ? "block" : "none";
+
+  document.getElementById("authSwitch").textContent =
+    authMode === "login"
+      ? "Don't have an account? Register"
+      : "Already have an account? Login";
+
+  document.getElementById("authMessage").textContent = "";
+}
+
+async function submitAuth() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  if (!email || !password) {
+    message.textContent = "Enter your email and password.";
+    return;
+  }
+
+  message.textContent = "Please wait...";
+
+  try {
+    if (authMode === "login") {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+message.textContent = "Login successful!";
+closeAuth();
+openAccountDashboard();
+    } else {
+      const fullName = document.getElementById("authName").value.trim();
+      const phone = document.getElementById("authPhone").value.trim();
+
+      if (!fullName || !phone) {
+        message.textContent = "Enter your full name and phone number.";
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName }
+        }
+      });
+
+      if (error) throw error;
+
+      message.textContent =
+        "Registration successful! Check your email to confirm your account.";
+    }
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+async function openAccountSettings() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    openAuth();
+    return;
+  }
+
+  const { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("full_name, phone")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    showNotice("Could not load your profile: " + error.message);
+    return;
+  }
+
+  document.getElementById("settingsFullName").value = profile?.full_name || "";
+  document.getElementById("settingsPhone").value = profile?.phone || "";
+  document.getElementById("accountSettingsModal").style.display = "flex";
+}
+
+function closeAccountSettings() {
+  document.getElementById("accountSettingsModal").style.display = "none";
+}
+
+async function saveAccountProfile() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    showNotice("Please log in again.");
+    openAuth();
+    return;
+  }
+
+  const fullName = document.getElementById("settingsFullName").value.trim();
+  const phone = document.getElementById("settingsPhone").value.trim();
+
+  if (!fullName) {
+    showNotice("Please enter your full name.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .update({ full_name: fullName, phone: phone || null })
+    .eq("id", user.id);
+
+  if (error) {
+    showNotice("Could not save profile: " + error.message);
+    return;
+  }
+
+  document.getElementById("accountSidebarName").textContent = fullName;
+  document.getElementById("accountWelcomeName").textContent = fullName + "!";
+  document.getElementById("accountTopWelcome").textContent = "Welcome back, " + fullName + "!";
+  document.getElementById("accountAvatar").textContent = (fullName.trim()[0] || "P").toUpperCase();
+  showNotice("Your profile has been updated.");
+}
+
+async function changeAccountPassword() {
+  const newPassword = document.getElementById("settingsNewPassword").value;
+  const confirmPassword = document.getElementById("settingsConfirmPassword").value;
+
+  if (newPassword.length < 6) {
+    showNotice("Your new password must be at least 6 characters.");
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    showNotice("The passwords do not match.");
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+
+  if (error) {
+    showNotice("Could not change password: " + error.message);
+    return;
+  }
+
+  document.getElementById("settingsNewPassword").value = "";
+  document.getElementById("settingsConfirmPassword").value = "";
+  showNotice("Your password has been changed successfully.");
+}
+
+async function openAccountDashboard() {
+  const { data: { user }, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !user) {
+    openAuth();
+    return;
+  }
+
+  const dashboard = document.getElementById("accountDashboard");
+  dashboard.style.display = "block";
+  checkPrimeXAdminAccess();
+
+  const sidebarName = document.getElementById("accountSidebarName");
+  const sidebarEmail = document.getElementById("accountSidebarEmail");
+  const welcomeName = document.getElementById("accountWelcomeName");
+  const topWelcome = document.getElementById("accountTopWelcome");
+  const avatar = document.getElementById("accountAvatar");
+
+  if (sidebarName) sidebarName.textContent = "Loading...";
+  if (sidebarEmail) sidebarEmail.textContent = user.email || "";
+
+  const { data: profile, error: profileError } =
+    await supabaseClient
+      .from("profiles")
+      .select("full_name, phone")
+      .eq("id", user.id)
+      .maybeSingle();
+
+  if (profileError) {
+    console.error("PrimeX profile loading error:", profileError);
+  }
+
+  const displayName =
+    profile?.full_name || user.email?.split("@")[0] || "there";
+
+  if (sidebarName) sidebarName.textContent = profile?.full_name || "PrimeX Member";
+  if (sidebarEmail) sidebarEmail.textContent = user.email || "";
+  if (welcomeName) welcomeName.textContent = displayName + "!";
+  if (topWelcome) topWelcome.textContent = "Welcome back, " + displayName + "!";
+  if (avatar) avatar.textContent = (displayName.trim()[0] || "P").toUpperCase();
+}
+
+function showAccountHome() {
+  document.getElementById("accountDashboard").scrollTo({top:0,behavior:"smooth"});
+}
+
+function closeAccountDashboard() {
+  document.getElementById("accountDashboard").style.display = "none";
+}
+
+async function logoutPrimeX() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showNotice(error.message);
+    return;
+  }
+
+  closeAccountDashboard();
+  showNotice("You have logged out successfully.");
+}
+
+
+// ===== PrimeX Seller Centre: application and status =====
+async function openSellerCentre() {
+  const modal = document.getElementById("sellerCentreModal");
+  const form = document.getElementById("sellerApplicationForm");
+  const statusBox = document.getElementById("sellerApplicationStatus");
+  const submitButton = document.getElementById("sellerApplyButton");
+  statusBox.style.display = "none";
+  form.style.display = "block";
+  submitButton.disabled = false;
+  submitButton.textContent = "Submit application";
+
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) { openAuth(); return; }
+
+  modal.style.display = "flex";
+  document.getElementById("sellerApplicationMessage").textContent = "Checking your application...";
+  submitButton.disabled = true;
+
+  const { data, error } = await supabaseClient
+    .from("seller_profiles")
+    .select("store_name, description, status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    document.getElementById("sellerApplicationMessage").textContent =
+      "We couldn't check your application: " + error.message;
+    submitButton.disabled = false;
+    return;
+  }
+
+  if (data) {
+    form.style.display = "none";
+    statusBox.style.display = "block";
+    const status = (data.status || "pending").toLowerCase();
+    const details = status === "approved"
+      ? "Your seller account is approved. You can now open Seller Dashboard to list and manage your products."
+      : status === "rejected"
+        ? "Your application was not approved. Please contact PrimeX support for guidance."
+        : "Your application has been received and is waiting for admin approval.";
+    document.getElementById("sellerStatusTitle").textContent =
+      status === "approved" ? "Seller application approved" : status === "rejected" ? "Application not approved" : "Application under review";
+    document.getElementById("sellerStatusDetails").textContent = details;
+    document.getElementById("sellerStatusStore").textContent = data.store_name || "Your store";
+    document.getElementById("sellerStatusBadge").textContent = status.toUpperCase();
+    const dashboardButton = document.getElementById("sellerOpenDashboardButton");
+    if (dashboardButton) dashboardButton.style.display = status === "approved" ? "inline-block" : "none";
+  } else {
+    document.getElementById("sellerApplicationMessage").textContent =
+      "Create your store application. Our team will review it before you can list products.";
+    submitButton.disabled = false;
+  }
+}
+
+function closeSellerCentre() {
+  document.getElementById("sellerCentreModal").style.display = "none";
+}
+
+async function submitSellerApplication(event) {
+  event.preventDefault();
+  const button = document.getElementById("sellerApplyButton");
+  const message = document.getElementById("sellerApplicationMessage");
+  const storeName = document.getElementById("sellerStoreName").value.trim();
+  const description = document.getElementById("sellerStoreDescription").value.trim();
+  if (storeName.length < 3) { message.textContent = "Store name must be at least 3 characters."; return; }
+  if (description.length < 20) { message.textContent = "Please describe your store in at least 20 characters."; return; }
+
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) { message.textContent = "Please log in again."; openAuth(); return; }
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "Sending your application securely...";
+
+  const { data: existing, error: checkError } = await supabaseClient
+    .from("seller_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (checkError) {
+    message.textContent = "Could not check existing application: " + checkError.message;
+    button.disabled = false; button.textContent = "Submit application"; return;
+  }
+  if (existing) {
+    message.textContent = "An application already exists for this account. Open Seller Centre to check its status.";
+    button.disabled = false; button.textContent = "Submit application"; return;
+  }
+
+  const { error } = await supabaseClient.from("seller_profiles").insert({
+    user_id: user.id,
+    store_name: storeName,
+    description: description,
+    status: "pending"
+  });
+
+  if (error) {
+    message.textContent = "Application could not be submitted: " + error.message;
+    button.disabled = false; button.textContent = "Submit application"; return;
+  }
+
+  document.getElementById("sellerApplicationForm").style.display = "none";
+  document.getElementById("sellerApplicationStatus").style.display = "block";
+  document.getElementById("sellerStatusTitle").textContent = "Application submitted";
+  document.getElementById("sellerStatusDetails").textContent = "Thanks for applying. Your application is now pending admin approval. You cannot upload products until your store is approved.";
+  document.getElementById("sellerStatusStore").textContent = storeName;
+  document.getElementById("sellerStatusBadge").textContent = "PENDING";
+}
+
+// ===== PrimeX Admin Centre: protected seller approval =====
+async function checkPrimeXAdminAccess() {
+  const navButton = document.getElementById("adminNavButton");
+  const sideButton = document.getElementById("adminSideButton");
+  if (navButton) navButton.style.display = "none";
+  if (sideButton) sideButton.style.display = "none";
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) return false;
+  const { data, error } = await supabaseClient.rpc("is_primex_admin");
+  if (error || data !== true) return false;
+  if (navButton) navButton.style.display = "inline-flex";
+  if (sideButton) sideButton.style.display = "flex";
+  return true;
+}
+
+async function openAdminCentre() {
+  const modal = document.getElementById("adminCentreModal");
+  modal.style.display = "flex";
+  document.getElementById("adminCentreMessage").textContent = "Verifying administrator access...";
+  const allowed = await checkPrimeXAdminAccess();
+  if (!allowed) {
+    modal.style.display = "none";
+    showNotice("Admin access is restricted to authorised PrimeX administrators.");
+    return;
+  }
+  await loadAdminApplications();
+}
+
+function closeAdminCentre() {
+  document.getElementById("adminCentreModal").style.display = "none";
+}
+
+async function loadAdminApplications() {
+  const message = document.getElementById("adminCentreMessage");
+  const list = document.getElementById("adminApplicationList");
+  const count = document.getElementById("adminPendingCount");
+  message.textContent = "Loading pending applications...";
+  list.innerHTML = "";
+  const { data, error } = await supabaseClient
+    .from("seller_profiles")
+    .select("user_id, store_name, description, status, created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
+  if (error) {
+    count.textContent = "—";
+    message.textContent = "Could not load applications: " + error.message + ". Check that the admin SELECT policy is enabled.";
+    return;
+  }
+  const applications = data || [];
+  count.textContent = String(applications.length);
+  message.textContent = applications.length
+    ? "Review each store carefully before approving it. Approval enables the seller stage; it does not publish products automatically."
+    : "There are currently no pending seller applications.";
+  if (!applications.length) {
+    list.innerHTML = '<div class="admin-empty">All caught up. No pending applications.</div>';
+    return;
+  }
+  applications.forEach(app => {
+    const card = document.createElement("article");
+    card.className = "admin-application";
+    const title = document.createElement("h3");
+    title.textContent = app.store_name || "Unnamed store";
+    const desc = document.createElement("p");
+    desc.textContent = app.description || "No store description provided.";
+    const meta = document.createElement("div");
+    meta.className = "admin-meta";
+    meta.textContent = "Seller account: " + app.user_id + (app.created_at ? " • Applied: " + new Date(app.created_at).toLocaleString() : "");
+    const actions = document.createElement("div");
+    actions.className = "admin-buttons";
+    const approve = document.createElement("button");
+    approve.className = "admin-approve";
+    approve.textContent = "✓ Approve seller";
+    approve.onclick = () => updateSellerApplication(app.user_id, "approved", approve, reject);
+    const reject = document.createElement("button");
+    reject.className = "admin-reject";
+    reject.textContent = "✕ Reject application";
+    reject.onclick = () => updateSellerApplication(app.user_id, "rejected", reject, approve);
+    actions.append(approve, reject);
+    card.append(title, desc, meta, actions);
+    list.appendChild(card);
+  });
+}
+
+async function updateSellerApplication(userId, newStatus, clickedButton, otherButton) {
+  const action = newStatus === "approved" ? "approve" : "reject";
+  if (!confirm("Are you sure you want to " + action + " this seller application?")) return;
+  clickedButton.disabled = true;
+  otherButton.disabled = true;
+  clickedButton.textContent = "Saving...";
+  const { error } = await supabaseClient
+    .from("seller_profiles")
+    .update({ status: newStatus })
+    .eq("user_id", userId)
+    .eq("status", "pending");
+  if (error) {
+    showNotice("Could not update application: " + error.message);
+    clickedButton.disabled = false;
+    otherButton.disabled = false;
+    clickedButton.textContent = newStatus === "approved" ? "✓ Approve seller" : "✕ Reject application";
+    return;
+  }
+  showNotice(newStatus === "approved" ? "Seller application approved." : "Seller application rejected.");
+  await loadAdminApplications();
+}
+
+</script>
+  <!-- PRIMEX PREMIUM ACCOUNT DASHBOARD -->
+<div id="accountDashboard" class="account-shell">
+  <div class="account-topline"><div><span>🛡 Safe & Secure Shopping</span><span>🚚 Fast Delivery Across Nigeria</span><span>☏ Customer Support</span></div><div id="accountTopWelcome">Welcome back!</div></div>
+  <div class="account-header">
+    <div class="account-brand">Prime<b>X</b> <small style="display:block;font-size:12px;color:#eeb32f;text-align:right;letter-spacing:1px">SHOPPING</small></div>
+    <form class="account-search" onsubmit="event.preventDefault();closeAccountDashboard();document.getElementById('searchInput').focus();"><input type="search" placeholder="Search for products, brands and stores..."><button type="submit">Search</button></form>
+    <div class="account-head-links"><button onclick="showNotice('Wishlist will be available in a later development stage.')">♡ Wishlist</button><button onclick="closeAccountDashboard();toggleCart()">🛒 Cart</button></div>
+  </div>
+  <nav class="account-nav"><button onclick="closeAccountDashboard()">☰ All Categories</button><button onclick="closeAccountDashboard()">Home</button><button onclick="showNotice('Deals section coming soon.')">Deals</button><button onclick="showNotice('Best sellers section coming soon.')">Best Sellers</button><button onclick="showNotice('New arrivals section coming soon.')">New Arrivals</button><button onclick="openSellerCentre()">Seller Centre</button><button id="adminNavButton" class="admin-action" onclick="openAdminCentre()">Admin Centre</button><button onclick="showNotice('Help Centre coming soon.')">Help</button></nav>
+  <div class="account-layout">
+    <aside class="account-sidebar">
+      <div class="account-user"><div class="account-avatar" id="accountAvatar">A</div><div><strong id="accountSidebarName">My Account</strong><small id="accountSidebarEmail">Loading account...</small><span class="account-verified">✓ Account Member</span></div></div>
+      <div class="account-menu">
+        <button class="active" onclick="showAccountHome()">⌂ Dashboard</button>
+        <button onclick="showNotice('Your order history will be available soon.')">▣ My Orders</button>
+        <button onclick="showNotice('Wishlist will be available soon.')">♡ My Wishlist</button>
+        <button onclick="openSellerCentre()">▤ Become a Seller</button>
+        <button onclick="openSellerCentre()">▥ Seller Dashboard</button>
+        <button id="adminSideButton" class="admin-action" onclick="openAdminCentre()">🛡 Admin Centre</button>
+        <button onclick="openAccountSettings()">⚙ Account Settings</button>
+        <button onclick="showNotice('Customer support section coming soon.')">☏ Help Centre</button>
+        <button class="logout" onclick="logoutPrimeX()">⇥ Log Out</button>
+      </div>
+    </aside>
+    <main class="account-main">
+      <section class="account-welcome"><div><h1>Welcome back, <span id="accountWelcomeName">there!</span></h1><p>Manage your PrimeX account and enjoy a better shopping experience.</p><button class="account-edit" onclick="openAccountSettings()">Edit Profile&nbsp; ✎</button></div></section>
+      <section class="account-stats">
+        <div class="account-stat"><div class="account-stat-icon">▣</div><div><small>Total Orders</small><strong>—</strong><a onclick="showNotice('Your order history will be available soon.')">View Orders →</a></div></div>
+        <div class="account-stat"><div class="account-stat-icon">♡</div><div><small>Wishlist Items</small><strong>—</strong><a onclick="showNotice('Wishlist will be available soon.')">View Wishlist →</a></div></div>
+        <div class="account-stat"><div class="account-stat-icon">▤</div><div><small>My Store</small><strong style="font-size:15px">Not Active</strong><a onclick="openSellerCentre()">Apply Now →</a></div></div>
+        <div class="account-stat"><div class="account-stat-icon">▰</div><div><small>Wallet Balance</small><strong>₦0.00</strong><a onclick="showNotice('Wallet feature is not active yet.')">Wallet details →</a></div></div>
+      </section>
+      <div class="account-midgrid">
+        <section class="account-panel"><h2>🚚 &nbsp;Order Tracking</h2><div class="account-orderline"><div class="account-orderpic">📦</div><div class="account-steps"><div class="account-step done"><i>✓</i>Order Placed</div><div class="account-step"><i>▣</i>Processing</div><div class="account-step"><i>🚚</i>Shipped</div><div class="account-step"><i>✓</i>Delivered</div></div></div><p style="font-size:12px;color:#7b8495;margin-top:15px">Your order updates will appear here when orders are enabled.</p></section>
+        <section class="account-panel account-seller"><div><h2>Become a Seller<br>Grow Your Business on PrimeX</h2><button onclick="openSellerCentre()">Apply Now →</button></div><div style="font-size:65px">🏪</div></section>
+      </div>
+      <section class="account-panel account-services"><h2>⚙ &nbsp;Account Services</h2><div class="account-service-grid">
+        <button class="account-service" onclick="openAccountSettings()"><span style="font-size:25px">👤</span><span><b>My Profile</b><small>View and edit your details</small></span></button>
+        <button class="account-service" onclick="openAccountSettings()"><span style="font-size:25px">⚙</span><span><b>Account Settings</b><small>Update information and password</small></span></button>
+        <button class="account-service" onclick="showNotice('Delivery addresses will be available in a later development stage.')"><span style="font-size:25px">⌖</span><span><b>Delivery Addresses</b><small>Manage your addresses</small></span></button>
+        <button class="account-service" onclick="showNotice('Payment methods will be available after checkout integration.')"><span style="font-size:25px">▣</span><span><b>Payment Methods</b><small>Manage payment options</small></span></button>
+        <button class="account-service" onclick="openAccountSettings()"><span style="font-size:25px">♢</span><span><b>Security</b><small>Keep your account safe</small></span></button>
+        <button class="account-service" onclick="showNotice('Customer support section coming soon.')"><span style="font-size:25px">☏</span><span><b>Help Centre</b><small>Get help and support</small></span></button>
+      </div></section>
+      <section class="account-help"><div><strong>Need Help?</strong><p style="color:#68758a;font-size:13px;margin-top:5px">Our support section is being prepared.</p></div><button onclick="showNotice('Customer support is not connected yet.')">Contact Support →</button></section>
+    </main>
+  </div>
+</div>
+
+
+<!-- PRIMEX SELLER CENTRE -->
+<div id="sellerCentreModal" style="display:none;position:fixed;inset:0;background:rgba(8,18,35,.78);z-index:10002;justify-content:center;align-items:center;padding:16px;">
+  <div style="background:#fff;color:#172033;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px;padding:25px;box-shadow:0 20px 60px #0004;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+      <div><small style="color:#b77913;font-weight:800;letter-spacing:1px;">PRIMEX MARKETPLACE</small><h2 style="margin-top:5px;">Seller Centre</h2></div>
+      <button onclick="closeSellerCentre()" aria-label="Close" style="border:0;background:#eef1f5;border-radius:50%;width:36px;height:36px;font-size:21px;">×</button>
+    </div>
+    <p style="color:#657187;font-size:14px;line-height:1.6;margin:10px 0 18px;">Apply to open your store on PrimeX. Every application is reviewed before selling is enabled.</p>
+    <form id="sellerApplicationForm" onsubmit="submitSellerApplication(event)">
+      <label for="sellerStoreName" style="display:block;font-weight:700;font-size:13px;margin:12px 0 6px;">Store name</label>
+      <input id="sellerStoreName" required minlength="3" maxlength="80" placeholder="e.g. PrimeX Gadgets" style="width:100%;padding:13px;border:1px solid #cfd6e1;border-radius:8px;">
+      <label for="sellerStoreDescription" style="display:block;font-weight:700;font-size:13px;margin:14px 0 6px;">What will your store sell?</label>
+      <textarea id="sellerStoreDescription" required minlength="20" maxlength="600" rows="4" placeholder="Tell us about your products and store..." style="width:100%;padding:13px;border:1px solid #cfd6e1;border-radius:8px;resize:vertical;"></textarea>
+      <p id="sellerApplicationMessage" style="font-size:13px;color:#657187;line-height:1.5;margin:12px 0;"></p>
+      <button id="sellerApplyButton" type="submit" style="width:100%;padding:14px;background:#14233d;color:#fff;border:0;border-radius:8px;font-weight:800;">Submit application</button>
+    </form>
+    <div id="sellerApplicationStatus" style="display:none;background:#f5f7fa;border:1px solid #e0e6ef;border-radius:12px;padding:18px;margin-top:12px;">
+      <span id="sellerStatusBadge" style="display:inline-block;padding:6px 10px;border-radius:20px;background:#fff0cf;color:#80540a;font-size:11px;font-weight:800;">PENDING</span>
+      <h3 id="sellerStatusTitle" style="margin:13px 0 7px;">Application under review</h3>
+      <strong id="sellerStatusStore"></strong>
+      <p id="sellerStatusDetails" style="color:#657187;font-size:14px;line-height:1.6;margin-top:8px;"></p>
+      <button id="sellerOpenDashboardButton" onclick="closeSellerCentre();openSellerDashboard()" style="display:none;margin-top:14px;padding:11px 15px;border:0;border-radius:8px;background:#14233d;color:white;font-weight:800;">Open Seller Dashboard →</button>
+    </div>
+    <p style="font-size:11px;color:#8993a3;line-height:1.5;margin-top:18px;">PrimeX will never ask you to pay a personal account to apply to become a seller.</p>
+  </div>
+</div>
+
+<!-- PRIMEX ADMIN CENTRE -->
+<div id="adminCentreModal" class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminCentreTitle">
+  <div class="admin-card">
+    <div class="admin-head"><div><small>PRIMEX MARKETPLACE • CONTROL PANEL</small><h2 id="adminCentreTitle">Seller Applications</h2></div><button onclick="closeAdminCentre()" aria-label="Close">×</button></div>
+    <div class="admin-body">
+      <div class="admin-summary"><div class="admin-stat"><small>Pending applications</small><strong id="adminPendingCount">—</strong></div><div class="admin-stat"><small>Admin access</small><strong style="font-size:16px;color:#16834b">Verified</strong></div></div>
+      <p id="adminCentreMessage" class="admin-message">Loading seller applications...</p>
+      <div id="adminApplicationList" class="admin-list"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="admin-buttons admin-refresh" onclick="loadAdminApplications()" style="background:#e8edf5;color:#253650;border:0;border-radius:7px;padding:11px 16px;font-weight:800">↻ Refresh applications</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRIMEX ACCOUNT SETTINGS -->
+<div id="accountSettingsModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10001;justify-content:center;align-items:center;padding:15px;">
+  <div style="background:white;color:#222;width:100%;max-width:450px;max-height:90vh;overflow-y:auto;border-radius:15px;padding:25px;">
+    <h2>Account Settings</h2>
+    <p style="margin:8px 0 18px;">Update your profile details or change your password.</p>
+
+    <h3>Personal Information</h3>
+    <label for="settingsFullName">Full name</label>
+    <input id="settingsFullName" type="text" autocomplete="name" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+
+    <label for="settingsPhone">Phone number</label>
+    <input id="settingsPhone" type="tel" autocomplete="tel" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+
+    <button onclick="saveAccountProfile()" style="width:100%;padding:12px;background:#172554;color:white;border:0;border-radius:7px;">Save Profile</button>
+
+    <hr style="margin:22px 0;">
+    <h3>Change Password</h3>
+    <label for="settingsNewPassword">New password</label>
+    <input id="settingsNewPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+
+    <label for="settingsConfirmPassword">Confirm new password</label>
+    <input id="settingsConfirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+
+    <button onclick="changeAccountPassword()" style="width:100%;padding:12px;background:#15803d;color:white;border:0;border-radius:7px;">Change Password</button>
+    <button onclick="closeAccountSettings()" style="width:100%;padding:12px;margin-top:12px;border:1px solid #ccc;border-radius:7px;background:#f3f4f6;">Close</button>
+  </div>
+</div>
+
+<!-- PRIMEX SELLER DASHBOARD -->
+<div id="sellerDashboardModal" class="px-overlay" role="dialog" aria-modal="true" aria-labelledby="pxSellerTitle">
+ <div class="px-shell"><div class="px-head"><div><small>PRIMEX MARKETPLACE • SELLER STUDIO</small><h2 id="pxSellerTitle">Seller Dashboard</h2></div><button class="px-close" onclick="closeSellerDashboard()" aria-label="Close">×</button></div>
+  <div class="px-content">
+   <section class="px-panel"><h3 id="pxStoreHeading">Your Store</h3><p id="pxSellerStatus" class="px-message">Checking seller access...</p>
+    <form id="pxProductForm" onsubmit="saveSellerProduct(event)" style="display:none">
+     <input type="hidden" id="pxEditProductId">
+     <div class="px-field"><label for="pxProductTitle">Product title</label><input id="pxProductTitle" required maxlength="120" placeholder="e.g. Samsung Galaxy A15"></div>
+     <div class="px-field"><label for="pxProductDescription">Description</label><textarea id="pxProductDescription" maxlength="3000" placeholder="Describe the product clearly..."></textarea></div>
+     <div class="px-formgrid">
+      <div class="px-field"><label for="pxProductCategory">Category</label><select id="pxProductCategory" required><option value="">Loading categories...</option></select></div>
+      <div class="px-field"><label for="pxProductPrice">Price (₦)</label><input id="pxProductPrice" type="number" min="1" step="0.01" required placeholder="e.g. 150000"></div>
+      <div class="px-field"><label for="pxProductStock">Quantity in stock</label><input id="pxProductStock" type="number" min="0" step="1" required value="1"></div>
+      <div class="px-field"><label for="pxProductImage">Product image (max 5 MB)</label><input id="pxProductImage" type="file" accept="image/*"></div>
+     </div>
+     <div class="px-specs"><h4>Product details / specifications</h4><p class="px-message">These details help buyers understand exactly what you are selling.</p><div id="pxSpecificationFields"></div></div>
+     <div class="px-actions"><button class="px-btn gold" id="pxSaveProductButton" type="submit">Publish product</button><button class="px-btn light" type="button" onclick="resetSellerProductForm()">Clear form</button></div>
+     <p id="pxProductFormMessage" class="px-message" aria-live="polite"></p>
+    </form>
+   </section>
+   <section class="px-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>My Products</h3><button class="px-btn light" type="button" onclick="loadSellerProducts()">↻ Refresh</button></div><p id="pxMyProductsMessage" class="px-message">Your listed products will appear here.</p><div id="pxMyProductsList" class="px-product-list"></div></section>
+  </div>
+ </div>
+</div>
+<!-- PRIMEX PRODUCT DETAILS -->
+<div id="pxProductDetailsModal" class="px-overlay" role="dialog" aria-modal="true" aria-labelledby="pxDetailTitle">
+ <div class="px-shell"><div class="px-head"><div><small>PRIMEX MARKETPLACE • PRODUCT INFORMATION</small><h2 id="pxDetailTitle">Product details</h2></div><button class="px-close" onclick="closeProductDetails()" aria-label="Close">×</button></div><div id="pxProductDetailsContent"></div></div>
+</div>
+
+<!-- PrimeX Saved Products -->
+<div class="saved-overlay" id="savedOverlay" role="dialog" aria-modal="true" aria-labelledby="savedTitle">
+ <section class="saved-panel">
+  <div class="saved-head"><h2 id="savedTitle">Saved products</h2><button type="button" onclick="closeSavedProducts()" aria-label="Close saved products">×</button></div>
+  <p id="savedMessage" class="px-message">Products you save will appear here.</p>
+  <div class="saved-grid" id="savedProductsGrid"></div>
+ </section>
+</div>
+
+<!-- Mobile bottom navigation -->
+<nav class="bottom-nav" id="mobileBottomNav" aria-label="Main mobile navigation">
+ <button type="button" class="active" data-nav="home" onclick="mobileNavHome()"><span class="nav-icon">⌂</span><span>Home</span></button>
+ <button type="button" data-nav="saved" onclick="openSavedProducts()"><span class="nav-icon">♡</span><span>Saved</span></button>
+ <button type="button" class="sell-nav" data-nav="sell" onclick="openPrimeXSell()"><span class="nav-icon">＋</span><span>Sell</span></button>
+ <button type="button" data-nav="messages" onclick="openPrimeXMessages()"><span class="nav-icon">▤</span><span>Messages</span></button>
+ <button type="button" data-nav="account" onclick="openAccountDashboard()"><span class="nav-icon">♙</span><span>Account</span></button>
+</nav>
+
+<script>
+// ===== PrimeX Seller Dashboard and category-specific product details =====
+let pxCurrentUser = null;
+let pxSellerCategories = [];
+let pxEditingProduct = null;
+let pxCurrentDetailProduct = null;
+
+function pxEscape(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function pxCategoryKind(name){const n=String(name||'').toLowerCase();if(/phone|mobile|smartphone/.test(n))return 'phone';if(/laptop|computer|desktop/.test(n))return 'laptop';if(/vehicle|car|motor|automobile/.test(n))return 'vehicle';if(/fashion|cloth|apparel|shoe|bag|wear/.test(n))return 'fashion';if(/electronic|gadget|accessor/.test(n))return 'electronics';if(/home|furniture|kitchen/.test(n))return 'home';return 'general';}
+const pxSpecDefinitions={
+ phone:[['Brand','brand','text'],['Model','model','text'],['RAM','ram','text'],['Storage','storage','text'],['Condition','condition','select',['New','UK Used','Used']],['Network','network','text'],['Colour','colour','text'],['Battery health (%)','battery_health','number']],
+ laptop:[['Brand','brand','text'],['Model','model','text'],['Processor','processor','text'],['RAM','ram','text'],['Storage','storage','text'],['Condition','condition','select',['New','UK Used','Used']],['Operating system','operating_system','text']],
+ vehicle:[['Make','make','text'],['Model','model','text'],['Year','year','number'],['Mileage (km)','mileage','number'],['Transmission','transmission','select',['Automatic','Manual','Other']],['Condition','condition','select',['New','Used']],['Fuel type','fuel_type','text']],
+ fashion:[['Brand','brand','text'],['Size','size','text'],['Colour','colour','text'],['Condition','condition','select',['New','Used']],['Material','material','text']],
+ electronics:[['Brand','brand','text'],['Model','model','text'],['Condition','condition','select',['New','UK Used','Used']],['Colour','colour','text'],['Warranty','warranty','text']],
+ home:[['Brand','brand','text'],['Material','material','text'],['Colour','colour','text'],['Condition','condition','select',['New','Used']],['Dimensions','dimensions','text']],
+ general:[['Brand','brand','text'],['Model','model','text'],['Condition','condition','select',['New','Used']],['Colour','colour','text']]
+};
+function renderPxSpecificationFields(categoryName,values={}){
+ const kind=pxCategoryKind(categoryName);const host=document.getElementById('pxSpecificationFields');if(!host)return;
+ host.innerHTML='';
+ for(const [label,key,type,options] of pxSpecDefinitions[kind]){
+  const wrap=document.createElement('div');wrap.className='px-field';const lab=document.createElement('label');lab.htmlFor='pxspec_'+key;lab.textContent=label;let input;
+  if(type==='select'){input=document.createElement('select');input.add(new Option('Select '+label,''));for(const opt of options)input.add(new Option(opt,opt));}
+  else{input=document.createElement('input');input.type=type;input.placeholder=label;if(type==='number'){input.min='0';input.step='any';}}
+  input.id='pxspec_'+key;input.dataset.specKey=key;input.value=values[key]??'';wrap.append(lab,input);host.append(wrap);
+ }
+}
+function pxReadSpecifications(){const out={};document.querySelectorAll('#pxSpecificationFields [data-spec-key]').forEach(el=>{const v=el.value.trim();if(v)out[el.dataset.specKey]=v;});return out;}
+async function openSellerDashboard(){
+ const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){openAuth();return;}
+ pxCurrentUser=user;document.getElementById('sellerDashboardModal').style.display='flex';document.getElementById('pxSellerStatus').textContent='Checking your seller approval...';document.getElementById('pxProductForm').style.display='none';
+ const {data:profile,error}=await supabaseClient.from('seller_profiles').select('store_name,status').eq('user_id',user.id).maybeSingle();
+ if(error){document.getElementById('pxSellerStatus').textContent='Could not verify seller status: '+error.message;return;}
+ if(!profile){document.getElementById('pxSellerStatus').textContent='You do not have a seller application yet. Open Seller Centre to apply.';document.getElementById('pxMyProductsMessage').textContent='Seller approval is required before listing products.';return;}
+ document.getElementById('pxStoreHeading').textContent=profile.store_name||'Your Store';
+ if(String(profile.status).toLowerCase()!=='approved'){document.getElementById('pxSellerStatus').textContent=String(profile.status).toLowerCase()==='rejected'?'Your seller application was not approved. Please contact PrimeX support.':'Your application is still under review. Product listing becomes available after approval.';document.getElementById('pxMyProductsMessage').textContent='Your seller account is not approved yet.';return;}
+ document.getElementById('pxSellerStatus').textContent='✓ Approved seller — products you publish become visible on the marketplace.';
+ document.getElementById('pxProductForm').style.display='block';await loadPxCategories();await loadSellerProducts();
+}
+function closeSellerDashboard(){document.getElementById('sellerDashboardModal').style.display='none';}
+async function loadPxCategories(){
+ const select=document.getElementById('pxProductCategory');select.innerHTML='<option value="">Choose a category</option>';
+ const {data,error}=await supabaseClient.from('categories').select('id,name').order('name');
+ if(error){document.getElementById('pxProductFormMessage').textContent='Could not load categories: '+error.message;return;}
+ pxSellerCategories=data||[];pxSellerCategories.forEach(c=>select.add(new Option(c.name,c.id)));
+ select.onchange=()=>renderPxSpecificationFields(select.options[select.selectedIndex]?.text||'');
+ renderPxSpecificationFields(select.options[select.selectedIndex]?.text||'');
+}
+function resetSellerProductForm(){const f=document.getElementById('pxProductForm');f.reset();document.getElementById('pxEditProductId').value='';document.getElementById('pxProductImage').required=true;document.getElementById('pxSaveProductButton').textContent='Publish product';document.getElementById('pxProductFormMessage').textContent='';renderPxSpecificationFields(document.getElementById('pxProductCategory').selectedOptions[0]?.text||'');}
+async function saveSellerProduct(event){
+ event.preventDefault();const button=document.getElementById('pxSaveProductButton');const message=document.getElementById('pxProductFormMessage');
+ const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){message.textContent='Please sign in again.';return;}
+ const title=document.getElementById('pxProductTitle').value.trim();const description=document.getElementById('pxProductDescription').value.trim();const categoryId=document.getElementById('pxProductCategory').value;const price=Number(document.getElementById('pxProductPrice').value);const stock=Number(document.getElementById('pxProductStock').value);const file=document.getElementById('pxProductImage').files[0];const editId=document.getElementById('pxEditProductId').value;
+ if(!title||!categoryId||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0){message.textContent='Enter a title, category, valid price and whole-number stock quantity.';return;}
+ if(file&&(!file.type.startsWith('image/')||file.size>5*1024*1024)){message.textContent='Choose an image file smaller than 5 MB.';return;}
+ if(!editId&&!file){message.textContent='Please choose a product image.';return;}
+ button.disabled=true;button.textContent=editId?'Saving changes...':'Uploading product...';message.textContent='Please wait while PrimeX saves your product.';
+ let imageUrl=null;
+ if(file){const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-').slice(-90);const path=user.id+'/'+Date.now()+'-'+safeName;const {error:uploadError}=await supabaseClient.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type});if(uploadError){message.textContent='Image upload failed: '+uploadError.message;button.disabled=false;button.textContent=editId?'Save changes':'Publish product';return;}const {data:publicData}=supabaseClient.storage.from('product-images').getPublicUrl(path);imageUrl=publicData.publicUrl;}
+ const payload={seller_id:user.id,category_id:categoryId,title,description,price,stock,status:'active',specifications:pxReadSpecifications()};if(imageUrl)payload.image_url=imageUrl;
+ let result;if(editId)result=await supabaseClient.from('products').update(payload).eq('id',editId).eq('seller_id',user.id);else{payload.image_url=imageUrl;result=await supabaseClient.from('products').insert(payload);}
+ if(result.error){message.textContent='Could not save product: '+result.error.message;button.disabled=false;button.textContent=editId?'Save changes':'Publish product';return;}
+ message.textContent=editId?'Product updated successfully.':'Product published and is now visible on PrimeX.';resetSellerProductForm();button.disabled=false;await loadSellerProducts();await loadProducts();
+}
+async function loadSellerProducts(){
+ const host=document.getElementById('pxMyProductsList');const msg=document.getElementById('pxMyProductsMessage');if(!host)return;host.innerHTML='';msg.textContent='Loading your products...';
+ const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){msg.textContent='Please sign in to view your products.';return;}
+ const {data,error}=await supabaseClient.from('products').select('id,title,description,category_id,price,stock,image_url,status,created_at,specifications,categories(name)').eq('seller_id',user.id).order('created_at',{ascending:false});
+ if(error){msg.textContent='Could not load products: '+error.message;return;}if(!data?.length){msg.textContent='You have not listed any products yet.';return;}msg.textContent=data.length+' product(s) in your store.';
+ data.forEach(p=>{const card=document.createElement('article');card.className='px-seller-product';const img=document.createElement('img');img.src=p.image_url||'';img.alt=p.title||'Product';const body=document.createElement('div');const title=document.createElement('h4');title.textContent=p.title||'Untitled product';const meta=document.createElement('p');meta.textContent=(p.categories?.name||'Other')+' • '+money(Number(p.price||0))+' • Stock: '+p.stock;const status=document.createElement('p');status.textContent='Status: '+(p.status||'unknown');const actions=document.createElement('div');actions.className='px-actions';const edit=document.createElement('button');edit.className='px-btn light';edit.textContent='Edit';edit.onclick=()=>editSellerProduct(p);const del=document.createElement('button');del.className='px-btn danger';del.textContent='Delete';del.onclick=()=>deleteSellerProduct(p.id);actions.append(edit,del);body.append(title,meta,status,actions);card.append(img,body);host.append(card);});
+}
+function editSellerProduct(p){
+ pxEditingProduct=p;document.getElementById('pxEditProductId').value=p.id;document.getElementById('pxProductTitle').value=p.title||'';document.getElementById('pxProductDescription').value=p.description||'';document.getElementById('pxProductCategory').value=p.category_id||'';document.getElementById('pxProductPrice').value=p.price||'';document.getElementById('pxProductStock').value=p.stock??0;document.getElementById('pxProductImage').required=false;document.getElementById('pxSaveProductButton').textContent='Save changes';const category=pxSellerCategories.find(c=>c.id===p.category_id);renderPxSpecificationFields(category?.name||'',p.specifications||{});document.getElementById('pxProductFormMessage').textContent='Editing '+(p.title||'product')+'. Leave image empty to keep the current image.';document.getElementById('pxProductForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function deleteSellerProduct(id){if(!confirm('Delete this product from your store?'))return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;const {error}=await supabaseClient.from('products').delete().eq('id',id).eq('seller_id',user.id);if(error){showNotice('Could not delete product: '+error.message);return;}showNotice('Product deleted.');await loadSellerProducts();await loadProducts();}
+
+// Replace the storefront loader so specifications are available to product detail views.
+async function loadProducts(){
+ const {data,error}=await supabaseClient.from('products').select('id,title,description,price,image_url,status,category_id,stock,specifications,categories(name)').eq('status','active');
+ if(error){console.error('Product loading error:',error);return;}
+ if(data&&data.length){const db=data.map(p=>({id:p.id,name:p.title,category:p.categories?.name||'Other',price:Number(p.price),image:p.image_url||'',description:p.description||'',stock:p.stock,specifications:p.specifications||{},category_id:p.category_id}));products.splice(0,products.length,...db);renderProducts(products);}
+}
+function renderProducts(list){
+ const grid=document.getElementById('productGrid');if(!grid)return;grid.innerHTML='';if(!list.length){grid.textContent='No products found. Try another search.';return;}
+ list.forEach((p,index)=>{const card=document.createElement('article');card.className='product';const img=document.createElement('img');img.src=p.image||'';img.alt=p.name||'Product';img.loading='lazy';img.onerror=()=>{img.style.display='none';card.classList.add('image-missing');};img.style.cursor='pointer';img.onclick=()=>openProductDetailsByProduct(p);
+ const info=document.createElement('div');info.className='product-info';const cat=document.createElement('small');cat.textContent=p.category||'Other';const name=document.createElement('h3');name.textContent=p.name||'Product';const price=document.createElement('div');price.className='price';price.textContent=money(Number(p.price||0));const view=document.createElement('button');view.className='add';view.textContent='View Details';view.onclick=()=>openProductDetailsByProduct(p);const add=document.createElement('button');add.className='add';add.style.background='#e9a51f';add.style.color='#17243a';add.textContent='Add to Cart';add.onclick=()=>addToCartByProduct(p);info.append(cat,name,price,view,add);card.append(img,info);grid.append(card);});
+}
+function addToCartByProduct(p){const existing=cart.find(x=>x.id===p.id);if(existing)existing.quantity++;else cart.push({...p,quantity:1});updateCart();showNotice((p.name||'Product')+' added to cart!');}
+function updateCart(){const count=cart.reduce((n,p)=>n+p.quantity,0);document.getElementById('cartCount').textContent=count;const host=document.getElementById('cartItems');host.innerHTML='';if(!cart.length){host.textContent='Your cart is empty.';}else{cart.forEach(p=>{const row=document.createElement('div');row.className='cart-item';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.name||'Product';const meta=document.createElement('small');meta.textContent=p.quantity+' × '+money(Number(p.price||0));info.append(name,document.createElement('br'),meta);const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{cart=cart.filter(x=>x.id!==p.id);updateCart();};row.append(info,remove);host.append(row);});}const total=cart.reduce((sum,p)=>sum+Number(p.price||0)*p.quantity,0);document.getElementById('cartTotal').textContent='Total: '+money(total);}
+
+function openProductDetailsByProduct(p){pxCurrentDetailProduct=p;const modal=document.getElementById('pxProductDetailsModal');const host=document.getElementById('pxProductDetailsContent');document.getElementById('pxDetailTitle').textContent=p.name||'Product details';const specs=p.specifications||{};const labels={brand:'Brand',model:'Model',ram:'RAM',storage:'Storage',condition:'Condition',network:'Network',colour:'Colour',battery_health:'Battery health (%)',processor:'Processor',operating_system:'Operating system',make:'Make',year:'Year',mileage:'Mileage (km)',transmission:'Transmission',fuel_type:'Fuel type',size:'Size',material:'Material',warranty:'Warranty',dimensions:'Dimensions'};const entries=Object.entries(specs).filter(([k,v])=>v!==''&&v!==null&&v!==undefined);const specHtml=entries.length?entries.map(([k,v])=>`<div class="px-spec-item"><small>${pxEscape(labels[k]||k.replace(/_/g,' '))}</small><strong>${pxEscape(v)}</strong></div>`).join(''):'<p class="px-message">The seller has not added extra specifications.</p>';
+ host.innerHTML=`<div class="px-detail-layout"><div><img class="px-detail-image" src="${pxEscape(p.image||'')}" alt="${pxEscape(p.name||'Product')}"></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div></div></div>`;
+ document.getElementById('pxDetailAddCart').onclick=()=>addToCartByProduct(p);modal.style.display='flex';
+}
+function closeProductDetails(){document.getElementById('pxProductDetailsModal').style.display='none';}
+// Ensure the dashboard option opens the actual product-management dashboard.
+document.querySelectorAll('.account-menu button').forEach(btn=>{if(btn.textContent.includes('Seller Dashboard'))btn.onclick=openSellerDashboard;});
+loadProducts();
+</script>
+
+
+<script>
+// ===== PrimeX mobile navigation and saved products =====
+const PRIMEX_SAVED_KEY = 'primex_saved_products_v1';
+function getPrimeXSavedIds(){
+ try{return JSON.parse(localStorage.getItem(PRIMEX_SAVED_KEY)||'[]').map(String);}
+ catch(_){return [];}
+}
+function setPrimeXSavedIds(ids){try{localStorage.setItem(PRIMEX_SAVED_KEY,JSON.stringify([...new Set(ids.map(String))]));}catch(_){showNotice('Saved items are unavailable in this browser.');}}
+function isPrimeXSaved(id){return getPrimeXSavedIds().includes(String(id));}
+function togglePrimeXSaved(id){
+ const ids=getPrimeXSavedIds();const key=String(id);const next=ids.includes(key)?ids.filter(x=>x!==key):[...ids,key];setPrimeXSavedIds(next);
  const product=products.find(p=>String(p.id)===key);showNotice(ids.includes(key)?'Removed from Saved.':'Added to Saved.');
  renderProducts(currentCategory==='All'?products:currentCategory==='Search'?products:products.filter(p=>p.category===currentCategory));
  if(document.getElementById('savedOverlay').style.display==='flex')renderPrimeXSavedProducts();
