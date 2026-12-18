@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101c35">
+  <meta name="theme-color" content="#f3f5f8">
   <title>PrimeX Shopping | Shop Beyond Limits</title>
   <meta name="description" content="Discover phones, fashion, electronics and more at PrimeX Shopping, your online marketplace.">
 
@@ -238,6 +238,65 @@ body{padding-bottom:0}
  .recommend-row{grid-auto-columns:132px}
 }
 
+
+/* ===== PrimeX clean-light marketplace refinement ===== */
+:root{--px-canvas:#f3f5f8;--px-navy:#14233d;--px-gold:#f4a928;--px-card:#ffffff;--px-line:#e3e8ef}
+html{scroll-behavior:smooth}
+body{background:#f3f5f8;color:#1b2b43;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.home-wrap{background:transparent}
+.topbar{background:#14233d}
+header{background:#fff;border-bottom:1px solid #e8edf3;box-shadow:0 3px 16px rgba(20,35,61,.06)}
+.main-nav{background:#fff;border-bottom:1px solid #e4e9f0;box-shadow:0 2px 8px rgba(20,35,61,.025)}
+.main-nav a{padding:4px 0}
+.main-nav a:hover,.main-nav a.active{color:#b8790c}
+.hero-cats,.promo-stack,.deal-strip,.category,.product,.recommend-card{box-shadow:0 5px 18px rgba(20,35,61,.045)}
+.section-heading h2{color:#14233d}
+.product{border:1px solid #e3e8ef;border-radius:12px;background:#fff;overflow:hidden}
+.product:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,35,61,.10)}
+.product img{display:block;width:100%;height:220px;object-fit:contain;padding:13px;background:#f8fafc;image-rendering:auto}
+.product-info{padding:14px}
+.product-info small{font-size:10px;color:#7b8798;letter-spacing:.55px}
+.product-info h3{font-size:14px;line-height:1.45;min-height:40px;color:#1d2c43;font-weight:700}
+.price{font-size:19px;color:#14233d;letter-spacing:-.2px}
+.product .add{border-radius:7px;min-height:39px}
+.product-save{border:1px solid #e5e9ef}
+body.px-discover-mode .home-wrap> :not(#dealsSection):not(#productsSection){display:none!important}
+body.px-discover-mode .trust,body.px-discover-mode footer{display:none!important}
+body.px-discover-mode #dealsSection{margin:18px 0 12px;padding:16px 17px;border-radius:12px}
+body.px-discover-mode #dealsSection .deal-head{margin-bottom:12px}
+body.px-discover-mode #productsSection{margin:12px 0 28px;scroll-margin-top:12px}
+body.px-discover-mode #productsSection .section-heading{padding:2px 0 8px}
+body.px-discover-mode #productsSection .section-heading h2{font-size:23px}
+body.px-discover-mode .home-wrap{min-height:70vh}
+body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){body.px-discover-mode .products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ body{background:#f3f5f8}
+ header{box-shadow:0 3px 14px rgba(20,35,61,.07)}
+ .home-wrap{padding:0 4%;}
+ .product{border-radius:11px}
+ .product img{height:174px;padding:9px;background:#f8fafc}
+ .product-info{padding:10px}
+ .product-info h3{font-size:12px;line-height:1.4;min-height:35px}
+ .price{font-size:16px}
+ body.px-discover-mode .home-wrap{padding-top:2px}
+ body.px-discover-mode #dealsSection{margin:12px 0 10px;padding:13px 11px}
+ body.px-discover-mode #dealsSection .deal-head{display:none}
+ body.px-discover-mode .filters{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 7px;scrollbar-width:none}
+ body.px-discover-mode .filters::-webkit-scrollbar{display:none}
+ body.px-discover-mode .filter{flex:0 0 auto;padding:9px 13px;font-size:11px}
+ body.px-discover-mode #productsSection{margin-top:8px}
+ body.px-discover-mode #productsSection .section-heading h2{font-size:20px}
+ body.px-discover-mode .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ body.px-discover-mode .product img{height:190px}
+ body.px-discover-mode .product-info{padding:10px}
+ body.px-discover-mode .product .add{font-size:10px;padding:10px 6px}
+}
+@media(max-width:390px){
+ .product img{height:150px}
+ body.px-discover-mode .product img{height:160px}
+}
+
   </style>
 </head>
 <body>
@@ -248,7 +307,7 @@ body{padding-bottom:0}
     <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="Search products, brands and more..."><button type="submit">Search</button></form>
     <div class="header-actions"><button onclick="openAccountDashboard()">♙ Account</button><button onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button></div>
   </header>
-  <nav class="main-nav"><a href="#categoriesSection">☰ All Categories</a><a href="#productsSection">Discover</a><a href="#dealsSection">Hot Deals</a><a href="#productsSection">Electronics</a><a href="#productsSection">Fashion</a><a href="#productsSection">Home & Living</a><a href="#footer">Help Centre</a></nav>
+  <nav class="main-nav"><a href="#categoriesSection" onclick="mobileNavHome()">☰ All Categories</a><a href="#productsSection" class="discover-link" onclick="openDiscoverPage();return false;">Discover</a><a href="#dealsSection" onclick="openDiscoverPage();return false;">Hot Deals</a><a href="#productsSection" onclick="filterProducts('Electronics');return false;">Electronics</a><a href="#productsSection" onclick="filterProducts('Fashion');return false;">Fashion</a><a href="#productsSection" onclick="filterProducts('Home');return false;">Home & Living</a><a href="#footer">Help Centre</a></nav>
   <main class="home-wrap">
     <div class="hero-layout">
       <aside class="hero-cats"><h3>Shop Departments</h3>
@@ -258,7 +317,7 @@ body{padding-bottom:0}
       </aside>
       <section class="hero"><div class="hero-content"><small>WELCOME TO THE PRIMEX MARKETPLACE</small><h1>Big finds.<br>Better shopping.</h1>
         <p>Explore exciting products across electronics, fashion, home essentials and more — all in one marketplace.</p>
-        <button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})">Shop Now&nbsp; →</button></div><div class="hero-icon" aria-hidden="true">🛍️</div></section>
+        <button onclick="openDiscoverPage()">Shop Now&nbsp; →</button></div><div class="hero-icon" aria-hidden="true">🛍️</div></section>
       <aside class="promo-stack"><div class="promo-card"><small>DISCOVER MORE</small><strong>Style your<br>everyday</strong><span>Fashion & accessories</span></div><div class="promo-card"><small>UPGRADE YOUR TECH</small><strong>Tech you<br>will love</strong><span>Explore electronics</span></div></aside>
     </div>
     <section class="section recommend-section" aria-label="Recommended for you">
@@ -355,11 +414,12 @@ const supabaseClient = window.supabase.createClient(
       document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
       if (button) button.classList.add("active");
       else {
-        const match = [...document.querySelectorAll(".filter")].find(b => b.textContent === category);
+        const match = [...document.querySelectorAll(".filter")].find(b => b.textContent.trim().toLowerCase().startsWith(String(category).toLowerCase()));
         if (match) match.classList.add("active");
       }
-      renderProducts(category === "All" ? products : products.filter(p => p.category === category));
-      document.getElementById("productsSection").scrollIntoView({behavior:"smooth"});
+      openDiscoverPage(false);
+      const list = category === "All" ? products : products.filter(p => p.category === category || (category === 'Electronics' && /phone|mobile|laptop|computer|electronic/i.test(p.category+' '+p.name)));
+      renderProducts(list);
     }
 
     document.getElementById("searchForm").addEventListener("submit", e => {
@@ -368,8 +428,8 @@ const supabaseClient = window.supabase.createClient(
       const found = products.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
       currentCategory = "Search";
       document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      openDiscoverPage(false);
       renderProducts(found);
-      document.getElementById("productsSection").scrollIntoView({behavior:"smooth"});
     });
 
     function addToCart(id) {
@@ -1089,6 +1149,26 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
 </nav>
 
 <script>
+// ===== PrimeX dedicated Discover marketplace view =====
+function openDiscoverPage(scrollToProducts=true){
+  document.body.classList.add('px-discover-mode');
+  const heading=document.querySelector('#productsSection .section-heading h2');
+  if(heading) heading.textContent=currentCategory==='Search'?'Search results':'Discover products';
+  const link=document.querySelector('.main-nav .discover-link');
+  if(link) link.classList.add('active');
+  if(scrollToProducts){
+    const section=document.getElementById('productsSection');
+    if(section) section.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+function closeDiscoverPage(){
+  document.body.classList.remove('px-discover-mode');
+  const heading=document.querySelector('#productsSection .section-heading h2');
+  if(heading) heading.textContent='Popular on PrimeX';
+  const link=document.querySelector('.main-nav .discover-link');
+  if(link) link.classList.remove('active');
+}
+
 // ===== PrimeX Seller Dashboard and category-specific product details =====
 let pxCurrentUser = null;
 let pxSellerCategories = [];
@@ -1215,7 +1295,7 @@ function renderPrimeXSavedProducts(){
 function openSavedProducts(){renderPrimeXSavedProducts();document.getElementById('savedOverlay').style.display='flex';setMobileNavActive('saved');}
 function closeSavedProducts(){document.getElementById('savedOverlay').style.display='none';}
 function setMobileNavActive(which){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===which));}
-function mobileNavHome(){closeSavedProducts();setMobileNavActive('home');window.scrollTo({top:0,behavior:'smooth'});}
+function mobileNavHome(){closeSavedProducts();closeDiscoverPage();setMobileNavActive('home');window.scrollTo({top:0,behavior:'smooth'});}
 async function openPrimeXSell(){setMobileNavActive('sell');const {data:{user},error}=await supabaseClient.auth.getUser();if(error||!user){openAuth();return;}const {data:profile}=await supabaseClient.from('seller_profiles').select('status').eq('user_id',user.id).maybeSingle();if(profile&&String(profile.status).toLowerCase()==='approved')openSellerDashboard();else openSellerCentre();}
 function openPrimeXMessages(){setMobileNavActive('messages');showNotice('PrimeX buyer-seller messaging is coming in the messaging development stage.');}
 function renderProducts(list){
