@@ -263,7 +263,14 @@ header{background:#fff;border-bottom:1px solid #e8edf3;box-shadow:0 3px 16px rgb
  .main-nav a{display:inline-flex;align-items:center;min-height:26px;padding:3px 0;font-size:11px;font-weight:750;color:#35445b;flex:0 0 auto}
  .main-nav a.desktop-home-link{color:#b8790c}
  .main-nav a.desktop-extra-link{display:none}
- .main-nav a:nth-last-child(4){margin-left:auto}
+ .main-nav a.saved-link{margin-left:auto}
+ .main-nav a.desktop-action-link{min-height:30px;padding:6px 11px;border:1px solid #dce4ef;border-radius:7px;background:#f7f9fc;color:#263a57;font-size:11px;font-weight:800;gap:5px;transition:background .18s,border-color .18s,color .18s}
+ .main-nav a.desktop-action-link:hover{background:#fff3d8;border-color:#e9b64c;color:#8b5b08}
+ .main-nav a.saved-link{background:#fffaf0;border-color:#f0d79e;color:#8b641b}
+ .main-nav a.messages-link{background:#f1f6ff;border-color:#d7e3f6;color:#244d80}
+ .main-nav a.sell-link{background:#fff4df;border-color:#efcf8a;color:#87570a}
+ .main-nav a.account-link{background:#14233d;border-color:#14233d;color:#fff}
+ .main-nav a.account-link:hover{background:#263d60;border-color:#263d60;color:#fff}
  .main-nav a:hover{color:#b8790c}
  .main-nav a:focus-visible{outline:2px solid #f4a928;outline-offset:4px;border-radius:3px}
 }
@@ -323,9 +330,9 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
   <header>
     <a href="#" class="logo">PRIME<span>X</span></a>
     <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="Search products, brands and more..."><button type="submit">Search</button></form>
-    <div class="header-actions"><button onclick="openAccountDashboard()">♙ Account</button><button onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button></div>
+    <div class="header-actions"><button onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button></div>
   </header>
-  <nav class="main-nav"><a href="#" class="desktop-home-link" onclick="mobileNavHome();return false;">⌂ Home</a><a href="#productsSection" class="discover-link" onclick="openDiscoverPage();return false;">Discover</a><a href="#categoriesSection" onclick="mobileNavHome();return false;">☰ Categories</a><a href="#dealsSection" onclick="openDiscoverPage();return false;">Hot Deals</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Electronics');return false;">Electronics</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Fashion');return false;">Fashion</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Home');return false;">Home & Living</a><a href="#" onclick="openSavedProducts();return false;">♡ Saved</a><a href="#" onclick="openPrimeXSell();return false;">＋ Sell</a><a href="#" onclick="openPrimeXMessages();return false;">Messages</a><a href="#" onclick="openAccountDashboard();return false;">♙ Account</a><a class="desktop-extra-link" href="#footer">Help Centre</a></nav>
+  <nav class="main-nav"><a href="#" class="desktop-home-link" onclick="mobileNavHome();return false;">⌂ Home</a><a href="#productsSection" class="discover-link" onclick="openDiscoverPage();return false;">Discover</a><a href="#categoriesSection" onclick="mobileNavHome();return false;">☰ Categories</a><a href="#dealsSection" onclick="openDiscoverPage();return false;">Hot Deals</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Electronics');return false;">Electronics</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Fashion');return false;">Fashion</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Home');return false;">Home & Living</a><a href="#" class="desktop-action-link saved-link" onclick="openSavedProducts();return false;">♡ Saved</a><a href="#" class="desktop-action-link sell-link" onclick="openPrimeXSell();return false;">＋ Sell</a><a href="#" class="desktop-action-link messages-link" onclick="openPrimeXMessages();return false;">✉ Messages</a><a href="#" class="desktop-action-link account-link" onclick="openAccountDashboard();return false;">♙ Account</a><a class="desktop-extra-link" href="#footer">Help Centre</a></nav>
   <main class="home-wrap">
     <div class="hero-layout">
       <aside class="hero-cats"><h3>Shop Departments</h3>
