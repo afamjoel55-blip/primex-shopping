@@ -327,6 +327,22 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
  body.px-discover-mode .product img{height:160px}
 }
 
+  
+/* ===== PrimeX Seller Store Overview ===== */
+.px-overview{margin:4px 0 18px;padding:15px;border:1px solid #dfe6ef;border-radius:12px;background:linear-gradient(135deg,#f8fafd,#fff)}
+.px-overview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.px-overview-head h4{font-size:14px;color:#14233d}
+.px-overview-head span{font-size:11px;color:#778397}
+.px-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.px-overview-stat{min-width:0;padding:12px;border:1px solid #e4eaf2;border-radius:10px;background:#fff}
+.px-overview-stat small{display:block;color:#6e7b8f;font-size:11px;line-height:1.35}
+.px-overview-stat strong{display:block;margin-top:7px;color:#14233d;font-size:22px;line-height:1.1;overflow-wrap:anywhere}
+.px-overview-stat em{display:block;margin-top:5px;color:#8792a2;font-size:10px;font-style:normal}
+.px-overview-stat.sales{background:#fffaf0;border-color:#f1dfb7}
+.px-overview-stat.sales strong{font-size:15px;color:#98630b}
+@media(max-width:760px){.px-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.px-overview{padding:12px}}
+@media(max-width:390px){.px-overview-stat{padding:10px}.px-overview-stat strong{font-size:19px}}
+
   </style>
 </head>
 <body>
@@ -1136,6 +1152,17 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
  <div class="px-shell"><div class="px-head"><div><small>PRIMEX MARKETPLACE • SELLER STUDIO</small><h2 id="pxSellerTitle">Seller Dashboard</h2></div><button class="px-close" onclick="closeSellerDashboard()" aria-label="Close">×</button></div>
   <div class="px-content">
    <section class="px-panel"><h3 id="pxStoreHeading">Your Store</h3><p id="pxSellerStatus" class="px-message">Checking seller access...</p>
+     <div class="px-overview" id="pxStoreOverview" style="display:none">
+      <div class="px-overview-head"><h4>Store Overview</h4><span id="pxOverviewUpdated">Live store figures</span></div>
+      <div class="px-overview-grid">
+       <div class="px-overview-stat"><small>Total products</small><strong id="pxOverviewTotal">0</strong><em>All your listings</em></div>
+       <div class="px-overview-stat"><small>Active products</small><strong id="pxOverviewActive">0</strong><em>Visible listings</em></div>
+       <div class="px-overview-stat"><small>Pending products</small><strong id="pxOverviewPending">0</strong><em>Awaiting review</em></div>
+       <div class="px-overview-stat"><small>Out of stock</small><strong id="pxOverviewOut">0</strong><em>Stock quantity is zero</em></div>
+       <div class="px-overview-stat"><small>Total available stock</small><strong id="pxOverviewStock">0</strong><em>Units across all listings</em></div>
+       <div class="px-overview-stat sales"><small>Sales overview</small><strong>Coming soon</strong><em>Updates when PrimeX Orders are enabled</em></div>
+      </div>
+     </div>
     <form id="pxProductForm" onsubmit="saveSellerProduct(event)" style="display:none">
      <input type="hidden" id="pxEditProductId">
      <div class="px-field"><label for="pxProductTitle">Product title</label><input id="pxProductTitle" required maxlength="120" placeholder="e.g. Samsung Galaxy A15"></div>
@@ -1271,13 +1298,32 @@ async function saveSellerProduct(event){
  if(result.error){message.textContent='Could not save product: '+result.error.message;button.disabled=false;button.textContent=editId?'Save changes':'Publish product';return;}
  message.textContent=editId?'Product updated successfully.':'Product published and is now visible on PrimeX.';resetSellerProductForm();button.disabled=false;await loadSellerProducts();await loadProducts();
 }
-async function loadSellerProducts(){
- const host=document.getElementById('pxMyProductsList');const msg=document.getElementById('pxMyProductsMessage');if(!host)return;host.innerHTML='';msg.textContent='Loading your products...';
- const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){msg.textContent='Please sign in to view your products.';return;}
- const {data,error}=await supabaseClient.from('products').select('id,title,description,category_id,price,stock,image_url,status,created_at,specifications,categories(name)').eq('seller_id',user.id).order('created_at',{ascending:false});
- if(error){msg.textContent='Could not load products: '+error.message;return;}if(!data?.length){msg.textContent='You have not listed any products yet.';return;}msg.textContent=data.length+' product(s) in your store.';
- data.forEach(p=>{const card=document.createElement('article');card.className='px-seller-product';const imageBox=document.createElement('div');if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt=p.title||'Product';img.onerror=()=>{imageBox.innerHTML='<div class="px-seller-image-empty" aria-label="No product image">▧</div>';};imageBox.append(img);}else{imageBox.className='px-seller-image-empty';imageBox.textContent='▧';}const body=document.createElement('div');const title=document.createElement('h4');title.textContent=p.title||'Untitled product';const meta=document.createElement('p');meta.textContent=(p.categories?.name||'Other')+' • '+money(Number(p.price||0))+' • Stock: '+p.stock;const status=document.createElement('p');status.textContent='Status: '+(p.status||'unknown');const actions=document.createElement('div');actions.className='px-actions';const edit=document.createElement('button');edit.className='px-btn light';edit.textContent='Edit';edit.onclick=()=>editSellerProduct(p);const del=document.createElement('button');del.className='px-btn danger';del.textContent='Delete';del.onclick=()=>deleteSellerProduct(p.id);actions.append(edit,del);body.append(title,meta,status,actions);card.append(imageBox,body);host.append(card);});
+function updatePxStoreOverview(data=[]){
+ const overview=document.getElementById('pxStoreOverview');if(!overview)return;
+ const rows=Array.isArray(data)?data:[];
+ const statusOf=p=>String(p.status||'').trim().toLowerCase();
+ const total=rows.length;
+ const active=rows.filter(p=>statusOf(p)==='active').length;
+ const pending=rows.filter(p=>statusOf(p)==='pending').length;
+ const out=rows.filter(p=>Number(p.stock||0)<=0).length;
+ const stock=rows.reduce((sum,p)=>sum+Math.max(0,Number(p.stock)||0),0);
+ document.getElementById('pxOverviewTotal').textContent=total.toLocaleString('en-NG');
+ document.getElementById('pxOverviewActive').textContent=active.toLocaleString('en-NG');
+ document.getElementById('pxOverviewPending').textContent=pending.toLocaleString('en-NG');
+ document.getElementById('pxOverviewOut').textContent=out.toLocaleString('en-NG');
+ document.getElementById('pxOverviewStock').textContent=stock.toLocaleString('en-NG');
+ document.getElementById('pxOverviewUpdated').textContent='Updated '+new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});
+ overview.style.display='block';
 }
+async function loadSellerProducts(){
+  const host=document.getElementById('pxMyProductsList');const msg=document.getElementById('pxMyProductsMessage');if(!host)return;host.innerHTML='';msg.textContent='Loading your products...';
+  const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){msg.textContent='Please sign in to view your products.';return;}
+  const {data,error}=await supabaseClient.from('products').select('id,title,description,category_id,price,stock,image_url,status,created_at,specifications,categories(name)').eq('seller_id',user.id).order('created_at',{ascending:false});
+  if(error){msg.textContent='Could not load products: '+error.message;return;}
+  updatePxStoreOverview(data||[]);
+  if(!data?.length){msg.textContent='You have not listed any products yet.';return;}msg.textContent=data.length+' product(s) in your store.';
+  data.forEach(p=>{const card=document.createElement('article');card.className='px-seller-product';const imageBox=document.createElement('div');if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt=p.title||'Product';img.onerror=()=>{imageBox.innerHTML='<div class="px-seller-image-empty" aria-label="No product image">▧</div>';};imageBox.append(img);}else{imageBox.className='px-seller-image-empty';imageBox.textContent='▧';}const body=document.createElement('div');const title=document.createElement('h4');title.textContent=p.title||'Untitled product';const meta=document.createElement('p');meta.textContent=(p.categories?.name||'Other')+' • '+money(Number(p.price||0))+' • Stock: '+p.stock;const status=document.createElement('p');status.textContent='Status: '+(p.status||'unknown');const actions=document.createElement('div');actions.className='px-actions';const edit=document.createElement('button');edit.className='px-btn light';edit.textContent='Edit';edit.onclick=()=>editSellerProduct(p);const del=document.createElement('button');del.className='px-btn danger';del.textContent='Delete';del.onclick=()=>deleteSellerProduct(p.id);actions.append(edit,del);body.append(title,meta,status,actions);card.append(imageBox,body);host.append(card);});
+ }
 function editSellerProduct(p){
  pxEditingProduct=p;document.getElementById('pxEditProductId').value=p.id;document.getElementById('pxProductTitle').value=p.title||'';document.getElementById('pxProductDescription').value=p.description||'';document.getElementById('pxProductCategory').value=p.category_id||'';document.getElementById('pxProductPrice').value=p.price||'';document.getElementById('pxProductStock').value=p.stock??0;document.getElementById('pxProductImage').required=false;pxShowImagePreview(null);if(p.image_url){const preview=document.getElementById('pxImagePreview');document.getElementById('pxImagePreviewImg').src=p.image_url;document.getElementById('pxImagePreviewText').textContent='Current product image. Choose another file above to replace it.';preview.style.display='flex';}document.getElementById('pxSaveProductButton').textContent='Save changes';const category=pxSellerCategories.find(c=>c.id===p.category_id);renderPxSpecificationFields(category?.name||'',p.specifications||{});document.getElementById('pxProductFormMessage').textContent='Editing '+(p.title||'product')+'. Leave image empty to keep the current image.';document.getElementById('pxProductForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
