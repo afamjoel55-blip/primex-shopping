@@ -373,18 +373,21 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 .px-seller-nav button.active{background:#14233d;border-color:#14233d;color:#fff}
 .px-seller-nav button.active::before{content:'● ';color:#f4a928}
 .px-content.seller-tab-overview #pxSellerProductsPanel,
-.px-content.seller-tab-add #pxSellerOverviewPanel,
 .px-content.seller-tab-add #pxSellerProductsPanel,
-.px-content.seller-tab-products #pxSellerOverviewPanel{display:none}
+.px-content.seller-tab-products #pxSellerOverviewPanel{display:none!important}
 .px-content.seller-tab-overview #pxSellerOverviewPanel,
 .px-content.seller-tab-add #pxSellerOverviewPanel,
 .px-content.seller-tab-products #pxSellerProductsPanel{grid-column:1/-1}
-.px-content.seller-tab-overview #pxSellerOverviewPanel{display:block}
-.px-content.seller-tab-add #pxSellerOverviewPanel{display:block}
+.px-content.seller-tab-overview #pxSellerOverviewPanel,
+.px-content.seller-tab-add #pxSellerOverviewPanel,
 .px-content.seller-tab-products #pxSellerProductsPanel{display:block}
-.px-content.seller-tab-overview #pxProductForm{display:none!important}
-.px-content.seller-tab-add #pxProductForm{display:block!important}
+.px-content.seller-tab-overview #pxProductForm,
 .px-content.seller-tab-products #pxProductForm{display:none!important}
+.px-content.seller-tab-add #pxProductForm{display:block!important}
+.px-content.seller-tab-add #pxStoreOverview,
+.px-content.seller-tab-add #pxRecentProducts,
+.px-content.seller-tab-add #pxStoreHeading,
+.px-content.seller-tab-add #pxSellerStatus{display:none!important}
 @media(max-width:760px){.px-seller-nav{top:66px;padding:9px 12px}.px-seller-nav button{padding:9px 12px}.px-content.seller-tab-overview #pxSellerOverviewPanel,.px-content.seller-tab-add #pxSellerOverviewPanel,.px-content.seller-tab-products #pxSellerProductsPanel{grid-column:auto}}
 
   </style>
