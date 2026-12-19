@@ -340,9 +340,6 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 .px-overview-stat em{display:block;margin-top:5px;color:#8792a2;font-size:10px;font-style:normal}
 .px-overview-stat.sales{background:#fffaf0;border-color:#f1dfb7}
 .px-overview-stat.sales strong{font-size:15px;color:#98630b}
-
-.px-recent-wrap{margin-top:16px;padding-top:14px;border-top:1px solid #e6ebf2}.px-recent-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.px-recent-card{display:grid;grid-template-columns:58px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border:1px solid #e4e9f0;border-radius:10px;background:#fff;min-width:0}.px-recent-card img,.px-recent-placeholder{width:58px;height:58px;border-radius:8px;object-fit:contain;background:#f3f5f8}.px-recent-placeholder{display:grid;place-items:center;color:#8792a2;font-size:23px}.px-recent-card strong{display:block;font-size:12px;color:#172b48;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.px-recent-card small{display:block;margin-top:4px;font-size:10px;color:#68758a}.px-recent-status{display:inline-block!important;font-weight:800;text-transform:capitalize}.px-recent-empty{grid-column:1/-1}
-@media(max-width:520px){.px-recent-products{grid-template-columns:1fr}.px-recent-card{grid-template-columns:54px minmax(0,1fr)}}
 @media(max-width:760px){.px-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.px-overview{padding:12px}}
 @media(max-width:390px){.px-overview-stat{padding:10px}.px-overview-stat strong{font-size:19px}}
 
@@ -1165,10 +1162,10 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
        <div class="px-overview-stat"><small>Total available stock</small><strong id="pxOverviewStock">0</strong><em>Units across all listings</em></div>
        <div class="px-overview-stat sales"><small>Sales overview</small><strong>Coming soon</strong><em>Updates when PrimeX Orders are enabled</em></div>
       </div>
-      <div class="px-recent-wrap">
-       <div class="px-overview-head"><h4>Recent Products</h4><span>Latest 4 listings</span></div>
-       <div id="pxRecentProducts" class="px-recent-products"><p class="px-message">Your latest products will appear here.</p></div>
-      </div>
+     </div>
+     <div id="pxRecentProducts" style="margin-top:18px;display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h4 style="margin:0;color:#14233d">Recent Products</h4><span style="font-size:12px;color:#718096">Your latest listings</span></div>
+      <div id="pxRecentProductsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"></div>
      </div>
     <form id="pxProductForm" onsubmit="saveSellerProduct(event)" style="display:none">
      <input type="hidden" id="pxEditProductId">
@@ -1321,25 +1318,31 @@ function updatePxStoreOverview(data=[]){
  document.getElementById('pxOverviewStock').textContent=stock.toLocaleString('en-NG');
  document.getElementById('pxOverviewUpdated').textContent='Updated '+new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});
  overview.style.display='block';
+ const recent=document.getElementById('pxRecentProducts');
+ const recentList=document.getElementById('pxRecentProductsList');
+ if(recent&&recentList){
+  recentList.replaceChildren();
+  rows.slice(0,4).forEach(p=>{
+   const card=document.createElement('article');
+   card.style.cssText='display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e3e8ef;border-radius:10px;background:#fff;min-width:0';
+   const image=document.createElement('div');
+   image.style.cssText='width:58px;height:58px;flex:0 0 58px;border-radius:8px;background:#f1f4f8;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#718096';
+   if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt=p.title||'Product';img.style.cssText='width:100%;height:100%;object-fit:cover';img.onerror=()=>{image.textContent='No image';};image.append(img);}else{image.textContent='No image';}
+   const info=document.createElement('div');info.style.cssText='min-width:0;flex:1';
+   const name=document.createElement('strong');name.textContent=p.title||'Untitled product';name.style.cssText='display:block;font-size:13px;color:#14233d;overflow-wrap:anywhere';
+   const price=document.createElement('span');price.textContent=money(Number(p.price||0));price.style.cssText='display:block;font-size:12px;color:#475569;margin-top:3px';
+   const state=document.createElement('span');state.textContent=(p.status||'Unknown').toString();state.style.cssText='display:inline-block;margin-top:5px;font-size:11px;font-weight:700;text-transform:capitalize;color:'+(String(p.status).toLowerCase()==='active'?'#16834b':'#80540a');
+   info.append(name,price,state);card.append(image,info);recentList.append(card);
+  });
+  recent.style.display=rows.length?'block':'none';
+ }
 }
-
-function updatePxRecentProducts(data=[]){
- const host=document.getElementById('pxRecentProducts');if(!host)return;host.innerHTML='';
- const latest=(Array.isArray(data)?data:[]).slice(0,4);
- if(!latest.length){const empty=document.createElement('p');empty.className='px-message px-recent-empty';empty.textContent='You have not listed any products yet.';host.append(empty);return;}
- latest.forEach(p=>{
-  const card=document.createElement('article');card.className='px-recent-card';
-  if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt=p.title||'Product image';img.loading='lazy';img.onerror=()=>{const fallback=document.createElement('div');fallback.className='px-recent-placeholder';fallback.textContent='▧';img.replaceWith(fallback);};card.append(img);}else{const placeholder=document.createElement('div');placeholder.className='px-recent-placeholder';placeholder.textContent='▧';card.append(placeholder);}
-  const info=document.createElement('div');info.style.minWidth='0';const title=document.createElement('strong');title.textContent=p.title||'Untitled product';title.title=title.textContent;const price=document.createElement('small');price.textContent=money(Number(p.price||0));const status=document.createElement('small');status.className='px-recent-status';status.textContent='Status: '+(p.status||'unknown');info.append(title,price,status);card.append(info);host.append(card);
- });
-}
-
 async function loadSellerProducts(){
   const host=document.getElementById('pxMyProductsList');const msg=document.getElementById('pxMyProductsMessage');if(!host)return;host.innerHTML='';msg.textContent='Loading your products...';
   const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){msg.textContent='Please sign in to view your products.';return;}
   const {data,error}=await supabaseClient.from('products').select('id,title,description,category_id,price,stock,image_url,status,created_at,specifications,categories(name)').eq('seller_id',user.id).order('created_at',{ascending:false});
   if(error){msg.textContent='Could not load products: '+error.message;return;}
-  updatePxStoreOverview(data||[]);updatePxRecentProducts(data||[]);
+  updatePxStoreOverview(data||[]);
   if(!data?.length){msg.textContent='You have not listed any products yet.';return;}msg.textContent=data.length+' product(s) in your store.';
   data.forEach(p=>{const card=document.createElement('article');card.className='px-seller-product';const imageBox=document.createElement('div');if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt=p.title||'Product';img.onerror=()=>{imageBox.innerHTML='<div class="px-seller-image-empty" aria-label="No product image">▧</div>';};imageBox.append(img);}else{imageBox.className='px-seller-image-empty';imageBox.textContent='▧';}const body=document.createElement('div');const title=document.createElement('h4');title.textContent=p.title||'Untitled product';const meta=document.createElement('p');meta.textContent=(p.categories?.name||'Other')+' • '+money(Number(p.price||0))+' • Stock: '+p.stock;const status=document.createElement('p');status.textContent='Status: '+(p.status||'unknown');const actions=document.createElement('div');actions.className='px-actions';const edit=document.createElement('button');edit.className='px-btn light';edit.textContent='Edit';edit.onclick=()=>editSellerProduct(p);const del=document.createElement('button');del.className='px-btn danger';del.textContent='Delete';del.onclick=()=>deleteSellerProduct(p.id);actions.append(edit,del);body.append(title,meta,status,actions);card.append(imageBox,body);host.append(card);});
  }
