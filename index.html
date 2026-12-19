@@ -365,6 +365,28 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 @media(max-width:760px){.px-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.px-overview{padding:12px}}
 @media(max-width:390px){.px-overview-stat{padding:10px}.px-overview-stat strong{font-size:19px}}
 
+  
+/* ===== PrimeX Seller Studio navigation ===== */
+.px-seller-nav{position:sticky;top:74px;z-index:3;display:flex;gap:8px;overflow-x:auto;padding:11px 20px;background:#fff;border-bottom:1px solid #e1e7ef;scrollbar-width:none}
+.px-seller-nav::-webkit-scrollbar{display:none}
+.px-seller-nav button{flex:0 0 auto;border:1px solid #dce4ee;background:#f6f8fb;color:#40516a;border-radius:8px;padding:10px 15px;font-size:12px;font-weight:800}
+.px-seller-nav button.active{background:#14233d;border-color:#14233d;color:#fff}
+.px-seller-nav button.active::before{content:'● ';color:#f4a928}
+.px-content.seller-tab-overview #pxSellerProductsPanel,
+.px-content.seller-tab-add #pxSellerOverviewPanel,
+.px-content.seller-tab-add #pxSellerProductsPanel,
+.px-content.seller-tab-products #pxSellerOverviewPanel{display:none}
+.px-content.seller-tab-overview #pxSellerOverviewPanel,
+.px-content.seller-tab-add #pxSellerOverviewPanel,
+.px-content.seller-tab-products #pxSellerProductsPanel{grid-column:1/-1}
+.px-content.seller-tab-overview #pxSellerOverviewPanel{display:block}
+.px-content.seller-tab-add #pxSellerOverviewPanel{display:block}
+.px-content.seller-tab-products #pxSellerProductsPanel{display:block}
+.px-content.seller-tab-overview #pxProductForm{display:none!important}
+.px-content.seller-tab-add #pxProductForm{display:block!important}
+.px-content.seller-tab-products #pxProductForm{display:none!important}
+@media(max-width:760px){.px-seller-nav{top:66px;padding:9px 12px}.px-seller-nav button{padding:9px 12px}.px-content.seller-tab-overview #pxSellerOverviewPanel,.px-content.seller-tab-add #pxSellerOverviewPanel,.px-content.seller-tab-products #pxSellerProductsPanel{grid-column:auto}}
+
   </style>
 </head>
 <body>
@@ -1172,8 +1194,13 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
 <!-- PRIMEX SELLER DASHBOARD -->
 <div id="sellerDashboardModal" class="px-overlay" role="dialog" aria-modal="true" aria-labelledby="pxSellerTitle">
  <div class="px-shell"><div class="px-head"><div><small>PRIMEX MARKETPLACE • SELLER STUDIO</small><h2 id="pxSellerTitle">Seller Dashboard</h2></div><button class="px-close" onclick="closeSellerDashboard()" aria-label="Close">×</button></div>
-  <div class="px-content">
-   <section class="px-panel"><h3 id="pxStoreHeading">Your Store</h3><p id="pxSellerStatus" class="px-message">Checking seller access...</p>
+  <nav class="px-seller-nav" aria-label="Seller dashboard sections">
+   <button type="button" class="active" data-seller-tab="overview" onclick="pxShowSellerTab('overview')">▦ Store Overview</button>
+   <button type="button" data-seller-tab="add" onclick="pxShowSellerTab('add')">＋ Add Product</button>
+   <button type="button" data-seller-tab="products" onclick="pxShowSellerTab('products')">▤ My Products</button>
+  </nav>
+  <div class="px-content seller-tab-overview" id="pxSellerTabContent">
+   <section class="px-panel" id="pxSellerOverviewPanel"><h3 id="pxStoreHeading">Your Store</h3><p id="pxSellerStatus" class="px-message">Checking seller access...</p>
      <div class="px-overview" id="pxStoreOverview" style="display:none">
       <div class="px-overview-head"><h4>Store Overview</h4><span id="pxOverviewUpdated">Live store figures</span></div>
       <div class="px-overview-grid">
@@ -1205,7 +1232,7 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
      <p id="pxProductFormMessage" class="px-message" aria-live="polite"></p>
     </form>
    </section>
-   <section class="px-panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>My Products</h3><button class="px-btn light" type="button" onclick="loadSellerProducts()">↻ Refresh</button></div><p id="pxMyProductsMessage" class="px-message">Your listed products will appear here.</p><div id="pxMyProductsList" class="px-product-list"></div></section>
+   <section class="px-panel" id="pxSellerProductsPanel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>My Products</h3><button class="px-btn light" type="button" onclick="loadSellerProducts()">↻ Refresh</button></div><p id="pxMyProductsMessage" class="px-message">Your listed products will appear here.</p><div id="pxMyProductsList" class="px-product-list"></div></section>
   </div>
  </div>
 </div>
@@ -1281,9 +1308,24 @@ function renderPxSpecificationFields(categoryName,values={}){
  }
 }
 function pxReadSpecifications(){const out={};document.querySelectorAll('#pxSpecificationFields [data-spec-key]').forEach(el=>{const v=el.value.trim();if(v)out[el.dataset.specKey]=v;});return out;}
+async function pxShowSellerTab(tab){
+ const content=document.getElementById('pxSellerTabContent');
+ if(!content)return;
+ const valid=['overview','add','products'];
+ if(!valid.includes(tab))tab='overview';
+ content.classList.remove('seller-tab-overview','seller-tab-add','seller-tab-products');
+ content.classList.add('seller-tab-'+tab);
+ document.querySelectorAll('.px-seller-nav [data-seller-tab]').forEach(button=>{
+  const active=button.dataset.sellerTab===tab;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-current',active?'page':'false');
+ });
+ if(tab==='products')loadSellerProducts();
+ if(tab==='add'&&!document.getElementById('pxProductCategory').options.length)loadPxCategories();
+}
 async function openSellerDashboard(){
  const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){openAuth();return;}
- pxCurrentUser=user;document.getElementById('sellerDashboardModal').style.display='flex';document.getElementById('pxSellerStatus').textContent='Checking your seller approval...';document.getElementById('pxProductForm').style.display='none';
+ pxCurrentUser=user;document.getElementById('sellerDashboardModal').style.display='flex';pxShowSellerTab('overview');document.getElementById('pxSellerStatus').textContent='Checking your seller approval...';document.getElementById('pxProductForm').style.display='none';
  const {data:profile,error}=await supabaseClient.from('seller_profiles').select('store_name,status').eq('user_id',user.id).maybeSingle();
  if(error){document.getElementById('pxSellerStatus').textContent='Could not verify seller status: '+error.message;return;}
  if(!profile){document.getElementById('pxSellerStatus').textContent='You do not have a seller application yet. Open Seller Centre to apply.';document.getElementById('pxMyProductsMessage').textContent='Seller approval is required before listing products.';return;}
