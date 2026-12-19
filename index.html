@@ -340,6 +340,28 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 .px-overview-stat em{display:block;margin-top:5px;color:#8792a2;font-size:10px;font-style:normal}
 .px-overview-stat.sales{background:#fffaf0;border-color:#f1dfb7}
 .px-overview-stat.sales strong{font-size:15px;color:#98630b}
+
+.px-recent-wrap{margin-top:20px;padding-top:17px;border-top:1px solid #e8edf3}
+.px-recent-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.px-recent-head h4{margin:0;color:#14233d;font-size:14px}
+.px-recent-head p{margin:4px 0 0;color:#8490a1;font-size:11px}
+.px-recent-count{flex:0 0 auto;padding:6px 9px;border-radius:20px;background:#f3f6fa;color:#53647c;font-size:10px;font-weight:800}
+.px-recent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.px-recent-card{min-width:0;overflow:hidden;border:1px solid #e3e9f1;border-radius:11px;background:#fff;display:flex;flex-direction:column}
+.px-recent-photo{height:112px;background:#f2f5f9;display:grid;place-items:center;overflow:hidden;color:#8995a6;font-size:12px}
+.px-recent-photo img{width:100%;height:100%;object-fit:cover}
+.px-recent-info{padding:10px;min-width:0}
+.px-recent-category{display:block;color:#9a6a13;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px}
+.px-recent-name{display:block;color:#172b48;font-size:12px;line-height:1.4;min-height:34px;overflow-wrap:anywhere}
+.px-recent-price{display:block;color:#14233d;font-size:14px;font-weight:900;margin-top:7px}
+.px-recent-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px}
+.px-recent-stock{font-size:10px;color:#718096}
+.px-recent-status{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;padding:5px 7px;border-radius:20px;background:#edf8f1;color:#167344}
+.px-recent-status.pending{background:#fff5df;color:#96630b}
+.px-recent-status.other{background:#f1f3f6;color:#667085}
+@media(min-width:520px){.px-recent-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.px-recent-photo{height:125px}}
+@media(max-width:390px){.px-recent-photo{height:92px}.px-recent-info{padding:8px}.px-recent-price{font-size:12px}}
+
 @media(max-width:760px){.px-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.px-overview{padding:12px}}
 @media(max-width:390px){.px-overview-stat{padding:10px}.px-overview-stat strong{font-size:19px}}
 
@@ -1163,9 +1185,9 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
        <div class="px-overview-stat sales"><small>Sales overview</small><strong>Coming soon</strong><em>Updates when PrimeX Orders are enabled</em></div>
       </div>
      </div>
-     <div id="pxRecentProducts" style="margin-top:18px;display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h4 style="margin:0;color:#14233d">Recent Products</h4><span style="font-size:12px;color:#718096">Your latest listings</span></div>
-      <div id="pxRecentProductsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"></div>
+     <div id="pxRecentProducts" class="px-recent-wrap" style="display:none">
+      <div class="px-recent-head"><div><h4>Recent Products</h4><p>Your latest listings at a glance</p></div><span class="px-recent-count" id="pxRecentProductsCount">0 listings</span></div>
+      <div id="pxRecentProductsList" class="px-recent-grid"></div>
      </div>
     <form id="pxProductForm" onsubmit="saveSellerProduct(event)" style="display:none">
      <input type="hidden" id="pxEditProductId">
@@ -1318,21 +1340,31 @@ function updatePxStoreOverview(data=[]){
  document.getElementById('pxOverviewStock').textContent=stock.toLocaleString('en-NG');
  document.getElementById('pxOverviewUpdated').textContent='Updated '+new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});
  overview.style.display='block';
+
  const recent=document.getElementById('pxRecentProducts');
  const recentList=document.getElementById('pxRecentProductsList');
+ const count=document.getElementById('pxRecentProductsCount');
  if(recent&&recentList){
   recentList.replaceChildren();
+  if(count)count.textContent=rows.length+' listing'+(rows.length===1?'':'s');
   rows.slice(0,4).forEach(p=>{
-   const card=document.createElement('article');
-   card.style.cssText='display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e3e8ef;border-radius:10px;background:#fff;min-width:0';
-   const image=document.createElement('div');
-   image.style.cssText='width:58px;height:58px;flex:0 0 58px;border-radius:8px;background:#f1f4f8;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#718096';
-   if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt=p.title||'Product';img.style.cssText='width:100%;height:100%;object-fit:cover';img.onerror=()=>{image.textContent='No image';};image.append(img);}else{image.textContent='No image';}
-   const info=document.createElement('div');info.style.cssText='min-width:0;flex:1';
-   const name=document.createElement('strong');name.textContent=p.title||'Untitled product';name.style.cssText='display:block;font-size:13px;color:#14233d;overflow-wrap:anywhere';
-   const price=document.createElement('span');price.textContent=money(Number(p.price||0));price.style.cssText='display:block;font-size:12px;color:#475569;margin-top:3px';
-   const state=document.createElement('span');state.textContent=(p.status||'Unknown').toString();state.style.cssText='display:inline-block;margin-top:5px;font-size:11px;font-weight:700;text-transform:capitalize;color:'+(String(p.status).toLowerCase()==='active'?'#16834b':'#80540a');
-   info.append(name,price,state);card.append(image,info);recentList.append(card);
+   const card=document.createElement('article');card.className='px-recent-card';
+   const photo=document.createElement('div');photo.className='px-recent-photo';
+   if(p.image_url){
+    const img=document.createElement('img');img.src=p.image_url;img.alt=p.title||'Product';img.loading='lazy';
+    img.onerror=()=>{photo.replaceChildren();photo.textContent='Image unavailable';};
+    photo.append(img);
+   }else{photo.textContent='No image';}
+   const info=document.createElement('div');info.className='px-recent-info';
+   const category=document.createElement('small');category.className='px-recent-category';category.textContent=p.categories?.name||'Other';
+   const name=document.createElement('strong');name.className='px-recent-name';name.textContent=p.title||'Untitled product';
+   const price=document.createElement('strong');price.className='px-recent-price';price.textContent=money(Number(p.price||0));
+   const meta=document.createElement('div');meta.className='px-recent-meta';
+   const stockLabel=document.createElement('span');stockLabel.className='px-recent-stock';stockLabel.textContent='Stock: '+Math.max(0,Number(p.stock)||0);
+   const state=document.createElement('span');const status=statusOf(p)||'unknown';
+   state.className='px-recent-status'+(status==='pending'?' pending':status!=='active'?' other':'');
+   state.textContent=status;
+   meta.append(stockLabel,state);info.append(category,name,price,meta);card.append(photo,info);recentList.append(card);
   });
   recent.style.display=rows.length?'block':'none';
  }
