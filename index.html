@@ -862,11 +862,17 @@ openAccountDashboard();
         return;
       }
 
+      const normalizedPhone = pxNormalizeNigeriaPhone(phone);
+      if (!normalizedPhone) {
+        message.textContent = "Enter a valid Nigerian phone number, e.g. 08012345678 or +2348012345678.";
+        return;
+      }
+
       const { error } = await supabaseClient.auth.signUp({
         email,
         password,
         options: {
-          data: { full_name: fullName }
+          data: { full_name: fullName, phone: normalizedPhone, phone_verified: false }
         }
       });
 
@@ -893,18 +899,39 @@ function pxRenderAccountAvatar(container, name, url) {
   }
 }
 
+let pxPendingPhone = "";
+let pxCurrentProfilePhone = "";
+
+function pxNormalizeNigeriaPhone(value) {
+  let phone = String(value || "").replace(/[\s().-]/g, "");
+  if (/^0[789][01]\d{8}$/.test(phone)) return "+234" + phone.slice(1);
+  if (/^234[789][01]\d{8}$/.test(phone)) return "+" + phone;
+  if (/^\+234[789][01]\d{8}$/.test(phone)) return phone;
+  return "";
+}
+
 async function openAccountSettings() {
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
   if (userError || !user) { openAuth(); return; }
 
   const { data: profile, error } = await supabaseClient
-    .from("profiles").select("full_name, phone, avatar_url").eq("id", user.id).single();
+    .from("profiles").select("full_name, phone, phone_verified, avatar_url").eq("id", user.id).single();
   if (error) {
     showNotice("Could not load your profile: " + error.message);
     return;
   }
-  document.getElementById("settingsFullName").value = profile?.full_name || "";
-  document.getElementById("settingsPhone").value = profile?.phone || "";
+  pxCurrentProfilePhone = profile?.phone || "";
+  pxPendingPhone = "";
+  document.getElementById("settingsFullName").value = profile?.full_name || user.user_metadata?.full_name || "";
+  document.getElementById("settingsPhone").value = profile?.phone || user.user_metadata?.phone || "";
+  document.getElementById("settingsPhoneStatus").textContent = profile?.phone_verified ? "✓ Phone number verified" : (profile?.phone ? "Not verified — verify this number before using it for account recovery or trust checks." : "No verified phone number on this account.");
+  document.getElementById("settingsPhoneOtpWrap").style.display = "none";
+  document.getElementById("settingsPhoneOtp").value = "";
+  document.getElementById("settingsCurrentPassword").value = "";
+  document.getElementById("settingsNewPassword").value = "";
+  document.getElementById("settingsConfirmPassword").value = "";
+  document.getElementById("settingsNewEmail").value = user.email || "";
+  document.getElementById("settingsEmailMessage").textContent = "Current email: " + (user.email || "Not available");
   document.getElementById("settingsAvatarFile").value = "";
   const preview = document.getElementById("settingsAvatarPreview");
   pxRenderAccountAvatar(preview, profile?.full_name || user.email, profile?.avatar_url);
@@ -969,40 +996,102 @@ async function saveAccountProfile() {
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
   if (userError || !user) { showNotice("Please log in again."); openAuth(); return; }
   const fullName = document.getElementById("settingsFullName").value.trim();
-  const phone = document.getElementById("settingsPhone").value.trim();
+  const enteredPhone = document.getElementById("settingsPhone").value.trim();
   if (!fullName) { showNotice("Please enter your full name."); return; }
-  const { error } = await supabaseClient.from("profiles").update({ full_name: fullName, phone: phone || null }).eq("id", user.id);
-  if (error) { showNotice("Could not save profile: " + error.message); return; }
+
+  const { error } = await supabaseClient.from("profiles").update({ full_name: fullName }).eq("id", user.id);
+  if (error) { showNotice("Could not save your name: " + error.message); return; }
   document.getElementById("accountSidebarName").textContent = fullName;
   document.getElementById("accountWelcomeName").textContent = fullName + "!";
   document.getElementById("accountTopWelcome").textContent = "Welcome back, " + fullName + "!";
-  showNotice("Your profile has been updated.");
+
+  const normalizedPhone = pxNormalizeNigeriaPhone(enteredPhone);
+  if (enteredPhone && !normalizedPhone) {
+    showNotice("Your name was saved. Enter a valid Nigerian phone number to verify it.");
+    return;
+  }
+  if (normalizedPhone && normalizedPhone !== pxCurrentProfilePhone) {
+    try {
+      const { error: phoneError } = await supabaseClient.auth.updateUser({ phone: normalizedPhone });
+      if (phoneError) throw phoneError;
+      pxPendingPhone = normalizedPhone;
+      document.getElementById("settingsPhoneOtpWrap").style.display = "block";
+      document.getElementById("settingsPhoneStatus").textContent = "Verification code sent to " + normalizedPhone + ". Your new number is not verified yet.";
+      showNotice("Your name was saved. Enter the SMS code to verify your new phone number.");
+      return;
+    } catch (e) {
+      showNotice("Your name was saved, but phone verification could not start: " + e.message + ". Check the Supabase SMS provider configuration.");
+      return;
+    }
+  }
+  showNotice("Your profile name has been saved. Phone verification status is unchanged.");
+}
+
+async function verifyAccountPhone() {
+  const token = document.getElementById("settingsPhoneOtp").value.trim();
+  if (!pxPendingPhone || !/^\d{6}$/.test(token)) {
+    showNotice("Enter the 6-digit SMS verification code.");
+    return;
+  }
+  try {
+    const { data, error } = await supabaseClient.auth.verifyOtp({ phone: pxPendingPhone, token, type: "phone_change" });
+    if (error) throw error;
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (!user || user.phone !== pxPendingPhone) throw new Error("Supabase did not confirm this phone number. Please try again.");
+    const { error: profileError } = await supabaseClient.rpc("confirm_primex_profile_phone");
+    if (profileError) throw profileError;
+    pxCurrentProfilePhone = pxPendingPhone;
+    pxPendingPhone = "";
+    document.getElementById("settingsPhoneOtpWrap").style.display = "none";
+    document.getElementById("settingsPhoneOtp").value = "";
+    document.getElementById("settingsPhoneStatus").textContent = "✓ Phone number verified";
+    showNotice("Phone number successfully verified.");
+  } catch (error) {
+    showNotice("Phone verification failed: " + error.message);
+  }
+}
+
+async function pxReauthenticateAccount() {
+  const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !user || !user.email) throw new Error("Please sign in again.");
+  const currentPassword = document.getElementById("settingsCurrentPassword").value;
+  if (!currentPassword) throw new Error("Enter your current password to confirm this security change.");
+  const { error } = await supabaseClient.auth.signInWithPassword({ email: user.email, password: currentPassword });
+  if (error) throw new Error("Current password is incorrect. No changes were made.");
+  return user;
 }
 
 async function changeAccountPassword() {
   const newPassword = document.getElementById("settingsNewPassword").value;
   const confirmPassword = document.getElementById("settingsConfirmPassword").value;
-
-  if (newPassword.length < 6) {
-    showNotice("Your new password must be at least 6 characters.");
-    return;
-  }
-
-  if (newPassword !== confirmPassword) {
-    showNotice("The passwords do not match.");
-    return;
-  }
-
-  const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
-
-  if (error) {
+  if (newPassword.length < 8) { showNotice("Use a password with at least 8 characters."); return; }
+  if (newPassword !== confirmPassword) { showNotice("The passwords do not match."); return; }
+  try {
+    await pxReauthenticateAccount();
+    const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    document.getElementById("settingsCurrentPassword").value = "";
+    document.getElementById("settingsNewPassword").value = "";
+    document.getElementById("settingsConfirmPassword").value = "";
+    showNotice("Your password has been changed successfully.");
+  } catch (error) {
     showNotice("Could not change password: " + error.message);
-    return;
   }
+}
 
-  document.getElementById("settingsNewPassword").value = "";
-  document.getElementById("settingsConfirmPassword").value = "";
-  showNotice("Your password has been changed successfully.");
+async function requestAccountEmailChange() {
+  const newEmail = document.getElementById("settingsNewEmail").value.trim().toLowerCase();
+  const message = document.getElementById("settingsEmailMessage");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) { message.textContent = "Enter a valid email address."; return; }
+  try {
+    await pxReauthenticateAccount();
+    const { error } = await supabaseClient.auth.updateUser({ email: newEmail });
+    if (error) throw error;
+    message.textContent = "Confirmation email sent. Your email address will not change until you confirm it using the email link(s) sent by Supabase.";
+    document.getElementById("settingsCurrentPassword").value = "";
+  } catch (error) {
+    message.textContent = "Email change could not be requested: " + error.message;
+  }
 }
 
 async function openAccountDashboard() {
@@ -1388,19 +1477,34 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
     <input id="settingsFullName" type="text" autocomplete="name" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
 
     <label for="settingsPhone">Phone number</label>
-    <input id="settingsPhone" type="tel" autocomplete="tel" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+    <input id="settingsPhone" type="tel" autocomplete="tel" placeholder="08012345678 or +2348012345678" style="width:100%;padding:12px;margin:7px 0 6px;border:1px solid #ccc;border-radius:6px;">
+    <p id="settingsPhoneStatus" style="font-size:12px;color:#68758a;margin:0 0 12px;">Phone verification status</p>
+    <div id="settingsPhoneOtpWrap" style="display:none;background:#f3f6fa;border:1px solid #dce4ee;border-radius:8px;padding:12px;margin-bottom:12px;">
+      <label for="settingsPhoneOtp">SMS verification code</label>
+      <input id="settingsPhoneOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:6px;">
+      <button onclick="verifyAccountPhone()" style="width:100%;padding:11px;background:#16834b;color:white;border:0;border-radius:7px;">Verify Phone Number</button>
+    </div>
+    <button onclick="saveAccountProfile()" style="width:100%;padding:12px;background:#172554;color:white;border:0;border-radius:7px;">Save Name / Request Phone Verification</button>
 
-    <button onclick="saveAccountProfile()" style="width:100%;padding:12px;background:#172554;color:white;border:0;border-radius:7px;">Save Profile</button>
+    <hr style="margin:22px 0;">
+    <h3>Change Email Address</h3>
+    <label for="settingsNewEmail">New email address</label>
+    <input id="settingsNewEmail" type="email" autocomplete="email" style="width:100%;padding:12px;margin:7px 0 8px;border:1px solid #ccc;border-radius:6px;">
+    <p id="settingsEmailMessage" style="font-size:12px;color:#68758a;line-height:1.5;margin-bottom:10px;"></p>
+    <p style="font-size:12px;color:#68758a;margin:8px 0;">For password and email changes, enter your current password below to re-confirm your identity.</p>
+    <label for="settingsCurrentPassword">Current password</label>
+    <input id="settingsCurrentPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;margin:7px 0 10px;border:1px solid #ccc;border-radius:6px;">
+    <button onclick="requestAccountEmailChange()" style="width:100%;padding:11px;background:#314766;color:white;border:0;border-radius:7px;">Request Email Change</button>
 
     <hr style="margin:22px 0;">
     <h3>Change Password</h3>
-    <label for="settingsNewPassword">New password</label>
+    <label for="settingsNewPassword">New password (at least 8 characters)</label>
     <input id="settingsNewPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
 
     <label for="settingsConfirmPassword">Confirm new password</label>
     <input id="settingsConfirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
 
-    <button onclick="changeAccountPassword()" style="width:100%;padding:12px;background:#15803d;color:white;border:0;border-radius:7px;">Change Password</button>
+    <button onclick="changeAccountPassword()" style="width:100%;padding:12px;background:#15803d;color:white;border:0;border-radius:7px;">Verify Current Password & Change Password</button>
     <button onclick="closeAccountSettings()" style="width:100%;padding:12px;margin-top:12px;border:1px solid #ccc;border-radius:7px;background:#f3f4f6;">Close</button>
   </div>
 </div>
