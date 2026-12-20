@@ -664,6 +664,7 @@ const supabaseClient = window.supabase.createClient(
     function showNotice(message) {
       const notice = document.getElementById("notice");
       notice.textContent = message;
+      notice.style.zIndex = "10150";
       notice.style.display = "block";
       setTimeout(() => notice.style.display = "none", 2500);
     }
@@ -735,7 +736,9 @@ async function loadProducts() {
 let authMode = "login";
 
 function openAuth() {
-  document.getElementById("authModal").style.display = "flex";
+  const modal = document.getElementById("authModal");
+  modal.style.zIndex = "10120";
+  modal.style.display = "flex";
 }
 
 function closeAuth() {
@@ -1568,8 +1571,10 @@ function addToCartByProduct(p){const existing=cart.find(x=>x.id===p.id);if(exist
 function updateCart(){const count=cart.reduce((n,p)=>n+p.quantity,0);document.getElementById('cartCount').textContent=count;const host=document.getElementById('cartItems');host.innerHTML='';if(!cart.length){host.textContent='Your cart is empty.';}else{cart.forEach(p=>{const row=document.createElement('div');row.className='cart-item';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.name||'Product';const meta=document.createElement('small');meta.textContent=p.quantity+' × '+money(Number(p.price||0));info.append(name,document.createElement('br'),meta);const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{cart=cart.filter(x=>x.id!==p.id);updateCart();};row.append(info,remove);host.append(row);});}const total=cart.reduce((sum,p)=>sum+Number(p.price||0)*p.quantity,0);document.getElementById('cartTotal').textContent='Total: '+money(total);}
 
 function openProductDetailsByProduct(p){pxCurrentDetailProduct=p;const modal=document.getElementById('pxProductDetailsModal');const host=document.getElementById('pxProductDetailsContent');document.getElementById('pxDetailTitle').textContent=p.name||'Product details';const specs=p.specifications||{};const labels={brand:'Brand',model:'Model',ram:'RAM',storage:'Storage',condition:'Condition',network:'Network',colour:'Colour',battery_health:'Battery health (%)',processor:'Processor',operating_system:'Operating system',make:'Make',year:'Year',mileage:'Mileage (km)',transmission:'Transmission',fuel_type:'Fuel type',size:'Size',material:'Material',warranty:'Warranty',dimensions:'Dimensions'};const entries=Object.entries(specs).filter(([k,v])=>v!==''&&v!==null&&v!==undefined);const specHtml=entries.length?entries.map(([k,v])=>`<div class="px-spec-item"><small>${pxEscape(labels[k]||k.replace(/_/g,' '))}</small><strong>${pxEscape(v)}</strong></div>`).join(''):'<p class="px-message">The seller has not added extra specifications.</p>';
- host.innerHTML=`<div class="px-detail-layout"><div><img class="px-detail-image" src="${pxEscape(p.image||'')}" alt="${pxEscape(p.name||'Product')}"></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn px-message-seller" id="pxMessageSellerButton" type="button">Message Seller</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div></div></div>`;
- document.getElementById('pxDetailAddCart').onclick=()=>addToCartByProduct(p);document.getElementById('pxMessageSellerButton').onclick=()=>startPrimeXConversation(p);modal.style.display='flex';
+ host.innerHTML=`<div class="px-detail-layout"><div><img class="px-detail-image" src="${pxEscape(p.image||'')}" alt="${pxEscape(p.name||'Product')}"></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn px-message-seller" id="pxMessageSellerButton" type="button">Message Seller</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div><p id="pxMessageSellerFeedback" class="px-message" role="status" aria-live="polite"></p></div></div>`;
+ document.getElementById('pxDetailAddCart').onclick=()=>addToCartByProduct(p);
+  document.getElementById('pxMessageSellerButton').onclick=()=>startPrimeXConversation(p);
+  modal.style.display='flex';
 }
 function closeProductDetails(){document.getElementById('pxProductDetailsModal').style.display='none';}
 // Ensure the dashboard option opens the actual product-management dashboard.
@@ -1662,25 +1667,52 @@ async function loadPrimeXConversations(){
  });
 }
 async function startPrimeXConversation(product){
- if(!product?.id||!product?.seller_id){showNotice('Seller messaging is unavailable for this product.');return;}
- const user=await pxGetSignedInUser();if(!user)return;
- if(user.id===product.seller_id){showNotice('You cannot start a buyer conversation with your own store.');return;}
- pxChatUser=user;
- closeProductDetails();
- document.getElementById('pxChatOverlay').style.display='flex';
- pxChatSetStatus('Opening conversation…');
- let {data:conversation,error}=await supabaseClient.from('conversations')
-  .select('id').eq('product_id',product.id).eq('buyer_id',user.id).eq('seller_id',product.seller_id).maybeSingle();
- if(error){pxChatSetStatus('Could not check conversation: '+error.message);return;}
- if(!conversation){
-  const result=await supabaseClient.from('conversations')
-   .insert({product_id:product.id,buyer_id:user.id,seller_id:product.seller_id})
-   .select('id').single();
-  conversation=result.data;error=result.error;
+ const button=document.getElementById('pxMessageSellerButton');
+ const feedback=document.getElementById('pxMessageSellerFeedback');
+ const say=message=>{if(feedback)feedback.textContent=message;pxChatSetStatus(message);};
+ if(!product?.id){say('This product could not be identified. Close the details and open it again.');return;}
+ if(button){button.disabled=true;button.textContent='Opening messages…';}
+ say('Checking your account…');
+ try{
+  const user=await pxGetSignedInUser();
+  if(!user){say('Please sign in, then open this product and tap Message Seller again.');return;}
+  pxChatUser=user;
+  let sellerId=product.seller_id;
+  if(!sellerId){
+   say('Checking product seller…');
+   const lookup=await supabaseClient.from('products')
+    .select('seller_id').eq('id',product.id).maybeSingle();
+   if(lookup.error){say('Could not identify the seller: '+lookup.error.message);return;}
+   sellerId=lookup.data?.seller_id||null;
+   if(sellerId)product.seller_id=sellerId;
+  }
+  if(!sellerId){say('This listing is not connected to a seller account, so messaging is unavailable.');return;}
+  if(user.id===sellerId){say('You are signed in as this product’s seller. Sign in with a separate buyer account to message the store.');return;}
+  say('Opening your private conversation…');
+  closeProductDetails();
+  document.getElementById('pxChatOverlay').style.display='flex';
+  let {data:conversation,error}=await supabaseClient.from('conversations')
+   .select('id').eq('product_id',product.id).eq('buyer_id',user.id).eq('seller_id',sellerId).maybeSingle();
+  if(error){pxChatSetStatus('Could not check conversation: '+error.message);return;}
+  if(!conversation){
+   const result=await supabaseClient.from('conversations')
+    .insert({product_id:product.id,buyer_id:user.id,seller_id:sellerId})
+    .select('id').single();
+   conversation=result.data;error=result.error;
+  }
+  if(error||!conversation?.id){
+   pxChatSetStatus('Could not start conversation: '+(error?.message||'Unknown error'));
+   return;
+  }
+  await loadPrimeXConversations();
+  await openPrimeXConversation(conversation.id);
+ }catch(error){
+  const message=error?.message||String(error);
+  say('Messaging could not open: '+message);
+  console.error('PrimeX Message Seller error:',error);
+ }finally{
+  if(button){button.disabled=false;button.textContent='Message Seller';}
  }
- if(error||!conversation?.id){pxChatSetStatus('Could not start conversation: '+(error?.message||'Unknown error'));return;}
- await loadPrimeXConversations();
- await openPrimeXConversation(conversation.id);
 }
 async function openPrimeXConversation(id){
  const conversation=pxChatConversations.find(c=>c.id===id);
