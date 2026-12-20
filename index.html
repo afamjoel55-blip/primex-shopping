@@ -488,7 +488,74 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
  .px-chat-compose button{min-width:65px;padding:12px 13px}
 }
 
-  </style>
+  
+/* ===== PrimeX WhatsApp-inspired professional messaging ===== */
+.px-chat-overlay{background:rgba(8,17,31,.72);backdrop-filter:blur(5px);padding:16px}
+.px-chat-shell{width:min(1180px,100%);height:min(92vh,860px);background:#f0f2f5;border:1px solid #dce2e9;border-radius:15px;color:#17212b;box-shadow:0 25px 80px #0005}
+.px-chat-head{background:#14233d;color:#fff;padding:14px 20px;border-bottom:1px solid #263a58}
+.px-chat-head small{color:#d6b66d;letter-spacing:1.3px}
+.px-chat-head h2{font-size:19px}
+.px-chat-layout{grid-template-columns:minmax(270px,340px) minmax(0,1fr);background:#f0f2f5}
+.px-chat-inbox{background:#fff;border-right:1px solid #e2e7ed;padding:15px 12px}
+.px-chat-inbox h3{color:#17212b;margin:3px 5px 12px}
+.px-chat-note{color:#788493;margin:0 5px 13px}
+.px-chat-list{gap:5px}
+.px-chat-item{display:flex;align-items:center;gap:11px;background:#fff;border:0;border-bottom:1px solid #edf0f3;border-radius:8px;color:#17212b;padding:12px 9px}
+.px-chat-item:hover{background:#f6f8fa;border-color:#edf0f3}
+.px-chat-item.active{background:#edf7f1;border-color:#d9eee1;box-shadow:inset 3px 0 #168b52}
+.px-chat-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:grid;place-items:center;background:#dcefe5;color:#146c43;font-size:14px;font-weight:800;overflow:hidden}
+.px-chat-avatar img{width:100%;height:100%;object-fit:cover}
+.px-chat-item-copy{min-width:0;flex:1}
+.px-chat-item strong{display:block;color:#18232e;font-size:12px;font-weight:800;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-chat-item small{display:block;color:#778391;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-chat-main{background:#e9edef}
+.px-chat-thread-head{display:flex;align-items:center;gap:11px;background:#fff;border-bottom:1px solid #e3e8ed;padding:11px 16px;min-height:68px}
+.px-chat-thread-head strong{display:block;color:#17212b;font-size:14px}
+.px-chat-thread-head small{display:block;margin-top:4px;color:#73808d;font-size:11px}
+.px-chat-contact-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:grid;place-items:center;background:#dcefe5;color:#146c43;font-weight:800;font-size:14px;overflow:hidden}
+.px-chat-contact-avatar img{width:100%;height:100%;object-fit:cover}
+.px-chat-contact-copy{min-width:0;flex:1}
+.px-chat-online{display:inline-flex;align-items:center;gap:5px}
+.px-chat-online:before{content:"";width:7px;height:7px;border-radius:50%;background:#a3adb7}
+.px-chat-online.is-online:before{background:#20a464;box-shadow:0 0 0 3px #20a46420}
+.px-chat-back{display:none;border:0;background:#f0f3f5;color:#344253;border-radius:50%;width:35px;height:35px;font-size:21px;flex:0 0 35px}
+.px-chat-messages{background-color:#e9edef;background-image:radial-gradient(#d5dce0 .65px,transparent .65px);background-size:18px 18px;padding:20px 22px;gap:9px}
+.px-chat-empty{color:#697784;background:#f8fafb;border:1px solid #e0e6e9;border-radius:12px}
+.px-chat-bubble{position:relative;max-width:min(76%,560px);background:#fff;border:1px solid #e5e9ec;border-radius:12px 12px 12px 3px;padding:9px 12px;color:#202b34;box-shadow:0 1px 1px #0000000a}
+.px-chat-bubble.mine{align-self:flex-end;background:#d9fdd3;border:1px solid #c9efc3;color:#183324;border-radius:12px 12px 3px 12px}
+.px-chat-bubble p{font-size:13px;line-height:1.55}
+.px-chat-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:4px}
+.px-chat-bubble time{display:block;margin:0;font-size:9px;color:#718078;opacity:1}
+.px-chat-ticks{font-size:13px;line-height:1;color:#7b8992;letter-spacing:-3px;padding-right:3px}
+.px-chat-ticks.read{color:#1688d4}
+.px-chat-compose{align-items:flex-end;gap:9px;padding:11px 13px;background:#f7f8f9;border-top:1px solid #dfe5e9}
+.px-chat-compose textarea{min-height:43px;max-height:120px;border:1px solid #d5dce2;border-radius:22px;padding:12px 16px;background:#fff;color:#202b34;outline-color:#168b52}
+.px-chat-compose button{border-radius:22px;background:#168b52;color:#fff;min-width:76px;padding:13px 17px}
+.px-chat-compose button:hover{background:#117442}
+.px-chat-status{background:#f7f8f9;color:#778391;padding:0 14px 9px}
+.px-detail-actions .px-message-seller{background:#168b52;color:#fff}
+@media(max-width:680px){
+ .px-chat-overlay{padding:0}
+ .px-chat-shell{width:100%;height:100%;height:100dvh;border:0;border-radius:0}
+ .px-chat-head{padding:12px 15px}
+ .px-chat-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .px-chat-inbox{display:block;border:0;padding:12px;max-height:none;overflow:auto}
+ .px-chat-inbox h3{margin:3px 4px 10px}
+ .px-chat-note{display:block;font-size:10px;margin:0 4px 10px}
+ .px-chat-list{display:grid;gap:4px}
+ .px-chat-item{width:100%;flex:initial;padding:12px 8px}
+ .px-chat-main{display:none;min-height:0}
+ .px-chat-layout.thread-open .px-chat-inbox{display:none}
+ .px-chat-layout.thread-open .px-chat-main{display:flex}
+ .px-chat-back{display:block}
+ .px-chat-messages{padding:13px 11px}
+ .px-chat-bubble{max-width:88%}
+ .px-chat-compose{padding:9px}
+ .px-chat-compose textarea{font-size:13px}
+ .px-chat-compose button{min-width:65px;padding:12px}
+}
+
+</style>
 </head>
 <body>
 
@@ -1360,7 +1427,11 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
     <div id="pxChatList" class="px-chat-list"><p class="px-chat-empty">Loading conversations…</p></div>
    </aside>
    <section class="px-chat-main">
-    <div class="px-chat-thread-head"><strong id="pxChatThreadTitle">Choose a conversation</strong><small id="pxChatThreadSubtitle">Your private conversations appear here.</small></div>
+    <div class="px-chat-thread-head">
+     <button type="button" class="px-chat-back" onclick="pxChatBackToInbox()" aria-label="Back to conversations">‹</button>
+     <div class="px-chat-contact-avatar" id="pxChatContactAvatar" aria-hidden="true">PX</div>
+     <div class="px-chat-contact-copy"><strong id="pxChatThreadTitle">Choose a conversation</strong><small id="pxChatThreadSubtitle">Your private conversations appear here.</small></div>
+    </div>
     <div id="pxChatMessages" class="px-chat-messages"><p class="px-chat-empty">Select a conversation to read messages, or open a product and choose Message Seller.</p></div>
     <form id="pxChatCompose" class="px-chat-compose" onsubmit="sendPrimeXMessage(event)">
      <textarea id="pxChatInput" maxlength="3000" placeholder="Write a message…" aria-label="Write a message" disabled required></textarea>
@@ -1615,6 +1686,8 @@ async function openPrimeXSell(){setMobileNavActive('sell');const {data:{user},er
 let pxChatUser = null;
 let pxActiveConversationId = null;
 let pxChatConversations = [];
+let pxChatPresenceChannel = null;
+let pxChatCounterpartId = null;
 
 async function pxGetSignedInUser(){
  const {data:{user},error}=await supabaseClient.auth.getUser();
@@ -1625,17 +1698,91 @@ function pxChatSetStatus(message){const el=document.getElementById('pxChatStatus
 function pxChatFormatTime(value){
  if(!value)return '';
  const d=new Date(value);
- return Number.isNaN(d.getTime())?'':d.toLocaleString('en-NG',{dateStyle:'short',timeStyle:'short'});
+ return Number.isNaN(d.getTime())?'':d.toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});
+}
+function pxChatInitials(value){
+ const words=String(value||'PrimeX').trim().split(/\s+/).filter(Boolean);
+ return (words.slice(0,2).map(x=>x[0]).join('')||'PX').toUpperCase();
+}
+function pxChatSetAvatar(name){
+ const el=document.getElementById('pxChatContactAvatar');
+ if(el){el.textContent=pxChatInitials(name);el.removeAttribute('title');}
+}
+async function pxChatGetCounterpart(conversation){
+ const isBuyer=conversation.buyer_id===pxChatUser.id;
+ const id=isBuyer?conversation.seller_id:conversation.buyer_id;
+ let name=isBuyer?'Seller':'Buyer';
+ let storeName='';
+ try{
+  const profileResult=await supabaseClient.from('profiles').select('full_name').eq('id',id).maybeSingle();
+  if(profileResult.data?.full_name)name=profileResult.data.full_name;
+ }catch(e){}
+ if(isBuyer){
+  try{
+   const sellerResult=await supabaseClient.from('seller_profiles').select('store_name').eq('user_id',id).maybeSingle();
+   if(sellerResult.data?.store_name)storeName=sellerResult.data.store_name;
+  }catch(e){}
+ }
+ return {id,name:storeName||name,role:isBuyer?'Seller':'Buyer'};
+}
+function pxChatStopPresence(){
+ if(pxChatPresenceChannel){
+  try{supabaseClient.removeChannel(pxChatPresenceChannel);}catch(e){}
+  pxChatPresenceChannel=null;
+ }
+ pxChatCounterpartId=null;
+}
+function pxChatSetPresenceOnline(online){
+ const status=document.getElementById('pxChatThreadSubtitle');
+ const conversation=pxChatConversations.find(c=>c.id===pxActiveConversationId);
+ if(!status||!conversation)return;
+ const product=conversation.products?.title||'Product conversation';
+ status.innerHTML='';
+ const label=document.createElement('span');
+ label.className='px-chat-online'+(online?' is-online':'');
+ label.textContent=online?'Online':'Offline';
+ status.append(label);
+ const detail=document.createElement('span');
+ detail.textContent=' · '+product;
+ status.append(detail);
+}
+async function pxChatStartPresence(conversation){
+ pxChatStopPresence();
+ const otherId=conversation.buyer_id===pxChatUser.id?conversation.seller_id:conversation.buyer_id;
+ pxChatCounterpartId=otherId;
+ try{
+  const channel=supabaseClient.channel('primex-presence-'+conversation.id,{config:{presence:{key:pxChatUser.id}}});
+  pxChatPresenceChannel=channel;
+  channel.on('presence',{event:'sync'},()=>{
+   if(pxActiveConversationId!==conversation.id)return;
+   const state=channel.presenceState();
+   const online=Object.keys(state||{}).some(key=>key===otherId && (state[key]||[]).length>0);
+   pxChatSetPresenceOnline(online);
+  });
+  channel.subscribe(async status=>{
+   if(status==='SUBSCRIBED'){
+    try{await channel.track({user_id:pxChatUser.id,online_at:new Date().toISOString()});}
+    catch(e){pxChatSetPresenceOnline(false);}
+   }
+  });
+ }catch(e){pxChatSetPresenceOnline(false);}
 }
 function pxChatClearThread(title='Choose a conversation',subtitle='Your private conversations appear here.',message='Select a conversation to read messages, or open a product and choose Message Seller.'){
+ pxChatStopPresence();
  pxActiveConversationId=null;
+ const layout=document.querySelector('.px-chat-layout');if(layout)layout.classList.remove('thread-open');
  document.getElementById('pxChatThreadTitle').textContent=title;
  document.getElementById('pxChatThreadSubtitle').textContent=subtitle;
+ pxChatSetAvatar('PrimeX');
  document.getElementById('pxChatMessages').innerHTML='';
  const empty=document.createElement('p');empty.className='px-chat-empty';empty.textContent=message;
  document.getElementById('pxChatMessages').append(empty);
  document.getElementById('pxChatInput').disabled=true;
  document.getElementById('pxChatSend').disabled=true;
+}
+function pxChatBackToInbox(){
+ pxChatStopPresence();
+ const layout=document.querySelector('.px-chat-layout');if(layout)layout.classList.remove('thread-open');
 }
 async function openPrimeXMessages(){
  setMobileNavActive('messages');
@@ -1645,7 +1792,10 @@ async function openPrimeXMessages(){
  pxChatClearThread();
  await loadPrimeXConversations();
 }
-function closePrimeXMessages(){document.getElementById('pxChatOverlay').style.display='none';}
+function closePrimeXMessages(){
+ pxChatStopPresence();
+ document.getElementById('pxChatOverlay').style.display='none';
+}
 async function loadPrimeXConversations(){
  const host=document.getElementById('pxChatList');
  host.innerHTML='<p class="px-chat-empty">Loading conversations…</p>';
@@ -1656,15 +1806,16 @@ async function loadPrimeXConversations(){
  pxChatConversations=data||[];
  host.innerHTML='';
  if(!pxChatConversations.length){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='No conversations yet. Open a product and tap Message Seller to start one.';host.append(p);return;}
- pxChatConversations.forEach(c=>{
-  const isBuyer=c.buyer_id===pxChatUser.id;
-  const other=isBuyer?'Seller':'Buyer';
+ for(const c of pxChatConversations){
+  const person=await pxChatGetCounterpart(c);
   const title=c.products?.title||'Product conversation';
-  const button=document.createElement('button');button.type='button';button.className='px-chat-item'+(c.id===pxActiveConversationId?' active':'');
-  const strong=document.createElement('strong');strong.textContent=title;
-  const small=document.createElement('small');small.textContent=other+' • '+pxChatFormatTime(c.created_at);
-  button.append(strong,small);button.onclick=()=>openPrimeXConversation(c.id);host.append(button);
- });
+  const button=document.createElement('button');button.type='button';button.dataset.conversationId=c.id;button.className='px-chat-item'+(c.id===pxActiveConversationId?' active':'');
+  const avatar=document.createElement('span');avatar.className='px-chat-avatar';avatar.textContent=pxChatInitials(person.name);
+  const copy=document.createElement('span');copy.className='px-chat-item-copy';
+  const strong=document.createElement('strong');strong.textContent=person.name;
+  const small=document.createElement('small');small.textContent=title+' · '+pxChatFormatTime(c.created_at);
+  copy.append(strong,small);button.append(avatar,copy);button.onclick=()=>openPrimeXConversation(c.id);host.append(button);
+ }
 }
 async function startPrimeXConversation(product){
  const button=document.getElementById('pxMessageSellerButton');
@@ -1680,8 +1831,7 @@ async function startPrimeXConversation(product){
   let sellerId=product.seller_id;
   if(!sellerId){
    say('Checking product seller…');
-   const lookup=await supabaseClient.from('products')
-    .select('seller_id').eq('id',product.id).maybeSingle();
+   const lookup=await supabaseClient.from('products').select('seller_id').eq('id',product.id).maybeSingle();
    if(lookup.error){say('Could not identify the seller: '+lookup.error.message);return;}
    sellerId=lookup.data?.seller_id||null;
    if(sellerId)product.seller_id=sellerId;
@@ -1695,15 +1845,10 @@ async function startPrimeXConversation(product){
    .select('id').eq('product_id',product.id).eq('buyer_id',user.id).eq('seller_id',sellerId).maybeSingle();
   if(error){pxChatSetStatus('Could not check conversation: '+error.message);return;}
   if(!conversation){
-   const result=await supabaseClient.from('conversations')
-    .insert({product_id:product.id,buyer_id:user.id,seller_id:sellerId})
-    .select('id').single();
+   const result=await supabaseClient.from('conversations').insert({product_id:product.id,buyer_id:user.id,seller_id:sellerId}).select('id').single();
    conversation=result.data;error=result.error;
   }
-  if(error||!conversation?.id){
-   pxChatSetStatus('Could not start conversation: '+(error?.message||'Unknown error'));
-   return;
-  }
+  if(error||!conversation?.id){pxChatSetStatus('Could not start conversation: '+(error?.message||'Unknown error'));return;}
   await loadPrimeXConversations();
   await openPrimeXConversation(conversation.id);
  }catch(error){
@@ -1718,28 +1863,38 @@ async function openPrimeXConversation(id){
  const conversation=pxChatConversations.find(c=>c.id===id);
  if(!conversation){pxChatSetStatus('Conversation not found. Refresh your inbox.');return;}
  pxActiveConversationId=id;
+ const layout=document.querySelector('.px-chat-layout');if(layout)layout.classList.add('thread-open');
  document.querySelectorAll('.px-chat-item').forEach(button=>button.classList.remove('active'));
- const title=conversation.products?.title||'Product conversation';
- const isBuyer=conversation.buyer_id===pxChatUser.id;
- document.getElementById('pxChatThreadTitle').textContent=title;
- document.getElementById('pxChatThreadSubtitle').textContent=isBuyer?'Chatting with the seller':'Chatting with the buyer';
+ const activeButton=document.querySelector('.px-chat-item[data-conversation-id="'+CSS.escape(String(id))+'"]');
+ if(activeButton)activeButton.classList.add('active');
+ const person=await pxChatGetCounterpart(conversation);
+ document.getElementById('pxChatThreadTitle').textContent=person.name;
+ pxChatSetAvatar(person.name);
+ document.getElementById('pxChatThreadSubtitle').textContent='Connecting…';
  document.getElementById('pxChatInput').disabled=false;
  document.getElementById('pxChatSend').disabled=false;
  await loadPrimeXMessages(id);
+ await pxChatStartPresence(conversation);
 }
 async function loadPrimeXMessages(id){
  const host=document.getElementById('pxChatMessages');
  host.innerHTML='<p class="px-chat-empty">Loading messages…</p>';
  const {data,error}=await supabaseClient.from('messages')
-  .select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true});
+  .select('id,sender_id,body,created_at,read_at').eq('conversation_id',id).order('created_at',{ascending:true});
  host.innerHTML='';
  if(error){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='Could not load messages: '+error.message;host.append(p);pxChatSetStatus('Message loading failed.');return;}
  if(!data?.length){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='This conversation is ready. Send the first message.';host.append(p);}
  (data||[]).forEach(message=>{
-  const bubble=document.createElement('article');bubble.className='px-chat-bubble'+(message.sender_id===pxChatUser.id?' mine':'');
+  const mine=message.sender_id===pxChatUser.id;
+  const bubble=document.createElement('article');bubble.className='px-chat-bubble'+(mine?' mine':'');
   const body=document.createElement('p');body.textContent=message.body;
+  const meta=document.createElement('div');meta.className='px-chat-meta';
   const time=document.createElement('time');time.textContent=pxChatFormatTime(message.created_at);
-  bubble.append(body,time);host.append(bubble);
+  meta.append(time);
+  if(mine){
+   const ticks=document.createElement('span');ticks.className='px-chat-ticks'+(message.read_at?' read':'');ticks.textContent=message.read_at?'✓✓':'✓';ticks.title=message.read_at?'Read':'Sent';meta.append(ticks);
+  }
+  bubble.append(body,meta);host.append(bubble);
  });
  host.scrollTop=host.scrollHeight;
  pxChatSetStatus('Messages are private to the conversation participants.');
@@ -1751,11 +1906,7 @@ async function sendPrimeXMessage(event){
  const body=input.value.trim();
  if(!body||!pxActiveConversationId||!pxChatUser)return;
  button.disabled=true;pxChatSetStatus('Sending…');
- const {error}=await supabaseClient.from('messages').insert({
-  conversation_id:pxActiveConversationId,
-  sender_id:pxChatUser.id,
-  body
- });
+ const {error}=await supabaseClient.from('messages').insert({conversation_id:pxActiveConversationId,sender_id:pxChatUser.id,body});
  if(error){pxChatSetStatus('Message not sent: '+error.message);button.disabled=false;return;}
  input.value='';
  await loadPrimeXMessages(pxActiveConversationId);
