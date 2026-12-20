@@ -433,6 +433,61 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
  .px-chat-compose{padding:9px}.px-chat-compose button{padding:12px}
 }
 
+
+/* ===== PrimeX premium dark messaging refresh ===== */
+.px-chat-overlay{background:rgba(2,8,20,.88);backdrop-filter:blur(7px);padding:18px}
+.px-chat-shell{width:min(1120px,100%);height:min(90vh,820px);background:#0b1424;border:1px solid #263650;border-radius:18px;color:#e8eef8;box-shadow:0 28px 90px #0009}
+.px-chat-head{background:linear-gradient(110deg,#101d34,#172945);border-bottom:1px solid #2b3b55;padding:17px 22px}
+.px-chat-head small{color:#e9b447;letter-spacing:1.5px}
+.px-chat-head h2{font-size:21px;letter-spacing:.1px}
+.px-chat-head button{background:#ffffff12;border:1px solid #ffffff20;transition:.2s}
+.px-chat-head button:hover{background:#ffffff25}
+.px-chat-layout{grid-template-columns: minmax(270px,330px) minmax(0,1fr);background:#0b1424}
+.px-chat-inbox{background:#101c30;border-right:1px solid #263650;padding:17px 13px}
+.px-chat-inbox h3{color:#f3f6fc;font-size:15px;margin:3px 5px 12px}
+.px-chat-note{color:#8e9db4;margin:0 5px 15px}
+.px-chat-list{gap:6px}
+.px-chat-item{background:transparent;border:1px solid transparent;border-radius:11px;color:#edf2fa;padding:13px 12px;transition:background .18s,border-color .18s}
+.px-chat-item:hover{background:#1a2a43;border-color:#2c405e}
+.px-chat-item.active{background:#20334f;border-color:#d5a33e;box-shadow:inset 3px 0 #e7b447}
+.px-chat-item strong{color:#f4f6fb;font-size:13px;font-weight:750;margin-bottom:6px}
+.px-chat-item small{color:#9eacc0;font-size:11px}
+.px-chat-main{background:#0c1728}
+.px-chat-thread-head{background:#14233a;border-bottom:1px solid #2a3a53;padding:15px 19px}
+.px-chat-thread-head strong{color:#f5f7fb;font-size:14px}
+.px-chat-thread-head small{color:#9aabc2}
+.px-chat-messages{background-color:#0b1627;background-image:radial-gradient(#34435a 0.65px,transparent .65px);background-size:18px 18px;padding:22px;gap:12px}
+.px-chat-empty{color:#9baac0;background:#14243a;border:1px solid #293b56;border-radius:14px}
+.px-chat-bubble{max-width:min(76%,540px);background:#1b2b42;border:1px solid #2b405c;border-radius:14px 14px 14px 4px;padding:11px 14px;color:#edf3fb;box-shadow:0 3px 10px #0002}
+.px-chat-bubble.mine{background:#57421d;border:1px solid #8e6b2d;color:#fff4d8;border-radius:14px 14px 4px 14px}
+.px-chat-bubble p{font-size:13px;line-height:1.6}
+.px-chat-bubble time{color:#c0cad8;font-size:9px}
+.px-chat-compose{background:#111f34;border-top:1px solid #2a3b55;padding:13px 15px;align-items:flex-end}
+.px-chat-compose textarea{background:#1a2a40;color:#f4f7fb;border:1px solid #354a67;border-radius:13px;padding:12px 14px;min-height:46px;resize:none;outline:none}
+.px-chat-compose textarea::placeholder{color:#9aa9bd}
+.px-chat-compose textarea:focus{border-color:#d8a63f;box-shadow:0 0 0 2px #d8a63f22}
+.px-chat-compose button{background:linear-gradient(135deg,#efbd55,#d99b27);color:#172238;border-radius:11px;padding:13px 20px;min-width:78px;box-shadow:0 4px 12px #0003}
+.px-chat-status{background:#111f34;color:#8496af;padding:0 16px 11px}
+.px-detail-actions .px-message-seller{background:#172a46;border:1px solid #d5a33e;color:#f8e5b7}
+@media(max-width:680px){
+ .px-chat-overlay{padding:0}
+ .px-chat-shell{height:100%;height:100dvh;border:0;border-radius:0}
+ .px-chat-head{padding:14px 16px}
+ .px-chat-layout{grid-template-columns:1fr;grid-template-rows:148px minmax(0,1fr)}
+ .px-chat-inbox{background:#101c30;border-right:0;border-bottom:1px solid #2a3b55;padding:9px 10px;max-height:148px}
+ .px-chat-inbox h3{font-size:13px;margin:1px 4px 7px}
+ .px-chat-list{display:flex;overflow-x:auto;gap:7px;padding:1px 1px 6px}
+ .px-chat-item{flex:0 0 205px;padding:10px 11px;background:#172840;border-color:#293d58}
+ .px-chat-item.active{background:#243a57}
+ .px-chat-main{min-height:0}
+ .px-chat-thread-head{padding:12px 14px}
+ .px-chat-messages{padding:14px 11px;gap:10px}
+ .px-chat-bubble{max-width:88%;padding:10px 12px}
+ .px-chat-compose{padding:9px;gap:7px}
+ .px-chat-compose textarea{min-height:43px;max-height:95px;font-size:13px}
+ .px-chat-compose button{min-width:65px;padding:12px 13px}
+}
+
   </style>
 </head>
 <body>
