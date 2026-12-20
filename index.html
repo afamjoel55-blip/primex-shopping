@@ -390,6 +390,49 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 .px-content.seller-tab-add #pxSellerStatus{display:none!important}
 @media(max-width:760px){.px-seller-nav{top:66px;padding:9px 12px}.px-seller-nav button{padding:9px 12px}.px-content.seller-tab-overview #pxSellerOverviewPanel,.px-content.seller-tab-add #pxSellerOverviewPanel,.px-content.seller-tab-products #pxSellerProductsPanel{grid-column:auto}}
 
+
+/* ===== PrimeX private buyer-seller messaging ===== */
+.px-chat-overlay{display:none;position:fixed;inset:0;z-index:10060;background:rgba(5,14,29,.82);padding:12px;align-items:center;justify-content:center}
+.px-chat-shell{width:min(1040px,100%);height:min(92vh,850px);background:#f4f6fa;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 75px #0006;color:#17243a}
+.px-chat-head{background:#101c35;color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.px-chat-head small{display:block;color:#f3b53b;font-size:10px;font-weight:800;letter-spacing:1.2px;margin-bottom:4px}
+.px-chat-head h2{font-size:20px}.px-chat-head button{border:0;background:#ffffff20;color:#fff;border-radius:50%;width:36px;height:36px;font-size:22px}
+.px-chat-layout{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:0;flex:1}
+.px-chat-inbox{background:#fff;border-right:1px solid #e0e6ef;overflow:auto;padding:14px}
+.px-chat-inbox h3{font-size:15px;margin:2px 0 12px;color:#14233d}
+.px-chat-note{font-size:11px;line-height:1.5;color:#738096;margin:0 0 12px}
+.px-chat-list{display:grid;gap:7px}
+.px-chat-item{width:100%;text-align:left;border:1px solid #e3e8ef;background:#fff;border-radius:9px;padding:11px;color:#17243a}
+.px-chat-item.active{border-color:#e5ad35;background:#fff9eb}
+.px-chat-item strong{display:block;font-size:12px;margin-bottom:4px}
+.px-chat-item small{display:block;color:#778397;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-chat-main{display:flex;flex-direction:column;min-width:0;min-height:0;background:#f7f9fc}
+.px-chat-thread-head{padding:13px 17px;background:#fff;border-bottom:1px solid #e5eaf1}
+.px-chat-thread-head strong{display:block;font-size:14px;color:#14233d}
+.px-chat-thread-head small{display:block;margin-top:4px;color:#7a8798;font-size:11px}
+.px-chat-messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.px-chat-empty{margin:auto;text-align:center;max-width:320px;color:#7b8798;font-size:13px;line-height:1.6;padding:25px}
+.px-chat-bubble{max-width:min(78%,520px);padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;align-self:flex-start;overflow-wrap:anywhere}
+.px-chat-bubble.mine{align-self:flex-end;background:#142b4c;color:#fff;border-color:#142b4c}
+.px-chat-bubble p{font-size:13px;line-height:1.5;white-space:pre-wrap}
+.px-chat-bubble time{display:block;margin-top:5px;font-size:9px;opacity:.7;text-align:right}
+.px-chat-compose{display:flex;gap:9px;padding:12px;background:#fff;border-top:1px solid #e4e9f0}
+.px-chat-compose textarea{flex:1;min-width:0;min-height:44px;max-height:110px;resize:vertical;border:1px solid #ccd6e3;border-radius:9px;padding:11px;font:inherit;font-size:13px;outline-color:#e9a51f}
+.px-chat-compose button{align-self:flex-end;border:0;border-radius:8px;background:#f1ad29;color:#17243a;font-size:12px;font-weight:800;padding:13px 17px}
+.px-chat-compose button:disabled{opacity:.55;cursor:wait}
+.px-chat-status{padding:0 13px 10px;color:#758196;font-size:11px;background:#fff}
+.px-detail-actions .px-message-seller{background:#142b4c;color:#fff}
+@media(max-width:680px){
+ .px-chat-overlay{padding:0}.px-chat-shell{width:100%;height:100%;height:100dvh;border-radius:0}
+ .px-chat-layout{grid-template-columns:1fr;grid-template-rows:180px minmax(0,1fr)}
+ .px-chat-inbox{border-right:0;border-bottom:1px solid #e0e6ef;padding:10px;max-height:180px}
+ .px-chat-inbox h3{margin-bottom:7px}.px-chat-note{display:none}
+ .px-chat-list{display:flex;overflow-x:auto;padding-bottom:4px}
+ .px-chat-item{flex:0 0 190px}
+ .px-chat-messages{padding:12px}.px-chat-bubble{max-width:88%}
+ .px-chat-compose{padding:9px}.px-chat-compose button{padding:12px}
+}
+
   </style>
 </head>
 <body>
@@ -1244,6 +1287,33 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
  <div class="px-shell"><div class="px-head"><div><small>PRIMEX MARKETPLACE • PRODUCT INFORMATION</small><h2 id="pxDetailTitle">Product details</h2></div><button class="px-close" onclick="closeProductDetails()" aria-label="Close">×</button></div><div id="pxProductDetailsContent"></div></div>
 </div>
 
+
+<!-- PrimeX private messaging -->
+<div id="pxChatOverlay" class="px-chat-overlay" role="dialog" aria-modal="true" aria-labelledby="pxChatTitle">
+ <section class="px-chat-shell">
+  <header class="px-chat-head">
+   <div><small>PRIMEX SHOPPING • PRIVATE MESSAGES</small><h2 id="pxChatTitle">Messages</h2></div>
+   <button type="button" onclick="closePrimeXMessages()" aria-label="Close messages">×</button>
+  </header>
+  <div class="px-chat-layout">
+   <aside class="px-chat-inbox">
+    <h3>Your conversations</h3>
+    <p class="px-chat-note">Only you and the other person in each conversation can access these messages.</p>
+    <div id="pxChatList" class="px-chat-list"><p class="px-chat-empty">Loading conversations…</p></div>
+   </aside>
+   <section class="px-chat-main">
+    <div class="px-chat-thread-head"><strong id="pxChatThreadTitle">Choose a conversation</strong><small id="pxChatThreadSubtitle">Your private conversations appear here.</small></div>
+    <div id="pxChatMessages" class="px-chat-messages"><p class="px-chat-empty">Select a conversation to read messages, or open a product and choose Message Seller.</p></div>
+    <form id="pxChatCompose" class="px-chat-compose" onsubmit="sendPrimeXMessage(event)">
+     <textarea id="pxChatInput" maxlength="3000" placeholder="Write a message…" aria-label="Write a message" disabled required></textarea>
+     <button id="pxChatSend" type="submit" disabled>Send</button>
+    </form>
+    <div id="pxChatStatus" class="px-chat-status" aria-live="polite">Messages are private to the conversation participants.</div>
+   </section>
+  </div>
+ </section>
+</div>
+
 <!-- PrimeX Saved Products -->
 <div class="saved-overlay" id="savedOverlay" role="dialog" aria-modal="true" aria-labelledby="savedTitle">
  <section class="saved-panel">
@@ -1430,9 +1500,9 @@ async function deleteSellerProduct(id){if(!confirm('Delete this product from you
 
 // Replace the storefront loader so specifications are available to product detail views.
 async function loadProducts(){
- const {data,error}=await supabaseClient.from('products').select('id,title,description,price,image_url,status,category_id,stock,specifications,categories(name)').eq('status','active');
+ const {data,error}=await supabaseClient.from('products').select('id,title,description,price,image_url,status,category_id,stock,seller_id,specifications,categories(name)').eq('status','active');
  if(error){console.error('Product loading error:',error);return;}
- if(data&&data.length){const db=data.map(p=>({id:p.id,name:p.title,category:p.categories?.name||'Other',price:Number(p.price),image:p.image_url||'',description:p.description||'',stock:p.stock,specifications:p.specifications||{},category_id:p.category_id}));products.splice(0,products.length,...db);renderProducts(products);}
+ if(data&&data.length){const db=data.map(p=>({id:p.id,name:p.title,category:p.categories?.name||'Other',price:Number(p.price),image:p.image_url||'',description:p.description||'',stock:p.stock,seller_id:p.seller_id,specifications:p.specifications||{},category_id:p.category_id}));products.splice(0,products.length,...db);renderProducts(products);}
 }
 function renderProducts(list){
  const grid=document.getElementById('productGrid');if(!grid)return;grid.innerHTML='';if(!list.length){grid.textContent='No products found. Try another search.';return;}
@@ -1443,8 +1513,8 @@ function addToCartByProduct(p){const existing=cart.find(x=>x.id===p.id);if(exist
 function updateCart(){const count=cart.reduce((n,p)=>n+p.quantity,0);document.getElementById('cartCount').textContent=count;const host=document.getElementById('cartItems');host.innerHTML='';if(!cart.length){host.textContent='Your cart is empty.';}else{cart.forEach(p=>{const row=document.createElement('div');row.className='cart-item';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.name||'Product';const meta=document.createElement('small');meta.textContent=p.quantity+' × '+money(Number(p.price||0));info.append(name,document.createElement('br'),meta);const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{cart=cart.filter(x=>x.id!==p.id);updateCart();};row.append(info,remove);host.append(row);});}const total=cart.reduce((sum,p)=>sum+Number(p.price||0)*p.quantity,0);document.getElementById('cartTotal').textContent='Total: '+money(total);}
 
 function openProductDetailsByProduct(p){pxCurrentDetailProduct=p;const modal=document.getElementById('pxProductDetailsModal');const host=document.getElementById('pxProductDetailsContent');document.getElementById('pxDetailTitle').textContent=p.name||'Product details';const specs=p.specifications||{};const labels={brand:'Brand',model:'Model',ram:'RAM',storage:'Storage',condition:'Condition',network:'Network',colour:'Colour',battery_health:'Battery health (%)',processor:'Processor',operating_system:'Operating system',make:'Make',year:'Year',mileage:'Mileage (km)',transmission:'Transmission',fuel_type:'Fuel type',size:'Size',material:'Material',warranty:'Warranty',dimensions:'Dimensions'};const entries=Object.entries(specs).filter(([k,v])=>v!==''&&v!==null&&v!==undefined);const specHtml=entries.length?entries.map(([k,v])=>`<div class="px-spec-item"><small>${pxEscape(labels[k]||k.replace(/_/g,' '))}</small><strong>${pxEscape(v)}</strong></div>`).join(''):'<p class="px-message">The seller has not added extra specifications.</p>';
- host.innerHTML=`<div class="px-detail-layout"><div><img class="px-detail-image" src="${pxEscape(p.image||'')}" alt="${pxEscape(p.name||'Product')}"></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div></div></div>`;
- document.getElementById('pxDetailAddCart').onclick=()=>addToCartByProduct(p);modal.style.display='flex';
+ host.innerHTML=`<div class="px-detail-layout"><div><img class="px-detail-image" src="${pxEscape(p.image||'')}" alt="${pxEscape(p.name||'Product')}"></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn px-message-seller" id="pxMessageSellerButton" type="button">Message Seller</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div></div></div>`;
+ document.getElementById('pxDetailAddCart').onclick=()=>addToCartByProduct(p);document.getElementById('pxMessageSellerButton').onclick=()=>startPrimeXConversation(p);modal.style.display='flex';
 }
 function closeProductDetails(){document.getElementById('pxProductDetailsModal').style.display='none';}
 // Ensure the dashboard option opens the actual product-management dashboard.
@@ -1480,7 +1550,131 @@ function closeSavedProducts(){document.getElementById('savedOverlay').style.disp
 function setMobileNavActive(which){document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===which));}
 function mobileNavHome(){closeSavedProducts();closeDiscoverPage();setMobileNavActive('home');window.scrollTo({top:0,behavior:'smooth'});}
 async function openPrimeXSell(){setMobileNavActive('sell');const {data:{user},error}=await supabaseClient.auth.getUser();if(error||!user){openAuth();return;}const {data:profile}=await supabaseClient.from('seller_profiles').select('status').eq('user_id',user.id).maybeSingle();if(profile&&String(profile.status).toLowerCase()==='approved')openSellerDashboard();else openSellerCentre();}
-function openPrimeXMessages(){setMobileNavActive('messages');showNotice('PrimeX buyer-seller messaging is coming in the messaging development stage.');}
+
+// ===== PrimeX private buyer-seller messaging =====
+let pxChatUser = null;
+let pxActiveConversationId = null;
+let pxChatConversations = [];
+
+async function pxGetSignedInUser(){
+ const {data:{user},error}=await supabaseClient.auth.getUser();
+ if(error||!user){openAuth();return null;}
+ return user;
+}
+function pxChatSetStatus(message){const el=document.getElementById('pxChatStatus');if(el)el.textContent=message||'';}
+function pxChatFormatTime(value){
+ if(!value)return '';
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?'':d.toLocaleString('en-NG',{dateStyle:'short',timeStyle:'short'});
+}
+function pxChatClearThread(title='Choose a conversation',subtitle='Your private conversations appear here.',message='Select a conversation to read messages, or open a product and choose Message Seller.'){
+ pxActiveConversationId=null;
+ document.getElementById('pxChatThreadTitle').textContent=title;
+ document.getElementById('pxChatThreadSubtitle').textContent=subtitle;
+ document.getElementById('pxChatMessages').innerHTML='';
+ const empty=document.createElement('p');empty.className='px-chat-empty';empty.textContent=message;
+ document.getElementById('pxChatMessages').append(empty);
+ document.getElementById('pxChatInput').disabled=true;
+ document.getElementById('pxChatSend').disabled=true;
+}
+async function openPrimeXMessages(){
+ setMobileNavActive('messages');
+ const user=await pxGetSignedInUser();if(!user)return;
+ pxChatUser=user;
+ document.getElementById('pxChatOverlay').style.display='flex';
+ pxChatClearThread();
+ await loadPrimeXConversations();
+}
+function closePrimeXMessages(){document.getElementById('pxChatOverlay').style.display='none';}
+async function loadPrimeXConversations(){
+ const host=document.getElementById('pxChatList');
+ host.innerHTML='<p class="px-chat-empty">Loading conversations…</p>';
+ const {data,error}=await supabaseClient.from('conversations')
+  .select('id,product_id,buyer_id,seller_id,created_at,products(title,image_url)')
+  .order('created_at',{ascending:false});
+ if(error){host.innerHTML='';const p=document.createElement('p');p.className='px-chat-empty';p.textContent='Could not load conversations: '+error.message;host.append(p);return;}
+ pxChatConversations=data||[];
+ host.innerHTML='';
+ if(!pxChatConversations.length){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='No conversations yet. Open a product and tap Message Seller to start one.';host.append(p);return;}
+ pxChatConversations.forEach(c=>{
+  const isBuyer=c.buyer_id===pxChatUser.id;
+  const other=isBuyer?'Seller':'Buyer';
+  const title=c.products?.title||'Product conversation';
+  const button=document.createElement('button');button.type='button';button.className='px-chat-item'+(c.id===pxActiveConversationId?' active':'');
+  const strong=document.createElement('strong');strong.textContent=title;
+  const small=document.createElement('small');small.textContent=other+' • '+pxChatFormatTime(c.created_at);
+  button.append(strong,small);button.onclick=()=>openPrimeXConversation(c.id);host.append(button);
+ });
+}
+async function startPrimeXConversation(product){
+ if(!product?.id||!product?.seller_id){showNotice('Seller messaging is unavailable for this product.');return;}
+ const user=await pxGetSignedInUser();if(!user)return;
+ if(user.id===product.seller_id){showNotice('You cannot start a buyer conversation with your own store.');return;}
+ pxChatUser=user;
+ closeProductDetails();
+ document.getElementById('pxChatOverlay').style.display='flex';
+ pxChatSetStatus('Opening conversation…');
+ let {data:conversation,error}=await supabaseClient.from('conversations')
+  .select('id').eq('product_id',product.id).eq('buyer_id',user.id).eq('seller_id',product.seller_id).maybeSingle();
+ if(error){pxChatSetStatus('Could not check conversation: '+error.message);return;}
+ if(!conversation){
+  const result=await supabaseClient.from('conversations')
+   .insert({product_id:product.id,buyer_id:user.id,seller_id:product.seller_id})
+   .select('id').single();
+  conversation=result.data;error=result.error;
+ }
+ if(error||!conversation?.id){pxChatSetStatus('Could not start conversation: '+(error?.message||'Unknown error'));return;}
+ await loadPrimeXConversations();
+ await openPrimeXConversation(conversation.id);
+}
+async function openPrimeXConversation(id){
+ const conversation=pxChatConversations.find(c=>c.id===id);
+ if(!conversation){pxChatSetStatus('Conversation not found. Refresh your inbox.');return;}
+ pxActiveConversationId=id;
+ document.querySelectorAll('.px-chat-item').forEach(button=>button.classList.remove('active'));
+ const title=conversation.products?.title||'Product conversation';
+ const isBuyer=conversation.buyer_id===pxChatUser.id;
+ document.getElementById('pxChatThreadTitle').textContent=title;
+ document.getElementById('pxChatThreadSubtitle').textContent=isBuyer?'Chatting with the seller':'Chatting with the buyer';
+ document.getElementById('pxChatInput').disabled=false;
+ document.getElementById('pxChatSend').disabled=false;
+ await loadPrimeXMessages(id);
+}
+async function loadPrimeXMessages(id){
+ const host=document.getElementById('pxChatMessages');
+ host.innerHTML='<p class="px-chat-empty">Loading messages…</p>';
+ const {data,error}=await supabaseClient.from('messages')
+  .select('id,sender_id,body,created_at').eq('conversation_id',id).order('created_at',{ascending:true});
+ host.innerHTML='';
+ if(error){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='Could not load messages: '+error.message;host.append(p);pxChatSetStatus('Message loading failed.');return;}
+ if(!data?.length){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='This conversation is ready. Send the first message.';host.append(p);}
+ (data||[]).forEach(message=>{
+  const bubble=document.createElement('article');bubble.className='px-chat-bubble'+(message.sender_id===pxChatUser.id?' mine':'');
+  const body=document.createElement('p');body.textContent=message.body;
+  const time=document.createElement('time');time.textContent=pxChatFormatTime(message.created_at);
+  bubble.append(body,time);host.append(bubble);
+ });
+ host.scrollTop=host.scrollHeight;
+ pxChatSetStatus('Messages are private to the conversation participants.');
+}
+async function sendPrimeXMessage(event){
+ event.preventDefault();
+ const input=document.getElementById('pxChatInput');
+ const button=document.getElementById('pxChatSend');
+ const body=input.value.trim();
+ if(!body||!pxActiveConversationId||!pxChatUser)return;
+ button.disabled=true;pxChatSetStatus('Sending…');
+ const {error}=await supabaseClient.from('messages').insert({
+  conversation_id:pxActiveConversationId,
+  sender_id:pxChatUser.id,
+  body
+ });
+ if(error){pxChatSetStatus('Message not sent: '+error.message);button.disabled=false;return;}
+ input.value='';
+ await loadPrimeXMessages(pxActiveConversationId);
+ button.disabled=false;
+}
+
 function renderProducts(list){
  const grid=document.getElementById('productGrid');if(!grid)return;grid.innerHTML='';
  if(!list.length){grid.textContent='No products found. Try another search.';return;}
