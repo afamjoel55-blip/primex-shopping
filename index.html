@@ -573,6 +573,9 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 .px-chat-item.active{background:#20343b!important;border-color:#d2a13a!important;box-shadow:inset 3px 0 #d9aa43!important}
 .px-chat-item strong{color:#f1f5f7!important}
 .px-chat-item small{color:#91a0a8!important}
+.px-chat-unread-count{flex:0 0 auto;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#20b96b;color:#062b19;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+.px-chat-unread-count[hidden]{display:none!important}
+
 .px-chat-avatar,.px-chat-contact-avatar{background:#254b42!important;color:#d7f5e8!important}
 .px-chat-main{background:#0b141b!important}
 .px-chat-thread-head{background:#1b272e!important;border-bottom:1px solid #2a3941!important}
@@ -2162,10 +2165,24 @@ async function refreshPrimeXUnreadCount(){
   const desktop=document.getElementById('pxUnreadBadgeDesktop');
   const mobile=document.getElementById('pxUnreadBadgeMobile');
   if(!user){[desktop,mobile].forEach(el=>{if(el){el.hidden=true;el.textContent='0';}});return 0;}
-  const {data,error}=await supabaseClient.from('messages').select('id').neq('sender_id',user.id).is('read_at',null);
+  const {data,error}=await supabaseClient.from('messages')
+   .select('id,conversation_id,sender_id,read_at')
+   .neq('sender_id',user.id).is('read_at',null);
   if(error){console.warn('PrimeX unread count unavailable:',error.message);return null;}
   const count=(data||[]).length;
   [desktop,mobile].forEach(el=>{if(el){el.textContent=count>99?'99+':String(count);el.hidden=count===0;}});
+  const unreadByConversation={};
+  (data||[]).forEach(message=>{
+   unreadByConversation[message.conversation_id]=(unreadByConversation[message.conversation_id]||0)+1;
+  });
+  document.querySelectorAll('.px-chat-item[data-conversation-id]').forEach(button=>{
+   const n=unreadByConversation[button.dataset.conversationId]||0;
+   let badge=button.querySelector('.px-chat-unread-count');
+   if(n>0){
+    if(!badge){badge=document.createElement('span');badge.className='px-chat-unread-count';button.append(badge);}
+    badge.textContent=n>99?'99+':String(n);badge.hidden=false;
+   }else if(badge){badge.remove();}
+  });
   return count;
  }catch(error){console.warn('PrimeX unread count failed:',error);return null;}
 }
@@ -2175,6 +2192,7 @@ async function pxMarkConversationRead(id){
   .eq('conversation_id',id).neq('sender_id',pxChatUser.id).is('read_at',null);
  if(error){console.warn('PrimeX could not mark messages as read. Check messages UPDATE RLS policy:',error.message);}
  await refreshPrimeXUnreadCount();
+ if(!error && document.getElementById('pxChatOverlay')?.style.display!=='none') await loadPrimeXConversations();
 }
 
 async function openPrimeXMessages(){
@@ -2197,6 +2215,12 @@ async function loadPrimeXConversations(){
   .order('created_at',{ascending:false});
  if(error){host.innerHTML='';const p=document.createElement('p');p.className='px-chat-empty';p.textContent='Could not load conversations: '+error.message;host.append(p);return;}
  pxChatConversations=data||[];
+ const unreadResult=await supabaseClient.from('messages').select('conversation_id,id')
+  .neq('sender_id',pxChatUser.id).is('read_at',null);
+ const unreadByConversation={};
+ if(!unreadResult.error)(unreadResult.data||[]).forEach(m=>{
+  unreadByConversation[m.conversation_id]=(unreadByConversation[m.conversation_id]||0)+1;
+ });
  host.innerHTML='';
  if(!pxChatConversations.length){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='No conversations yet. Open a product and tap Message Seller to start one.';host.append(p);return;}
  for(const c of pxChatConversations){
@@ -2207,7 +2231,10 @@ async function loadPrimeXConversations(){
   const copy=document.createElement('span');copy.className='px-chat-item-copy';
   const strong=document.createElement('strong');strong.textContent=person.name;
   const small=document.createElement('small');small.textContent=(person.personName&&person.personName!==person.name?person.personName+' · ':'')+title+' · '+pxChatFormatTime(c.created_at);
-  copy.append(strong,small);button.append(avatar,copy);button.onclick=()=>openPrimeXConversation(c.id);host.append(button);
+  copy.append(strong,small);button.append(avatar,copy);
+  const unread=unreadByConversation[c.id]||0;
+  if(unread>0){const badge=document.createElement('span');badge.className='px-chat-unread-count';badge.textContent=unread>99?'99+':String(unread);button.append(badge);}
+  button.onclick=()=>openPrimeXConversation(c.id);host.append(button);
  }
 }
 async function startPrimeXConversation(product){
@@ -2324,7 +2351,7 @@ function renderProducts(list){
   info.append(cat,name,price,view,add);card.append(save,img,info);grid.append(card);
  });
 }
-  
+
 // Keep the Messages badge fresh while the marketplace is open.
 setTimeout(()=>refreshPrimeXUnreadCount(),1200);
 setInterval(()=>refreshPrimeXUnreadCount(),20000);
