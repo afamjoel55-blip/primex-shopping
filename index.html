@@ -2210,13 +2210,21 @@ function pxStartInboxRealtime(){
     await loadPrimeXConversations();
    }
    if(pxActiveConversationId && payload.new?.conversation_id===pxActiveConversationId){
-    await loadPrimeXMessages(pxActiveConversationId);
+    await pxRefreshActiveThreadSilently(pxActiveConversationId);
     await pxMarkConversationRead(pxActiveConversationId);
    }
   }).subscribe(status=>{if(status!=='SUBSCRIBED')console.warn('PrimeX inbox realtime status:',status);});
- // No rapid polling: it was repeatedly rebuilding the inbox and making the screen flash.
- // Realtime handles new messages; the existing badge updater handles unread totals.
- if(pxChatRefreshTimer){clearInterval(pxChatRefreshTimer);pxChatRefreshTimer=null;}
+ // Quiet fallback: fetch message rows while the chat is open, but append only new bubbles.
+ // This keeps messages arriving even if Supabase Realtime publication is not enabled.
+ if(pxChatRefreshTimer)clearInterval(pxChatRefreshTimer);
+ pxChatRefreshTimer=setInterval(async()=>{
+  if(document.getElementById('pxChatOverlay')?.style.display!=='flex')return;
+  await refreshPrimeXUnreadCount();
+  if(pxActiveConversationId){
+   await pxRefreshActiveThreadSilently(pxActiveConversationId);
+   await pxMarkConversationRead(pxActiveConversationId);
+  }
+ },3000);
 }
 
 async function openPrimeXMessages(){
@@ -2326,7 +2334,7 @@ async function loadPrimeXMessages(id){
  if(!data?.length){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='This conversation is ready. Send the first message.';host.append(p);}
  (data||[]).forEach(message=>{
   const mine=message.sender_id===pxChatUser.id;
-  const bubble=document.createElement('article');bubble.className='px-chat-bubble'+(mine?' mine':'');
+  const bubble=document.createElement('article');bubble.className='px-chat-bubble'+(mine?' mine':'');bubble.dataset.messageId=String(message.id);
   const body=document.createElement('p');body.textContent=message.body;
   const meta=document.createElement('div');meta.className='px-chat-meta';
   const time=document.createElement('time');time.textContent=pxChatFormatTime(message.created_at);
@@ -2339,6 +2347,35 @@ async function loadPrimeXMessages(id){
  host.scrollTop=host.scrollHeight;
  pxChatSetStatus('Messages are private to the conversation participants.');
 }
+async function pxRefreshActiveThreadSilently(id){
+ if(!id||!pxChatUser||id!==pxActiveConversationId)return;
+ const host=document.getElementById('pxChatMessages');if(!host)return;
+ const {data,error}=await supabaseClient.from('messages')
+  .select('id,sender_id,body,created_at,read_at').eq('conversation_id',id).order('created_at',{ascending:true});
+ if(error){console.warn('PrimeX quiet message refresh failed:',error.message);return;}
+ const existing=new Set(Array.from(host.querySelectorAll('[data-message-id]')).map(el=>el.dataset.messageId));
+ let added=false;
+ (data||[]).forEach(message=>{
+  const messageId=String(message.id);
+  if(existing.has(messageId)){
+   if(message.sender_id===pxChatUser.id){
+    const bubble=host.querySelector('[data-message-id="'+CSS.escape(messageId)+'"]');
+    const ticks=bubble?.querySelector('.px-chat-ticks');
+    if(ticks&&message.read_at){ticks.textContent='✓✓';ticks.classList.add('read');ticks.title='Read';}
+   }
+   return;
+  }
+  const mine=message.sender_id===pxChatUser.id;
+  const bubble=document.createElement('article');bubble.className='px-chat-bubble'+(mine?' mine':'');bubble.dataset.messageId=messageId;
+  const body=document.createElement('p');body.textContent=message.body;
+  const meta=document.createElement('div');meta.className='px-chat-meta';
+  const time=document.createElement('time');time.textContent=pxChatFormatTime(message.created_at);meta.append(time);
+  if(mine){const ticks=document.createElement('span');ticks.className='px-chat-ticks'+(message.read_at?' read':'');ticks.textContent=message.read_at?'✓✓':'✓';ticks.title=message.read_at?'Read':'Sent';meta.append(ticks);}
+  bubble.append(body,meta);host.append(bubble);added=true;
+ });
+ if(added)host.scrollTop=host.scrollHeight;
+}
+
 async function sendPrimeXMessage(event){
  event.preventDefault();
  const input=document.getElementById('pxChatInput');
