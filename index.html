@@ -556,6 +556,50 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 }
 
 </style>
+
+<style id="px-chat-dark-whatsapp-theme">
+/* PrimeX dark WhatsApp-inspired messaging theme */
+.px-chat-overlay{background:rgba(2,7,16,.88);backdrop-filter:blur(8px);padding:14px}
+.px-chat-shell{background:#0b141b!important;border:1px solid #26343d!important;color:#e9edef!important;box-shadow:0 28px 90px #000b!important}
+.px-chat-head{background:#111b21!important;border-bottom:1px solid #26343d!important;color:#f1f5f7!important}
+.px-chat-head small{color:#e7b64b!important}
+.px-chat-head button{background:#26343d!important;color:#e9edef!important;border:1px solid #34434c!important}
+.px-chat-layout{background:#0b141b!important}
+.px-chat-inbox{background:#111b21!important;border-right:1px solid #26343d!important}
+.px-chat-inbox h3{color:#f1f5f7!important}
+.px-chat-note{color:#8b9aa3!important}
+.px-chat-item{background:transparent!important;border:1px solid transparent!important;border-bottom:1px solid #26343d!important;color:#e9edef!important}
+.px-chat-item:hover{background:#1b2a32!important;border-color:#30434d!important}
+.px-chat-item.active{background:#20343b!important;border-color:#d2a13a!important;box-shadow:inset 3px 0 #d9aa43!important}
+.px-chat-item strong{color:#f1f5f7!important}
+.px-chat-item small{color:#91a0a8!important}
+.px-chat-avatar,.px-chat-contact-avatar{background:#254b42!important;color:#d7f5e8!important}
+.px-chat-main{background:#0b141b!important}
+.px-chat-thread-head{background:#1b272e!important;border-bottom:1px solid #2a3941!important}
+.px-chat-thread-head strong{color:#f1f5f7!important}
+.px-chat-thread-head small{color:#9eabb2!important}
+.px-chat-back{background:#26343d!important;color:#f1f5f7!important}
+.px-chat-messages{background-color:#0b141b!important;background-image:radial-gradient(#25343c .65px,transparent .65px)!important;background-size:19px 19px!important}
+.px-chat-empty{background:#17232b!important;border:1px solid #2a3941!important;color:#a9b5bb!important}
+.px-chat-bubble{background:#202c33!important;border:1px solid #2b3a42!important;color:#e9edef!important;border-radius:12px 12px 12px 3px!important;box-shadow:0 2px 5px #0003!important}
+.px-chat-bubble.mine{background:#075e54!important;border:1px solid #0b776a!important;color:#eafff8!important;border-radius:12px 12px 3px 12px!important}
+.px-chat-bubble p{color:inherit!important}
+.px-chat-bubble time{color:#b7c6c3!important}
+.px-chat-ticks{color:#b5c4c0!important}
+.px-chat-ticks.read{color:#53bdeb!important}
+.px-chat-compose,.px-chat-status{background:#111b21!important;border-top:1px solid #26343d!important;color:#91a0a8!important}
+.px-chat-compose textarea{background:#202c33!important;border:1px solid #34434c!important;color:#f1f5f7!important}
+.px-chat-compose textarea::placeholder{color:#9aa7ad!important}
+.px-chat-compose textarea:focus{border-color:#d5a33b!important;box-shadow:0 0 0 2px #d5a33b22!important}
+.px-chat-compose button{background:#d5a33b!important;color:#17212a!important}
+.px-chat-compose button:hover{background:#e6b84e!important}
+.px-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:99px;background:#20c875;color:#062b1b;font-size:10px;font-weight:900;line-height:18px;vertical-align:middle;box-shadow:0 0 0 2px #111b21}
+.px-unread-badge[hidden]{display:none!important}
+.main-nav .messages-link{position:relative}
+.bottom-nav [data-nav="messages"]{position:relative}
+.bottom-nav [data-nav="messages"] .px-unread-badge{position:absolute;top:0;right:calc(50% - 24px);margin:0;min-width:17px;height:17px;line-height:17px;font-size:9px;box-shadow:0 0 0 2px #101c2b}
+@media(max-width:680px){.px-chat-overlay{padding:0}.px-chat-shell{height:100%;height:100dvh;border:0!important;border-radius:0!important}.px-chat-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.px-chat-inbox{background:#111b21!important}.px-chat-main{background:#0b141b!important}.px-chat-thread-head{background:#1b272e!important}.px-chat-messages{padding:13px 11px!important}.px-chat-compose{padding:9px!important}}
+</style>
 </head>
 <body>
 
@@ -565,7 +609,7 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
     <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="Search products, brands and more..."><button type="submit">Search</button></form>
     <div class="header-actions"><button onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button></div>
   </header>
-  <nav class="main-nav"><a href="#" class="desktop-home-link" onclick="mobileNavHome();return false;">⌂ Home</a><a href="#productsSection" class="discover-link" onclick="openDiscoverPage();return false;">Discover</a><a href="#categoriesSection" onclick="mobileNavHome();return false;">☰ Categories</a><a href="#dealsSection" onclick="openDiscoverPage();return false;">Hot Deals</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Electronics');return false;">Electronics</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Fashion');return false;">Fashion</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Home');return false;">Home & Living</a><a href="#" class="desktop-action-link saved-link" onclick="openSavedProducts();return false;">♡ Saved</a><a href="#" class="desktop-action-link sell-link" onclick="openPrimeXSell();return false;">＋ Sell</a><a href="#" class="desktop-action-link messages-link" onclick="openPrimeXMessages();return false;">✉ Messages</a><a href="#" class="desktop-action-link account-link" onclick="openAccountDashboard();return false;">♙ Account</a><a class="desktop-extra-link" href="#footer">Help Centre</a></nav>
+  <nav class="main-nav"><a href="#" class="desktop-home-link" onclick="mobileNavHome();return false;">⌂ Home</a><a href="#productsSection" class="discover-link" onclick="openDiscoverPage();return false;">Discover</a><a href="#categoriesSection" onclick="mobileNavHome();return false;">☰ Categories</a><a href="#dealsSection" onclick="openDiscoverPage();return false;">Hot Deals</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Electronics');return false;">Electronics</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Fashion');return false;">Fashion</a><a class="desktop-extra-link" href="#productsSection" onclick="filterProducts('Home');return false;">Home & Living</a><a href="#" class="desktop-action-link saved-link" onclick="openSavedProducts();return false;">♡ Saved</a><a href="#" class="desktop-action-link sell-link" onclick="openPrimeXSell();return false;">＋ Sell</a><a href="#" class="desktop-action-link messages-link" onclick="openPrimeXMessages();return false;">✉ Messages <span class="px-unread-badge" id="pxUnreadBadgeDesktop" hidden>0</span></a><a href="#" class="desktop-action-link account-link" onclick="openAccountDashboard();return false;">♙ Account</a><a class="desktop-extra-link" href="#footer">Help Centre</a></nav>
   <main class="home-wrap">
     <div class="hero-layout">
       <aside class="hero-cats"><h3>Shop Departments</h3>
@@ -1725,7 +1769,7 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
  <button type="button" class="active" data-nav="home" onclick="mobileNavHome()"><span class="nav-icon">⌂</span><span>Home</span></button>
  <button type="button" data-nav="saved" onclick="openSavedProducts()"><span class="nav-icon">♡</span><span>Saved</span></button>
  <button type="button" class="sell-nav" data-nav="sell" onclick="openPrimeXSell()"><span class="nav-icon">＋</span><span>Sell</span></button>
- <button type="button" data-nav="messages" onclick="openPrimeXMessages()"><span class="nav-icon">▤</span><span>Messages</span></button>
+ <button type="button" data-nav="messages" onclick="openPrimeXMessages()"><span class="nav-icon">▤</span><span>Messages</span><span class="px-unread-badge" id="pxUnreadBadgeMobile" hidden>0</span></button>
  <button type="button" data-nav="account" onclick="openAccountDashboard()"><span class="nav-icon">♙</span><span>Account</span></button>
 </nav>
 
@@ -2057,6 +2101,28 @@ function pxChatBackToInbox(){
  pxChatStopPresence();
  const layout=document.querySelector('.px-chat-layout');if(layout)layout.classList.remove('thread-open');
 }
+async function refreshPrimeXUnreadCount(){
+ try{
+  let user=pxChatUser;
+  if(!user){const result=await supabaseClient.auth.getUser();user=result.data?.user||null;}
+  const desktop=document.getElementById('pxUnreadBadgeDesktop');
+  const mobile=document.getElementById('pxUnreadBadgeMobile');
+  if(!user){[desktop,mobile].forEach(el=>{if(el){el.hidden=true;el.textContent='0';}});return 0;}
+  const {data,error}=await supabaseClient.from('messages').select('id').neq('sender_id',user.id).is('read_at',null);
+  if(error){console.warn('PrimeX unread count unavailable:',error.message);return null;}
+  const count=(data||[]).length;
+  [desktop,mobile].forEach(el=>{if(el){el.textContent=count>99?'99+':String(count);el.hidden=count===0;}});
+  return count;
+ }catch(error){console.warn('PrimeX unread count failed:',error);return null;}
+}
+async function pxMarkConversationRead(id){
+ if(!pxChatUser||!id)return;
+ const {error}=await supabaseClient.from('messages').update({read_at:new Date().toISOString()})
+  .eq('conversation_id',id).neq('sender_id',pxChatUser.id).is('read_at',null);
+ if(error){console.warn('PrimeX could not mark messages as read. Check messages UPDATE RLS policy:',error.message);}
+ await refreshPrimeXUnreadCount();
+}
+
 async function openPrimeXMessages(){
  setMobileNavActive('messages');
  const user=await pxGetSignedInUser();if(!user)return;
@@ -2146,6 +2212,7 @@ async function openPrimeXConversation(id){
  document.getElementById('pxChatThreadSubtitle').textContent='Connecting…';
  document.getElementById('pxChatInput').disabled=false;
  document.getElementById('pxChatSend').disabled=false;
+ await pxMarkConversationRead(id);
  await loadPrimeXMessages(id);
  await pxChatStartPresence(conversation);
 }
@@ -2183,6 +2250,7 @@ async function sendPrimeXMessage(event){
  if(error){pxChatSetStatus('Message not sent: '+error.message);button.disabled=false;return;}
  input.value='';
  await loadPrimeXMessages(pxActiveConversationId);
+ await refreshPrimeXUnreadCount();
  button.disabled=false;
 }
 
@@ -2202,6 +2270,10 @@ function renderProducts(list){
   info.append(cat,name,price,view,add);card.append(save,img,info);grid.append(card);
  });
 }
+
+// Keep the Messages badge fresh while the marketplace is open.
+setTimeout(()=>refreshPrimeXUnreadCount(),1200);
+setInterval(()=>refreshPrimeXUnreadCount(),20000);
 </script>
 
 </body>
