@@ -162,7 +162,7 @@ body{background:#edf1f6;color:#17243a}
 .px-image-preview img{width:88px;height:88px;object-fit:contain;background:#fff;border:1px solid #e5eaf1;border-radius:8px}
 .px-image-preview span{font-size:12px;color:#647187;line-height:1.5}
 .px-seller-image-empty{width:72px;height:72px;display:grid;place-items:center;background:#edf2f8;border-radius:8px;color:#647187;font-size:25px}
-.px-seller-product h4{font-size:13px;margin:2px 0 5px}.px-seller-product p{font-size:12px;color:#657187;margin:3px 0}.px-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.px-actions button{font-size:11px;padding:7px 10px}.px-specs{background:#f7f9fc;border:1px solid #e5eaf1;border-radius:10px;padding:13px;margin:10px 0}.px-specs h4{font-size:13px;margin-bottom:10px;color:#14233d}.px-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:22px;padding:22px}.px-detail-image{width:100%;height:350px;object-fit:contain;background:#fff;border:1px solid #e6ebf2;border-radius:12px}.px-detail-price{font-size:28px;font-weight:900;color:#132744;margin:12px 0}.px-spec-table{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.px-spec-item{background:#f4f6fa;border-radius:8px;padding:10px}.px-spec-item small{display:block;color:#758196;font-size:10px;text-transform:uppercase;letter-spacing:.5px}.px-spec-item strong{font-size:13px;display:block;margin-top:4px;overflow-wrap:anywhere}.px-detail-description{font-size:13px;line-height:1.7;color:#5d6b80;white-space:pre-wrap}.px-detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.px-seller-product h4{font-size:13px;margin:2px 0 5px}.px-seller-product p{font-size:12px;color:#657187;margin:3px 0}.px-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.px-actions button{font-size:11px;padding:7px 10px}.px-specs{background:#f7f9fc;border:1px solid #e5eaf1;border-radius:10px;padding:13px;margin:10px 0}.px-specs h4{font-size:13px;margin-bottom:10px;color:#14233d}.px-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:22px;padding:22px}.px-detail-image{width:100%;height:350px;object-fit:contain;background:#fff;border:1px solid #e6ebf2;border-radius:12px}.px-gallery{position:relative}.px-gallery .px-detail-image{display:block;touch-action:pan-y}.px-gallery-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:9px}.px-gallery-controls button{border:1px solid #d6a43b;background:#14243a;color:#fff;border-radius:8px;padding:7px 14px;font-weight:800}.px-gallery-count{font-size:12px;font-weight:800;color:#536174;min-width:42px;text-align:center}.px-preview-grid{display:flex;gap:8px;flex-wrap:wrap;width:100%}.px-preview-thumb{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e2;background:#fff}.px-detail-price{font-size:28px;font-weight:900;color:#132744;margin:12px 0}.px-spec-table{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.px-spec-item{background:#f4f6fa;border-radius:8px;padding:10px}.px-spec-item small{display:block;color:#758196;font-size:10px;text-transform:uppercase;letter-spacing:.5px}.px-spec-item strong{font-size:13px;display:block;margin-top:4px;overflow-wrap:anywhere}.px-detail-description{font-size:13px;line-height:1.7;color:#5d6b80;white-space:pre-wrap}.px-detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
 @media(max-width:760px){.px-content,.px-detail-layout{grid-template-columns:1fr;padding:13px}.px-shell{height:96vh}.px-head{padding:14px}.px-detail-image{height:250px}.px-formgrid{grid-template-columns:1fr 1fr}.px-panel{padding:14px}}
 @media(max-width:430px){.px-formgrid,.px-spec-table{grid-template-columns:1fr}.px-overlay{padding:6px}.px-shell{border-radius:11px}}
 
@@ -600,6 +600,26 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 .bottom-nav [data-nav="messages"] .px-unread-badge{position:absolute;top:0;right:calc(50% - 24px);margin:0;min-width:17px;height:17px;line-height:17px;font-size:9px;box-shadow:0 0 0 2px #101c2b}
 @media(max-width:680px){.px-chat-overlay{padding:0}.px-chat-shell{height:100%;height:100dvh;border:0!important;border-radius:0!important}.px-chat-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.px-chat-inbox{background:#111b21!important}.px-chat-main{background:#0b141b!important}.px-chat-thread-head{background:#1b272e!important}.px-chat-messages{padding:13px 11px!important}.px-chat-compose{padding:9px!important}}
 </style>
+
+<style id="px-chat-alignment-fix">
+/* Keep each message bubble at its natural width and anchor it to the correct side. */
+#pxChatMessages{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+#pxChatMessages > .px-chat-bubble{display:block!important;width:fit-content!important;max-width:min(78%,560px)!important;min-width:0!important;margin-left:0!important;margin-right:auto!important;align-self:flex-start!important;box-sizing:border-box!important}
+#pxChatMessages > .px-chat-bubble.mine{margin-left:auto!important;margin-right:0!important;align-self:flex-end!important}
+#pxChatMessages > .px-chat-empty{align-self:center!important}
+#pxChatMessages > .px-chat-bubble p{margin:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+@media(max-width:680px){#pxChatMessages > .px-chat-bubble{max-width:86%!important}}
+</style>
+
+
+<style id="px-chat-profile-avatar-polish">
+#pxChatContactAvatar{width:46px!important;height:46px!important;min-width:46px!important;flex:0 0 46px!important;border-radius:50%!important;overflow:hidden!important;display:grid!important;place-items:center!important;background:#dcefe5!important;color:#146c43!important;font-size:16px!important;font-weight:800!important;border:1px solid rgba(255,255,255,.15)!important}
+#pxChatContactAvatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+#pxChatMessages{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+#pxChatMessages>.px-chat-bubble{width:fit-content!important;max-width:min(78%,560px)!important;align-self:flex-start!important;margin:0 auto 0 0!important}
+#pxChatMessages>.px-chat-bubble.mine{align-self:flex-end!important;margin:0 0 0 auto!important}
+@media(max-width:680px){#pxChatMessages>.px-chat-bubble{max-width:86%!important}}
+</style>
 </head>
 <body>
 
@@ -784,7 +804,7 @@ const supabaseClient = window.supabase.createClient(
 async function loadProducts() {
   const { data, error } = await supabaseClient
     .from("products")
-    .select("id, title, price, image_url, status, category_id, categories(name)")
+    .select("id, title, price, image_url, image_urls, description, stock, seller_id, status, category_id, categories(name)")
     .eq("status", "active");
 
   if (error) {
@@ -794,13 +814,21 @@ async function loadProducts() {
   }
 
   if (data && data.length > 0) {
-    const databaseProducts = data.map(p => ({
-      id: p.id,
-      name: p.title,
-      category: p.categories?.name || "Other",
-      price: Number(p.price),
-      image: p.image_url || ""
-    }));
+    const databaseProducts = data.map(p => {
+      let images = Array.isArray(p.image_urls) ? p.image_urls.filter(Boolean) : [];
+      if (!images.length && p.image_url) images = [p.image_url];
+      return {
+        id: p.id,
+        name: p.title,
+        category: p.categories?.name || "Other",
+        price: Number(p.price),
+        image: images[0] || p.image_url || "",
+        images,
+        description: p.description || "",
+        stock: p.stock,
+        seller_id: p.seller_id
+      };
+    });
 
     products.splice(0, products.length, ...databaseProducts);
     renderProducts(products);
@@ -1707,8 +1735,8 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
       <div class="px-field"><label for="pxProductCategory">Category</label><select id="pxProductCategory" required><option value="">Loading categories...</option></select></div>
       <div class="px-field"><label for="pxProductPrice">Price (₦)</label><input id="pxProductPrice" type="number" min="1" step="0.01" required placeholder="e.g. 150000"></div>
       <div class="px-field"><label for="pxProductStock">Quantity in stock</label><input id="pxProductStock" type="number" min="0" step="1" required value="1"></div>
-      <div class="px-field"><label for="pxProductImage">Product image (max 5 MB)</label><input id="pxProductImage" type="file" accept="image/*"></div>
-      <div id="pxImagePreview" class="px-image-preview"><img id="pxImagePreviewImg" alt="Selected product image preview"><span id="pxImagePreviewText">Your selected product image will appear here.</span></div>
+      <div class="px-field"><label for="pxProductImage">Product photos (up to 8 images, max 5 MB each)</label><input id="pxProductImage" type="file" accept="image/*" multiple><small class="px-message">Choose several angles of the same product. The first photo is the main listing photo.</small></div>
+      <div id="pxImagePreview" class="px-image-preview" style="display:none;flex-wrap:wrap"></div>
      </div>
      <div class="px-specs"><h4>Product details / specifications</h4><p class="px-message">These details help buyers understand exactly what you are selling.</p><div id="pxSpecificationFields"></div></div>
      <div class="px-actions"><button class="px-btn gold" id="pxSaveProductButton" type="submit">Publish product</button><button class="px-btn light" type="button" onclick="resetSellerProductForm()">Clear form</button></div>
@@ -1857,28 +1885,51 @@ async function loadPxCategories(){
  select.onchange=()=>renderPxSpecificationFields(select.options[select.selectedIndex]?.text||'');
  renderPxSpecificationFields(select.options[select.selectedIndex]?.text||'');
 }
-function pxShowImagePreview(file){
- const box=document.getElementById('pxImagePreview');const img=document.getElementById('pxImagePreviewImg');const label=document.getElementById('pxImagePreviewText');
- if(!box||!img||!label)return;
- if(!file){box.style.display='none';img.removeAttribute('src');label.textContent='';return;}
- const reader=new FileReader();reader.onload=()=>{img.src=reader.result;label.textContent=file.name+' — selected image preview';box.style.display='flex';};reader.readAsDataURL(file);
+function pxProductImageUrls(p){
+ const urls=Array.isArray(p?.image_urls)?p.image_urls.filter(Boolean):[];
+ if(!urls.length&&p?.image_url)urls.push(p.image_url);
+ return [...new Set(urls)];
 }
-document.getElementById('pxProductImage').addEventListener('change',event=>pxShowImagePreview(event.target.files[0]||null));
-function resetSellerProductForm(){const f=document.getElementById('pxProductForm');f.reset();pxShowImagePreview(null);document.getElementById('pxEditProductId').value='';document.getElementById('pxProductImage').required=true;document.getElementById('pxSaveProductButton').textContent='Publish product';document.getElementById('pxProductFormMessage').textContent='';renderPxSpecificationFields(document.getElementById('pxProductCategory').selectedOptions[0]?.text||'');}
+function pxShowImagePreview(files){
+ const box=document.getElementById('pxImagePreview');if(!box)return;
+ box.replaceChildren();
+ const chosen=files?Array.from(files):[];
+ const existing=pxEditingProduct?pxProductImageUrls(pxEditingProduct):[];
+ const all=chosen.map(f=>({file:f,url:URL.createObjectURL(f)}));
+ existing.forEach(url=>all.push({url}));
+ if(!all.length){box.style.display='none';return;}
+ box.style.display='flex';
+ const grid=document.createElement('div');grid.className='px-preview-grid';
+ all.slice(0,8).forEach((item,i)=>{const img=document.createElement('img');img.className='px-preview-thumb';img.src=item.url;img.alt='Product photo '+(i+1);grid.append(img);});
+ const label=document.createElement('span');label.textContent=chosen.length?chosen.length+' new photo(s) selected'+(existing.length?' · '+existing.length+' existing photo(s) kept':''):'Current product photos: '+existing.length;
+ box.append(grid,label);
+}
+document.getElementById('pxProductImage').addEventListener('change',event=>pxShowImagePreview(event.target.files));
+function resetSellerProductForm(){const f=document.getElementById('pxProductForm');f.reset();pxEditingProduct=null;pxShowImagePreview(null);document.getElementById('pxEditProductId').value='';document.getElementById('pxProductImage').required=true;document.getElementById('pxSaveProductButton').textContent='Publish product';document.getElementById('pxProductFormMessage').textContent='';renderPxSpecificationFields(document.getElementById('pxProductCategory').selectedOptions[0]?.text||'');}
 async function saveSellerProduct(event){
  event.preventDefault();const button=document.getElementById('pxSaveProductButton');const message=document.getElementById('pxProductFormMessage');
  const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){message.textContent='Please sign in again.';return;}
- const title=document.getElementById('pxProductTitle').value.trim();const description=document.getElementById('pxProductDescription').value.trim();const categoryId=document.getElementById('pxProductCategory').value;const price=Number(document.getElementById('pxProductPrice').value);const stock=Number(document.getElementById('pxProductStock').value);const file=document.getElementById('pxProductImage').files[0];const editId=document.getElementById('pxEditProductId').value;
+ const title=document.getElementById('pxProductTitle').value.trim();const description=document.getElementById('pxProductDescription').value.trim();const categoryId=document.getElementById('pxProductCategory').value;const price=Number(document.getElementById('pxProductPrice').value);const stock=Number(document.getElementById('pxProductStock').value);const files=Array.from(document.getElementById('pxProductImage').files||[]);const editId=document.getElementById('pxEditProductId').value;
  if(!title||!categoryId||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0){message.textContent='Enter a title, category, valid price and whole-number stock quantity.';return;}
- if(file&&(!file.type.startsWith('image/')||file.size>5*1024*1024)){message.textContent='Choose an image file smaller than 5 MB.';return;}
- if(!editId&&!file){message.textContent='Please choose a product image.';return;}
- button.disabled=true;button.textContent=editId?'Saving changes...':'Uploading product...';message.textContent='Please wait while PrimeX saves your product.';
- let imageUrl=null;
- if(file){const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-').slice(-90);const path=user.id+'/'+Date.now()+'-'+safeName;const {error:uploadError}=await supabaseClient.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type});if(uploadError){message.textContent='Image upload failed: '+uploadError.message;button.disabled=false;button.textContent=editId?'Save changes':'Publish product';return;}const {data:publicData}=supabaseClient.storage.from('product-images').getPublicUrl(path);imageUrl=publicData.publicUrl;}
- const payload={seller_id:user.id,category_id:categoryId,title,description,price,stock,status:'active',specifications:pxReadSpecifications()};if(imageUrl)payload.image_url=imageUrl;
- let result;if(editId)result=await supabaseClient.from('products').update(payload).eq('id',editId).eq('seller_id',user.id);else{payload.image_url=imageUrl;result=await supabaseClient.from('products').insert(payload);}
+ if(files.length>8){message.textContent='Choose no more than 8 photos for one product.';return;}
+ if(files.some(f=>!f.type.startsWith('image/')||f.size>5*1024*1024)){message.textContent='Every photo must be an image smaller than 5 MB.';return;}
+ const existing=editId?pxProductImageUrls(pxEditingProduct):[];
+ if(!editId&&!files.length){message.textContent='Please choose at least one product photo.';return;}
+ if(existing.length+files.length>8){message.textContent='A product can have up to 8 photos in total. Remove some existing photos before adding more.';return;}
+ button.disabled=true;button.textContent=editId?'Saving changes...':'Uploading photos...';message.textContent='Uploading '+files.length+' photo(s). Please wait.';
+ const uploaded=[];
+ for(let i=0;i<files.length;i++){
+  const file=files[i];const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-').slice(-90);const path=user.id+'/'+Date.now()+'-'+i+'-'+safeName;
+  const {error:uploadError}=await supabaseClient.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type});
+  if(uploadError){message.textContent='Photo upload failed: '+uploadError.message+' Existing product data was not changed.';button.disabled=false;button.textContent=editId?'Save changes':'Publish product';return;}
+  const {data:publicData}=supabaseClient.storage.from('product-images').getPublicUrl(path);uploaded.push(publicData.publicUrl);
+ }
+ const imageUrls=[...existing,...uploaded];
+ const payload={seller_id:user.id,category_id:categoryId,title,description,price,stock,status:'active',specifications:pxReadSpecifications(),image_urls:imageUrls};
+ if(imageUrls.length)payload.image_url=imageUrls[0];
+ const result=editId?await supabaseClient.from('products').update(payload).eq('id',editId).eq('seller_id',user.id):await supabaseClient.from('products').insert(payload);
  if(result.error){message.textContent='Could not save product: '+result.error.message;button.disabled=false;button.textContent=editId?'Save changes':'Publish product';return;}
- message.textContent=editId?'Product updated successfully.':'Product published and is now visible on PrimeX.';resetSellerProductForm();button.disabled=false;await loadSellerProducts();await loadProducts();
+ message.textContent=editId?'Product updated successfully.':'Product published with '+imageUrls.length+' photo(s).';resetSellerProductForm();button.disabled=false;await loadSellerProducts();await loadProducts();
 }
 function updatePxStoreOverview(data=[]){
  const overview=document.getElementById('pxStoreOverview');if(!overview)return;
@@ -1928,22 +1979,22 @@ function updatePxStoreOverview(data=[]){
 async function loadSellerProducts(){
   const host=document.getElementById('pxMyProductsList');const msg=document.getElementById('pxMyProductsMessage');if(!host)return;host.innerHTML='';msg.textContent='Loading your products...';
   const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){msg.textContent='Please sign in to view your products.';return;}
-  const {data,error}=await supabaseClient.from('products').select('id,title,description,category_id,price,stock,image_url,status,created_at,specifications,categories(name)').eq('seller_id',user.id).order('created_at',{ascending:false});
+  const {data,error}=await supabaseClient.from('products').select('id,title,description,category_id,price,stock,image_url,image_urls,status,created_at,specifications,categories(name)').eq('seller_id',user.id).order('created_at',{ascending:false});
   if(error){msg.textContent='Could not load products: '+error.message;return;}
   updatePxStoreOverview(data||[]);
   if(!data?.length){msg.textContent='You have not listed any products yet.';return;}msg.textContent=data.length+' product(s) in your store.';
   data.forEach(p=>{const card=document.createElement('article');card.className='px-seller-product';const imageBox=document.createElement('div');if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt=p.title||'Product';img.onerror=()=>{imageBox.innerHTML='<div class="px-seller-image-empty" aria-label="No product image">▧</div>';};imageBox.append(img);}else{imageBox.className='px-seller-image-empty';imageBox.textContent='▧';}const body=document.createElement('div');const title=document.createElement('h4');title.textContent=p.title||'Untitled product';const meta=document.createElement('p');meta.textContent=(p.categories?.name||'Other')+' • '+money(Number(p.price||0))+' • Stock: '+p.stock;const status=document.createElement('p');status.textContent='Status: '+(p.status||'unknown');const actions=document.createElement('div');actions.className='px-actions';const edit=document.createElement('button');edit.className='px-btn light';edit.textContent='Edit';edit.onclick=()=>editSellerProduct(p);const del=document.createElement('button');del.className='px-btn danger';del.textContent='Delete';del.onclick=()=>deleteSellerProduct(p.id);actions.append(edit,del);body.append(title,meta,status,actions);card.append(imageBox,body);host.append(card);});
  }
 function editSellerProduct(p){
- pxEditingProduct=p;document.getElementById('pxEditProductId').value=p.id;document.getElementById('pxProductTitle').value=p.title||'';document.getElementById('pxProductDescription').value=p.description||'';document.getElementById('pxProductCategory').value=p.category_id||'';document.getElementById('pxProductPrice').value=p.price||'';document.getElementById('pxProductStock').value=p.stock??0;document.getElementById('pxProductImage').required=false;pxShowImagePreview(null);if(p.image_url){const preview=document.getElementById('pxImagePreview');document.getElementById('pxImagePreviewImg').src=p.image_url;document.getElementById('pxImagePreviewText').textContent='Current product image. Choose another file above to replace it.';preview.style.display='flex';}document.getElementById('pxSaveProductButton').textContent='Save changes';const category=pxSellerCategories.find(c=>c.id===p.category_id);renderPxSpecificationFields(category?.name||'',p.specifications||{});document.getElementById('pxProductFormMessage').textContent='Editing '+(p.title||'product')+'. Leave image empty to keep the current image.';document.getElementById('pxProductForm').scrollIntoView({behavior:'smooth',block:'start'});
+ pxEditingProduct=p;document.getElementById('pxEditProductId').value=p.id;document.getElementById('pxProductTitle').value=p.title||'';document.getElementById('pxProductDescription').value=p.description||'';document.getElementById('pxProductCategory').value=p.category_id||'';document.getElementById('pxProductPrice').value=p.price||'';document.getElementById('pxProductStock').value=p.stock??0;document.getElementById('pxProductImage').required=false;pxShowImagePreview(null);document.getElementById('pxSaveProductButton').textContent='Save changes';const category=pxSellerCategories.find(c=>c.id===p.category_id);renderPxSpecificationFields(category?.name||'',p.specifications||{});document.getElementById('pxProductFormMessage').textContent='Editing '+(p.title||'product')+'. Existing photos will be kept; newly selected photos will be added.';document.getElementById('pxProductForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function deleteSellerProduct(id){if(!confirm('Delete this product from your store?'))return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;const {error}=await supabaseClient.from('products').delete().eq('id',id).eq('seller_id',user.id);if(error){showNotice('Could not delete product: '+error.message);return;}showNotice('Product deleted.');await loadSellerProducts();await loadProducts();}
 
 // Replace the storefront loader so specifications are available to product detail views.
 async function loadProducts(){
- const {data,error}=await supabaseClient.from('products').select('id,title,description,price,image_url,status,category_id,stock,seller_id,specifications,categories(name)').eq('status','active');
+ const {data,error}=await supabaseClient.from('products').select('id,title,description,price,image_url,image_urls,status,category_id,stock,seller_id,specifications,categories(name)').eq('status','active');
  if(error){console.error('Product loading error:',error);return;}
- if(data&&data.length){const db=data.map(p=>({id:p.id,name:p.title,category:p.categories?.name||'Other',price:Number(p.price),image:p.image_url||'',description:p.description||'',stock:p.stock,seller_id:p.seller_id,specifications:p.specifications||{},category_id:p.category_id}));products.splice(0,products.length,...db);renderProducts(products);}
+ if(data&&data.length){const db=data.map(p=>({id:p.id,name:p.title,category:p.categories?.name||'Other',price:Number(p.price),image:p.image_url||'',images:pxProductImageUrls(p),description:p.description||'',stock:p.stock,seller_id:p.seller_id,specifications:p.specifications||{},category_id:p.category_id}));products.splice(0,products.length,...db);renderProducts(products);}
 }
 function renderProducts(list){
  const grid=document.getElementById('productGrid');if(!grid)return;grid.innerHTML='';if(!list.length){grid.textContent='No products found. Try another search.';return;}
@@ -1954,7 +2005,8 @@ function addToCartByProduct(p){const existing=cart.find(x=>x.id===p.id);if(exist
 function updateCart(){const count=cart.reduce((n,p)=>n+p.quantity,0);document.getElementById('cartCount').textContent=count;const host=document.getElementById('cartItems');host.innerHTML='';if(!cart.length){host.textContent='Your cart is empty.';}else{cart.forEach(p=>{const row=document.createElement('div');row.className='cart-item';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.name||'Product';const meta=document.createElement('small');meta.textContent=p.quantity+' × '+money(Number(p.price||0));info.append(name,document.createElement('br'),meta);const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{cart=cart.filter(x=>x.id!==p.id);updateCart();};row.append(info,remove);host.append(row);});}const total=cart.reduce((sum,p)=>sum+Number(p.price||0)*p.quantity,0);document.getElementById('cartTotal').textContent='Total: '+money(total);}
 
 function openProductDetailsByProduct(p){pxCurrentDetailProduct=p;const modal=document.getElementById('pxProductDetailsModal');const host=document.getElementById('pxProductDetailsContent');document.getElementById('pxDetailTitle').textContent=p.name||'Product details';const specs=p.specifications||{};const labels={brand:'Brand',model:'Model',ram:'RAM',storage:'Storage',condition:'Condition',network:'Network',colour:'Colour',battery_health:'Battery health (%)',processor:'Processor',operating_system:'Operating system',make:'Make',year:'Year',mileage:'Mileage (km)',transmission:'Transmission',fuel_type:'Fuel type',size:'Size',material:'Material',warranty:'Warranty',dimensions:'Dimensions'};const entries=Object.entries(specs).filter(([k,v])=>v!==''&&v!==null&&v!==undefined);const specHtml=entries.length?entries.map(([k,v])=>`<div class="px-spec-item"><small>${pxEscape(labels[k]||k.replace(/_/g,' '))}</small><strong>${pxEscape(v)}</strong></div>`).join(''):'<p class="px-message">The seller has not added extra specifications.</p>';
- host.innerHTML=`<div class="px-detail-layout"><div><img class="px-detail-image" src="${pxEscape(p.image||'')}" alt="${pxEscape(p.name||'Product')}"></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn px-message-seller" id="pxMessageSellerButton" type="button">Message Seller</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div><p id="pxMessageSellerFeedback" class="px-message" role="status" aria-live="polite"></p></div></div>`;
+ const galleryImages=(Array.isArray(p.images)&&p.images.length?p.images:[p.image]).filter(Boolean);if(!galleryImages.length)galleryImages.push('');host.innerHTML=`<div class="px-detail-layout"><div class="px-gallery"><img id="pxGalleryMainImage" class="px-detail-image" src="${pxEscape(galleryImages[0])}" alt="${pxEscape(p.name||'Product')} photo 1"><div class="px-gallery-controls"><button type="button" id="pxGalleryPrev" aria-label="Previous photo">‹</button><span class="px-gallery-count" id="pxGalleryCount">1 / ${galleryImages.length}</span><button type="button" id="pxGalleryNext" aria-label="Next photo">›</button></div></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn px-message-seller" id="pxMessageSellerButton" type="button">Message Seller</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div><p id="pxMessageSellerFeedback" class="px-message" role="status" aria-live="polite"></p></div></div>`;
+ let galleryIndex=0;const galleryImg=document.getElementById('pxGalleryMainImage');const galleryCount=document.getElementById('pxGalleryCount');const showGalleryImage=()=>{galleryImg.src=galleryImages[galleryIndex]||'';galleryImg.alt=(p.name||'Product')+' photo '+(galleryIndex+1);galleryCount.textContent=(galleryIndex+1)+' / '+galleryImages.length;};document.getElementById('pxGalleryPrev').onclick=()=>{galleryIndex=(galleryIndex-1+galleryImages.length)%galleryImages.length;showGalleryImage();};document.getElementById('pxGalleryNext').onclick=()=>{galleryIndex=(galleryIndex+1)%galleryImages.length;showGalleryImage();};let galleryTouchX=null;galleryImg.addEventListener('touchstart',e=>{galleryTouchX=e.changedTouches[0].clientX;},{passive:true});galleryImg.addEventListener('touchend',e=>{if(galleryTouchX===null)return;const dx=e.changedTouches[0].clientX-galleryTouchX;galleryTouchX=null;if(Math.abs(dx)>35){galleryIndex=(galleryIndex+(dx<0?1:-1)+galleryImages.length)%galleryImages.length;showGalleryImage();}},{passive:true});if(galleryImages.length<2){document.querySelector('.px-gallery-controls').style.display='none';}
  document.getElementById('pxDetailAddCart').onclick=()=>addToCartByProduct(p);
   document.getElementById('pxMessageSellerButton').onclick=()=>startPrimeXConversation(p);
   modal.style.display='flex';
@@ -2013,14 +2065,14 @@ function pxChatFormatTime(value){
  return Number.isNaN(d.getTime())?'':d.toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});
 }
 function pxChatInitials(value){
- const words=String(value||'PrimeX').trim().split(/\s+/).filter(Boolean);
- return (words.slice(0,2).map(x=>x[0]).join('')||'PX').toUpperCase();
+ const clean=String(value||'PrimeX').trim();
+ return (clean.charAt(0)||'P').toUpperCase();
 }
 function pxChatSetAvatar(name, avatarUrl){
  const el=document.getElementById('pxChatContactAvatar');
  if(!el)return;
  el.innerHTML='';
- if(avatarUrl){const img=document.createElement('img');img.src=avatarUrl;img.alt=name+' profile picture';img.onerror=()=>{el.textContent=pxChatInitials(name);};el.append(img);}
+ if(avatarUrl){const img=document.createElement('img');img.src=avatarUrl;img.alt=name+' profile picture';img.onerror=()=>{el.replaceChildren();el.textContent=pxChatInitials(name);};el.append(img);}
  else el.textContent=pxChatInitials(name);
  el.title=name||'';
 }
@@ -2029,11 +2081,13 @@ async function pxChatGetCounterpart(conversation){
  const id=isBuyer?conversation.seller_id:conversation.buyer_id;
  let name=isBuyer?'Seller':'Buyer';
  let storeName='';
+ let avatarUrl=null;
  try{
   const profileResult=await supabaseClient.from('profiles').select('full_name,avatar_url').eq('id',id).maybeSingle();
+  if(profileResult.error) console.warn('PrimeX chat profile lookup failed:',profileResult.error.message);
   if(profileResult.data?.full_name)name=profileResult.data.full_name;
-  var avatarUrl=profileResult.data?.avatar_url||null;
- }catch(e){}
+  avatarUrl=profileResult.data?.avatar_url||null;
+ }catch(e){console.warn('PrimeX chat profile lookup failed:',e?.message||e);}
  if(isBuyer){
   try{
    const sellerResult=await supabaseClient.from('seller_profiles').select('store_name').eq('user_id',id).maybeSingle();
