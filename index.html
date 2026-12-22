@@ -782,6 +782,14 @@ async function loadProducts() {
     <input id="authEmail" type="email" placeholder="Email address" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
 
     <input id="authPassword" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+    <p id="authForgotLink" onclick="startForgotPassword()" style="display:block;cursor:pointer;color:#2563eb;text-align:right;font-size:13px;margin:2px 0 8px;">Forgot password?</p>
+    <div id="authForgotOtpWrap" style="display:none;background:#f3f6fa;border:1px solid #dce4ee;border-radius:8px;padding:12px;margin:10px 0;">
+      <p style="font-size:13px;color:#526078;margin:0 0 8px;">Enter the 6-digit code sent to your email, then choose a new password.</p>
+      <input id="authForgotOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Email verification code" style="width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:6px;">
+      <input id="authForgotNewPassword" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)" style="width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:6px;">
+      <input id="authForgotConfirmPassword" type="password" autocomplete="new-password" placeholder="Confirm new password" style="width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:6px;">
+      <button onclick="completeForgotPassword()" style="width:100%;padding:11px;background:#15803d;color:white;border:0;border-radius:7px;margin-top:6px;">Verify code & reset password</button>
+    </div>
 
     <button onclick="submitAuth()" style="width:100%;padding:13px;background:#172554;color:white;border:0;border-radius:8px;margin-top:10px;cursor:pointer;">
       Continue
@@ -827,6 +835,58 @@ function toggleAuthMode() {
       : "Already have an account? Login";
 
   document.getElementById("authMessage").textContent = "";
+  document.getElementById("authForgotLink").style.display = authMode === "login" ? "block" : "none";
+  document.getElementById("authForgotOtpWrap").style.display = "none";
+}
+
+let pxForgotOtpEmail = "";
+
+async function startForgotPassword() {
+  const email = document.getElementById("authEmail").value.trim().toLowerCase();
+  const message = document.getElementById("authMessage");
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    message.textContent = "Enter your account email address first.";
+    return;
+  }
+  message.textContent = "Sending verification code...";
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+    if (error) throw error;
+    pxForgotOtpEmail = email;
+    document.getElementById("authForgotOtpWrap").style.display = "block";
+    message.textContent = "If an account exists for this email, a verification code has been sent. Check your inbox and spam folder.";
+  } catch (error) {
+    message.textContent = "Could not request password reset: " + (error.message || error);
+  }
+}
+
+async function completeForgotPassword() {
+  const token = document.getElementById("authForgotOtp").value.trim();
+  const newPassword = document.getElementById("authForgotNewPassword").value;
+  const confirmPassword = document.getElementById("authForgotConfirmPassword").value;
+  const message = document.getElementById("authMessage");
+  if (!pxForgotOtpEmail) { message.textContent = "Request a verification code first."; return; }
+  if (!/^\\d{6}$/.test(token)) { message.textContent = "Enter the 6-digit code sent to your email."; return; }
+  if (newPassword.length < 8) { message.textContent = "Use a password with at least 8 characters."; return; }
+  if (newPassword !== confirmPassword) { message.textContent = "The new passwords do not match."; return; }
+  message.textContent = "Verifying code...";
+  try {
+    const { error: otpError } = await supabaseClient.auth.verifyOtp({
+      email: pxForgotOtpEmail, token, type: "recovery"
+    });
+    if (otpError) throw otpError;
+    const { error: updateError } = await supabaseClient.auth.updateUser({ password: newPassword });
+    if (updateError) throw updateError;
+    document.getElementById("authForgotOtp").value = "";
+    document.getElementById("authForgotNewPassword").value = "";
+    document.getElementById("authForgotConfirmPassword").value = "";
+    document.getElementById("authForgotOtpWrap").style.display = "none";
+    document.getElementById("authPassword").value = "";
+    pxForgotOtpEmail = "";
+    message.textContent = "Your password has been reset successfully. You can now sign in with your new password.";
+  } catch (error) {
+    message.textContent = "Could not reset password: " + (error.message || error);
+  }
 }
 
 async function submitAuth() {
@@ -1061,21 +1121,76 @@ async function pxReauthenticateAccount() {
   return user;
 }
 
+let pxPasswordOtpEmail = "";
+let pxPasswordOtpRequested = false;
+
+function pxMaskEmail(email) {
+  const parts = String(email || "").split("@");
+  if (parts.length !== 2) return email || "";
+  const local = parts[0];
+  return (local.length <= 2 ? local.charAt(0) : local.slice(0, 2)) + "•••@" + parts[1];
+}
+
+async function requestAccountPasswordOtp() {
+  const button = document.getElementById("settingsPasswordOtpButton");
+  const message = document.getElementById("settingsPasswordMessage");
+  button.disabled = true;
+  button.textContent = "Sending code...";
+  try {
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user || !user.email) throw new Error("Please sign in again before changing your password.");
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(user.email);
+    if (error) throw error;
+    pxPasswordOtpEmail = user.email;
+    pxPasswordOtpRequested = true;
+    document.getElementById("settingsPasswordOtpWrap").style.display = "block";
+    document.getElementById("settingsPasswordEmail").textContent = pxMaskEmail(user.email);
+    message.textContent = "If your account is eligible, a verification code has been sent. Check your inbox and spam folder.";
+    button.textContent = "Resend verification code";
+  } catch (error) {
+    message.textContent = "Could not send the verification code: " + (error.message || error);
+    button.textContent = "Send code to email";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function changeAccountPassword() {
+  const token = document.getElementById("settingsPasswordOtp").value.trim();
   const newPassword = document.getElementById("settingsNewPassword").value;
   const confirmPassword = document.getElementById("settingsConfirmPassword").value;
-  if (newPassword.length < 8) { showNotice("Use a password with at least 8 characters."); return; }
-  if (newPassword !== confirmPassword) { showNotice("The passwords do not match."); return; }
+  const message = document.getElementById("settingsPasswordMessage");
+  if (!pxPasswordOtpRequested || !pxPasswordOtpEmail) {
+    message.textContent = "First request a verification code sent to your email.";
+    return;
+  }
+  if (!/^\\d{6}$/.test(token)) { message.textContent = "Enter the 6-digit code sent to your email."; return; }
+  if (newPassword.length < 8) { message.textContent = "Use a password with at least 8 characters."; return; }
+  if (newPassword !== confirmPassword) { message.textContent = "The new passwords do not match."; return; }
+  const button = document.getElementById("settingsPasswordChangeButton");
+  button.disabled = true;
+  button.textContent = "Verifying code...";
   try {
-    await pxReauthenticateAccount();
-    const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
-    if (error) throw error;
-    document.getElementById("settingsCurrentPassword").value = "";
+    const { error: otpError } = await supabaseClient.auth.verifyOtp({
+      email: pxPasswordOtpEmail, token, type: "recovery"
+    });
+    if (otpError) throw otpError;
+    const { error: updateError } = await supabaseClient.auth.updateUser({ password: newPassword });
+    if (updateError) throw updateError;
+    document.getElementById("settingsPasswordOtp").value = "";
     document.getElementById("settingsNewPassword").value = "";
     document.getElementById("settingsConfirmPassword").value = "";
+    document.getElementById("settingsPasswordOtpWrap").style.display = "none";
+    pxPasswordOtpRequested = false;
+    pxPasswordOtpEmail = "";
+    document.getElementById("settingsPasswordOtpButton").textContent = "Send code to email";
+    message.textContent = "Your password has been changed successfully.";
     showNotice("Your password has been changed successfully.");
   } catch (error) {
-    showNotice("Could not change password: " + error.message);
+    message.textContent = "Could not change password: " + (error.message || error);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Verify code & change password";
   }
 }
 
@@ -1491,20 +1606,26 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
     <label for="settingsNewEmail">New email address</label>
     <input id="settingsNewEmail" type="email" autocomplete="email" style="width:100%;padding:12px;margin:7px 0 8px;border:1px solid #ccc;border-radius:6px;">
     <p id="settingsEmailMessage" style="font-size:12px;color:#68758a;line-height:1.5;margin-bottom:10px;"></p>
-    <p style="font-size:12px;color:#68758a;margin:8px 0;">For password and email changes, enter your current password below to re-confirm your identity.</p>
+    <p style="font-size:12px;color:#68758a;margin:8px 0;">Email address changes require your current password. Password changes use a one-time code sent to your registered email.</p>
     <label for="settingsCurrentPassword">Current password</label>
     <input id="settingsCurrentPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;margin:7px 0 10px;border:1px solid #ccc;border-radius:6px;">
     <button onclick="requestAccountEmailChange()" style="width:100%;padding:11px;background:#314766;color:white;border:0;border-radius:7px;">Request Email Change</button>
 
     <hr style="margin:22px 0;">
     <h3>Change Password</h3>
-    <label for="settingsNewPassword">New password (at least 8 characters)</label>
-    <input id="settingsNewPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
-
-    <label for="settingsConfirmPassword">Confirm new password</label>
-    <input id="settingsConfirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
-
-    <button onclick="changeAccountPassword()" style="width:100%;padding:12px;background:#15803d;color:white;border:0;border-radius:7px;">Verify Current Password & Change Password</button>
+    <p style="font-size:13px;color:#68758a;line-height:1.5;margin:6px 0 12px;">We'll send a one-time 6-digit code to your registered email address. Enter that code to choose a new password.</p>
+    <p style="font-size:12px;color:#68758a;margin:0 0 10px;">Verification email: <strong id="settingsPasswordEmail">your registered email</strong></p>
+    <button id="settingsPasswordOtpButton" onclick="requestAccountPasswordOtp()" style="width:100%;padding:12px;background:#172554;color:white;border:0;border-radius:7px;">Send code to email</button>
+    <p id="settingsPasswordMessage" style="font-size:12px;color:#68758a;line-height:1.5;margin:10px 0;"></p>
+    <div id="settingsPasswordOtpWrap" style="display:none;background:#f3f6fa;border:1px solid #dce4ee;border-radius:8px;padding:12px;margin-top:10px;">
+      <label for="settingsPasswordOtp">Email verification code</label>
+      <input id="settingsPasswordOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit code" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+      <label for="settingsNewPassword">New password (at least 8 characters)</label>
+      <input id="settingsNewPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+      <label for="settingsConfirmPassword">Confirm new password</label>
+      <input id="settingsConfirmPassword" type="password" autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+      <button id="settingsPasswordChangeButton" onclick="changeAccountPassword()" style="width:100%;padding:12px;background:#15803d;color:white;border:0;border-radius:7px;">Verify code & change password</button>
+    </div>
     <button onclick="closeAccountSettings()" style="width:100%;padding:12px;margin-top:12px;border:1px solid #ccc;border-radius:7px;background:#f3f4f6;">Close</button>
   </div>
 </div>
