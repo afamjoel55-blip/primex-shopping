@@ -2203,24 +2203,20 @@ function pxStartInboxRealtime(){
  if(!pxChatUser)return;
  if(pxChatInboxChannel){try{supabaseClient.removeChannel(pxChatInboxChannel);}catch(e){}}
  pxChatInboxChannel=supabaseClient.channel('primex-inbox-'+pxChatUser.id+'-'+Date.now())
-  .on('postgres_changes',{event:'*',schema:'public',table:'messages'},async payload=>{
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
    await refreshPrimeXUnreadCount();
-   // Update inbox previews/counters without forcing the customer to reload the page.
-   if(document.getElementById('pxChatOverlay')?.style.display==='flex') await loadPrimeXConversations();
+   // Only refresh the inbox preview when a genuinely new message arrives.
+   if(document.getElementById('pxChatOverlay')?.style.display==='flex') {
+    await loadPrimeXConversations();
+   }
    if(pxActiveConversationId && payload.new?.conversation_id===pxActiveConversationId){
     await loadPrimeXMessages(pxActiveConversationId);
     await pxMarkConversationRead(pxActiveConversationId);
    }
   }).subscribe(status=>{if(status!=='SUBSCRIBED')console.warn('PrimeX inbox realtime status:',status);});
- // Polling is a fallback if Realtime is not enabled in the Supabase project.
- if(pxChatRefreshTimer)clearInterval(pxChatRefreshTimer);
- pxChatRefreshTimer=setInterval(async()=>{
-  await refreshPrimeXUnreadCount();
-  if(document.getElementById('pxChatOverlay')?.style.display==='flex'){
-   await loadPrimeXConversations();
-   if(pxActiveConversationId) { await loadPrimeXMessages(pxActiveConversationId); await pxMarkConversationRead(pxActiveConversationId); }
-  }
- },5000);
+ // No rapid polling: it was repeatedly rebuilding the inbox and making the screen flash.
+ // Realtime handles new messages; the existing badge updater handles unread totals.
+ if(pxChatRefreshTimer){clearInterval(pxChatRefreshTimer);pxChatRefreshTimer=null;}
 }
 
 async function openPrimeXMessages(){
