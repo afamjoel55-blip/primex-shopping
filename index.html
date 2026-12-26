@@ -650,6 +650,11 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 .px-offer-form{display:flex;gap:8px;align-items:center}
 .px-offer-form input{min-width:0;flex:1;padding:11px;border:1px solid #40516a;border-radius:9px;background:#0d1a2d;color:#fff}
 .px-offer-hint{font-size:11px;color:#aebbd0;margin:8px 0 0}
+.px-chat-quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:0 2px}
+.px-chat-quick-actions[hidden]{display:none!important}
+.px-chat-quick-actions button{border:1px solid rgba(212,175,55,.55);border-radius:999px;padding:9px 12px;background:#14243c;color:#f4d77b;font-size:12px;font-weight:700;cursor:pointer}
+.px-chat-quick-actions button:active{transform:scale(.98)}
+#pxOfferProductPrice{display:inline-block;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.06);font-size:11px;color:#b8c5d8}
 @media(max-width:600px){.px-offer-form{flex-wrap:wrap}.px-offer-form input{flex-basis:100%}.px-offer-form button{width:100%}}
 </style>
 </head>
@@ -1806,7 +1811,7 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
     </div>
     <div id="pxChatMessages" class="px-chat-messages"><p class="px-chat-empty">Select a conversation to read messages, or open a product and choose Message Seller.</p></div>
     <section id="pxOffersPanel" hidden aria-label="Product offers">
-     <div class="px-offer-head"><strong>💰 Make an offer</strong><span id="pxOfferProductPrice"></span></div>
+     <div class="px-offer-head"><strong>Price negotiation</strong><span id="pxOfferProductPrice"></span></div>
      <div id="pxOfferHistory"></div>
      <form class="px-offer-form" id="pxOfferForm" onsubmit="submitPrimeXOffer(event)" hidden>
       <input id="pxOfferAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Your offer amount (₦)" aria-label="Offer amount" required>
@@ -1814,6 +1819,11 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
      </form>
      <p class="px-offer-hint" id="pxOfferHint">Offers are private between the buyer and seller. Agree on delivery separately before payment.</p>
     </section>
+    <div id="pxChatQuickActions" class="px-chat-quick-actions" hidden aria-label="Quick messages">
+     <button type="button" onclick="pxSendQuickMessage('Hi, is this item still available?')">Is this available?</button>
+     <button type="button" onclick="pxSendQuickMessage('What is your best price?')">What's your best price?</button>
+     <button type="button" onclick="pxFocusOffer()">Make an offer</button>
+    </div>
     <form id="pxChatCompose" class="px-chat-compose" onsubmit="sendPrimeXMessage(event)">
      <textarea id="pxChatInput" maxlength="3000" placeholder="Write a message…" aria-label="Write a message" disabled required></textarea>
      <button id="pxChatSend" type="submit" disabled>Send</button>
@@ -2188,6 +2198,7 @@ function pxChatClearThread(title='Choose a conversation',subtitle='Your private 
  pxChatStopPresence();
  if(pxOffersRealtimeChannel){try{supabaseClient.removeChannel(pxOffersRealtimeChannel);}catch(e){}pxOffersRealtimeChannel=null;}
  const offersPanel=document.getElementById('pxOffersPanel');if(offersPanel)offersPanel.hidden=true;
+ const quickActions=document.getElementById('pxChatQuickActions');if(quickActions)quickActions.hidden=true;
  pxActiveConversationId=null;
  const layout=document.querySelector('.px-chat-layout');if(layout)layout.classList.remove('thread-open');
  document.getElementById('pxChatThreadTitle').textContent=title;
@@ -2203,6 +2214,7 @@ function pxChatBackToInbox(){
  pxChatStopPresence();
  if(pxOffersRealtimeChannel){try{supabaseClient.removeChannel(pxOffersRealtimeChannel);}catch(e){}pxOffersRealtimeChannel=null;}
  const offersPanel=document.getElementById('pxOffersPanel');if(offersPanel)offersPanel.hidden=true;
+ const quickActions=document.getElementById('pxChatQuickActions');if(quickActions)quickActions.hidden=true;
  const layout=document.querySelector('.px-chat-layout');if(layout)layout.classList.remove('thread-open');
 }
 async function refreshPrimeXUnreadCount(){
@@ -2325,7 +2337,7 @@ async function loadPrimeXOffers(conversation){
  const hint=document.getElementById('pxOfferHint');
  if(!panel||!history||!form)return;
  panel.hidden=false;
- price.textContent=conversation.products?.price!=null?'Listed price: '+pxOfferNaira(conversation.products.price):'';
+ price.textContent=conversation.products?.price!=null?'Item price: '+pxOfferNaira(conversation.products.price):'';
  history.textContent='Loading offers…';form.hidden=true;
  const {data,error}=await supabaseClient.from('offers').select('id,amount,status,created_by,buyer_id,seller_id,parent_offer_id,created_at').eq('conversation_id',conversation.id).order('created_at',{ascending:true});
  if(pxActiveConversationId!==conversation.id)return;
@@ -2438,6 +2450,7 @@ async function openPrimeXConversation(id){
  document.getElementById('pxChatThreadSubtitle').textContent='Connecting…';
  document.getElementById('pxChatInput').disabled=false;
  document.getElementById('pxChatSend').disabled=false;
+ const quickActions=document.getElementById('pxChatQuickActions');if(quickActions)quickActions.hidden=false;
  await pxMarkConversationRead(id);
  await loadPrimeXMessages(id);
  await loadPrimeXOffers(conversation);
@@ -2495,6 +2508,23 @@ async function pxRefreshActiveThreadSilently(id){
   bubble.append(body,meta);host.append(bubble);added=true;
  });
  if(added)host.scrollTop=host.scrollHeight;
+}
+
+async function pxSendQuickMessage(message){
+ if(!pxActiveConversationId||!pxChatUser)return;
+ const buttons=document.querySelectorAll('#pxChatQuickActions button');buttons.forEach(b=>b.disabled=true);
+ const {error}=await supabaseClient.from('messages').insert({conversation_id:pxActiveConversationId,sender_id:pxChatUser.id,body:message});
+ buttons.forEach(b=>b.disabled=false);
+ if(error){pxChatSetStatus('Message not sent: '+error.message);return;}
+ await loadPrimeXMessages(pxActiveConversationId);
+ await refreshPrimeXUnreadCount();
+}
+function pxFocusOffer(){
+ const panel=document.getElementById('pxOffersPanel');
+ if(panel)panel.scrollIntoView({behavior:'smooth',block:'center'});
+ const amount=document.getElementById('pxOfferAmount');
+ if(amount&&!document.getElementById('pxOfferForm').hidden)setTimeout(()=>amount.focus(),250);
+ else pxChatSetStatus('There is already an offer awaiting a response, or only the buyer can start an offer.');
 }
 
 async function sendPrimeXMessage(event){
