@@ -638,6 +638,8 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 #pxOffersPanel{margin:12px 0;padding:14px;border:1px solid rgba(212,175,55,.28);border-radius:16px;background:rgba(8,18,38,.94);color:#f4f6fb}
 #pxOffersPanel[hidden]{display:none!important}
 .px-offer-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.px-offer-head-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.px-offer-close{border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:6px 10px;background:#263b58;color:#edf2fa;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
 .px-offer-head strong{color:#f2c75c;font-size:14px}
 #pxOfferProductPrice{font-size:12px;color:#aebbd0}
 #pxOfferHistory{display:grid;gap:9px;margin:10px 0}
@@ -1811,7 +1813,7 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
     </div>
     <div id="pxChatMessages" class="px-chat-messages"><p class="px-chat-empty">Select a conversation to read messages, or open a product and choose Message Seller.</p></div>
     <section id="pxOffersPanel" hidden aria-label="Product offers">
-     <div class="px-offer-head"><strong>Price negotiation</strong><span id="pxOfferProductPrice"></span></div>
+     <div class="px-offer-head"><div class="px-offer-head-main"><strong>Price negotiation</strong><span id="pxOfferProductPrice"></span></div><button type="button" class="px-offer-close" onclick="pxCloseOffer()">Cancel ✕</button></div>
      <div id="pxOfferHistory"></div>
      <form class="px-offer-form" id="pxOfferForm" onsubmit="submitPrimeXOffer(event)" hidden>
       <input id="pxOfferAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Your offer amount (₦)" aria-label="Offer amount" required>
@@ -2336,8 +2338,8 @@ async function loadPrimeXOffers(conversation){
  const price=document.getElementById('pxOfferProductPrice');
  const hint=document.getElementById('pxOfferHint');
  if(!panel||!history||!form)return;
- panel.hidden=false;
- price.textContent=conversation.products?.price!=null?'Item price: '+pxOfferNaira(conversation.products.price):'';
+ // Keep negotiation collapsed by default so the chat stays spacious.
+ price.textContent=conversation.products?.price!=null?'Listed price: '+pxOfferNaira(conversation.products.price):'';
  history.textContent='Loading offers…';form.hidden=true;
  const {data,error}=await supabaseClient.from('offers').select('id,amount,status,created_by,buyer_id,seller_id,parent_offer_id,created_at').eq('conversation_id',conversation.id).order('created_at',{ascending:true});
  if(pxActiveConversationId!==conversation.id)return;
@@ -2521,10 +2523,15 @@ async function pxSendQuickMessage(message){
 }
 function pxFocusOffer(){
  const panel=document.getElementById('pxOffersPanel');
- if(panel)panel.scrollIntoView({behavior:'smooth',block:'center'});
+ if(!panel)return;
+ panel.hidden=false;
+ panel.scrollIntoView({behavior:'smooth',block:'center'});
  const amount=document.getElementById('pxOfferAmount');
  if(amount&&!document.getElementById('pxOfferForm').hidden)setTimeout(()=>amount.focus(),250);
- else pxChatSetStatus('There is already an offer awaiting a response, or only the buyer can start an offer.');
+}
+function pxCloseOffer(){
+ const panel=document.getElementById('pxOffersPanel');
+ if(panel)panel.hidden=true;
 }
 
 async function sendPrimeXMessage(event){
