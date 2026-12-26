@@ -633,6 +633,25 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 #pxChatMessages > .px-chat-empty {backdrop-filter:blur(3px);}
 </style>
 
+
+<style>
+#pxOffersPanel{margin:12px 0;padding:14px;border:1px solid rgba(212,175,55,.28);border-radius:16px;background:rgba(8,18,38,.94);color:#f4f6fb}
+#pxOffersPanel[hidden]{display:none!important}
+.px-offer-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.px-offer-head strong{color:#f2c75c;font-size:14px}
+#pxOfferProductPrice{font-size:12px;color:#aebbd0}
+#pxOfferHistory{display:grid;gap:9px;margin:10px 0}
+.px-offer-card{padding:11px;border-radius:12px;background:#14243c;border:1px solid rgba(255,255,255,.08)}
+.px-offer-card strong{color:#f5d477}
+.px-offer-card small{display:block;color:#b5c2d5;margin-top:4px}
+.px-offer-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.px-offer-actions button,.px-offer-form button{border:0;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer;background:#d8b34e;color:#101b2c}
+.px-offer-actions button.secondary{background:#263b58;color:#edf2fa}
+.px-offer-form{display:flex;gap:8px;align-items:center}
+.px-offer-form input{min-width:0;flex:1;padding:11px;border:1px solid #40516a;border-radius:9px;background:#0d1a2d;color:#fff}
+.px-offer-hint{font-size:11px;color:#aebbd0;margin:8px 0 0}
+@media(max-width:600px){.px-offer-form{flex-wrap:wrap}.px-offer-form input{flex-basis:100%}.px-offer-form button{width:100%}}
+</style>
 </head>
 <body>
 
@@ -1786,6 +1805,15 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
      <div class="px-chat-contact-copy"><strong id="pxChatThreadTitle">Choose a conversation</strong><small id="pxChatThreadSubtitle">Your private conversations appear here.</small></div>
     </div>
     <div id="pxChatMessages" class="px-chat-messages"><p class="px-chat-empty">Select a conversation to read messages, or open a product and choose Message Seller.</p></div>
+    <section id="pxOffersPanel" hidden aria-label="Product offers">
+     <div class="px-offer-head"><strong>💰 Make an offer</strong><span id="pxOfferProductPrice"></span></div>
+     <div id="pxOfferHistory"></div>
+     <form class="px-offer-form" id="pxOfferForm" onsubmit="submitPrimeXOffer(event)" hidden>
+      <input id="pxOfferAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Your offer amount (₦)" aria-label="Offer amount" required>
+      <button type="submit" id="pxOfferSubmit">Send offer</button>
+     </form>
+     <p class="px-offer-hint" id="pxOfferHint">Offers are private between the buyer and seller. Agree on delivery separately before payment.</p>
+    </section>
     <form id="pxChatCompose" class="px-chat-compose" onsubmit="sendPrimeXMessage(event)">
      <textarea id="pxChatInput" maxlength="3000" placeholder="Write a message…" aria-label="Write a message" disabled required></textarea>
      <button id="pxChatSend" type="submit" disabled>Send</button>
@@ -2069,6 +2097,7 @@ let pxChatInboxChannel = null;
 let pxChatThreadChannel = null;
 let pxChatRefreshTimer = null;
 let pxChatLastMessageRefresh = 0;
+let pxOffersRealtimeChannel = null;
 
 async function pxGetSignedInUser(){
  const {data:{user},error}=await supabaseClient.auth.getUser();
@@ -2157,6 +2186,8 @@ async function pxChatStartPresence(conversation){
 }
 function pxChatClearThread(title='Choose a conversation',subtitle='Your private conversations appear here.',message='Select a conversation to read messages, or open a product and choose Message Seller.'){
  pxChatStopPresence();
+ if(pxOffersRealtimeChannel){try{supabaseClient.removeChannel(pxOffersRealtimeChannel);}catch(e){}pxOffersRealtimeChannel=null;}
+ const offersPanel=document.getElementById('pxOffersPanel');if(offersPanel)offersPanel.hidden=true;
  pxActiveConversationId=null;
  const layout=document.querySelector('.px-chat-layout');if(layout)layout.classList.remove('thread-open');
  document.getElementById('pxChatThreadTitle').textContent=title;
@@ -2170,6 +2201,8 @@ function pxChatClearThread(title='Choose a conversation',subtitle='Your private 
 }
 function pxChatBackToInbox(){
  pxChatStopPresence();
+ if(pxOffersRealtimeChannel){try{supabaseClient.removeChannel(pxOffersRealtimeChannel);}catch(e){}pxOffersRealtimeChannel=null;}
+ const offersPanel=document.getElementById('pxOffersPanel');if(offersPanel)offersPanel.hidden=true;
  const layout=document.querySelector('.px-chat-layout');if(layout)layout.classList.remove('thread-open');
 }
 async function refreshPrimeXUnreadCount(){
@@ -2259,7 +2292,7 @@ async function loadPrimeXConversations(){
  const host=document.getElementById('pxChatList');
  host.innerHTML='<p class="px-chat-empty">Loading conversations…</p>';
  const {data,error}=await supabaseClient.from('conversations')
-  .select('id,product_id,buyer_id,seller_id,created_at,products(title,image_url)')
+  .select('id,product_id,buyer_id,seller_id,created_at,products(title,image_url,price)')
   .order('created_at',{ascending:false});
  if(error){host.innerHTML='';const p=document.createElement('p');p.className='px-chat-empty';p.textContent='Could not load conversations: '+error.message;host.append(p);return;}
  pxChatConversations=data||[];
@@ -2276,6 +2309,79 @@ async function loadPrimeXConversations(){
   copy.append(strong,small);button.append(avatar,copy);button.onclick=()=>openPrimeXConversation(c.id);host.append(button);
  }
 }
+
+function pxOfferNaira(value){
+ const amount=Number(value);
+ return Number.isFinite(amount)?'₦'+amount.toLocaleString('en-NG',{maximumFractionDigits:2}):'—';
+}
+function pxOfferStatusLabel(status){
+ return ({pending:'Awaiting response',accepted:'Accepted',rejected:'Declined',countered:'Counteroffer made'})[status]||status;
+}
+async function loadPrimeXOffers(conversation){
+ const panel=document.getElementById('pxOffersPanel');
+ const history=document.getElementById('pxOfferHistory');
+ const form=document.getElementById('pxOfferForm');
+ const price=document.getElementById('pxOfferProductPrice');
+ const hint=document.getElementById('pxOfferHint');
+ if(!panel||!history||!form)return;
+ panel.hidden=false;
+ price.textContent=conversation.products?.price!=null?'Listed price: '+pxOfferNaira(conversation.products.price):'';
+ history.textContent='Loading offers…';form.hidden=true;
+ const {data,error}=await supabaseClient.from('offers').select('id,amount,status,created_by,buyer_id,seller_id,parent_offer_id,created_at').eq('conversation_id',conversation.id).order('created_at',{ascending:true});
+ if(pxActiveConversationId!==conversation.id)return;
+ history.innerHTML='';
+ if(error){history.textContent='Could not load offers: '+error.message;hint.textContent='Check the offers table access, then reopen this conversation.';return;}
+ const offers=data||[];
+ if(!offers.length){const empty=document.createElement('p');empty.className='px-offer-hint';empty.textContent='No offers yet. The buyer can make the first offer below.';history.append(empty);}
+ for(const offer of offers){
+  const card=document.createElement('div');card.className='px-offer-card';
+  const heading=document.createElement('strong');heading.textContent=(offer.created_by===pxChatUser.id?'Your offer: ':'Offer received: ')+pxOfferNaira(offer.amount);card.append(heading);
+  const detail=document.createElement('small');detail.textContent=pxOfferStatusLabel(offer.status)+(offer.parent_offer_id?' · Counteroffer':'');card.append(detail);
+  if(offer.status==='pending'&&offer.created_by!==pxChatUser.id){
+   const actions=document.createElement('div');actions.className='px-offer-actions';
+   const accept=document.createElement('button');accept.type='button';accept.textContent='Accept';accept.onclick=()=>respondPrimeXOffer(offer.id,'accept');actions.append(accept);
+   const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='Decline';reject.onclick=()=>respondPrimeXOffer(offer.id,'reject');actions.append(reject);
+   const counter=document.createElement('button');counter.type='button';counter.className='secondary';counter.textContent='Counteroffer';counter.onclick=()=>{const raw=prompt('Enter your counteroffer amount in naira:');if(raw!==null)respondPrimeXOffer(offer.id,'counter',Number(raw));};actions.append(counter);
+   card.append(actions);
+  }
+  history.append(card);
+ }
+ const pending=offers.some(o=>o.status==='pending');
+ const isBuyer=conversation.buyer_id===pxChatUser.id;
+ form.hidden=!(isBuyer&&!pending);
+ if(hint)hint.textContent=pending?'There is an offer awaiting a response. Only the other participant can respond.':'Buyer and seller can discuss the final price here. Delivery charges must be agreed separately.';
+}
+async function submitPrimeXOffer(event){
+ event.preventDefault();
+ const conversation=pxChatConversations.find(c=>c.id===pxActiveConversationId);
+ const input=document.getElementById('pxOfferAmount');
+ const button=document.getElementById('pxOfferSubmit');
+ const amount=Number(input?.value);
+ if(!conversation||!Number.isFinite(amount)||amount<=0){pxChatSetStatus('Enter a valid offer amount.');return;}
+ button.disabled=true;button.textContent='Sending…';
+ const {error}=await supabaseClient.rpc('primex_create_offer',{p_conversation_id:conversation.id,p_amount:amount});
+ button.disabled=false;button.textContent='Send offer';
+ if(error){pxChatSetStatus('Could not send offer: '+error.message);return;}
+ input.value='';pxChatSetStatus('Your offer was sent.');
+ await loadPrimeXOffers(conversation);
+}
+async function respondPrimeXOffer(offerId,action,counterAmount){
+ const conversation=pxChatConversations.find(c=>c.id===pxActiveConversationId);
+ if(!conversation)return;
+ if(action==='counter'&&(!Number.isFinite(counterAmount)||counterAmount<=0)){pxChatSetStatus('Enter a valid counteroffer amount.');return;}
+ const {error}=await supabaseClient.rpc('primex_respond_offer',{p_offer_id:offerId,p_action:action,p_counter_amount:action==='counter'?counterAmount:null});
+ if(error){pxChatSetStatus('Could not update offer: '+error.message);return;}
+ pxChatSetStatus(action==='accept'?'Offer accepted.':action==='reject'?'Offer declined.':'Counteroffer sent.');
+ await loadPrimeXOffers(conversation);
+}
+function pxStartOffersRealtime(conversation){
+ if(pxOffersRealtimeChannel){try{supabaseClient.removeChannel(pxOffersRealtimeChannel);}catch(e){}pxOffersRealtimeChannel=null;}
+ pxOffersRealtimeChannel=supabaseClient.channel('primex-offers-'+conversation.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'offers',filter:'conversation_id=eq.'+conversation.id},()=>{
+   if(pxActiveConversationId===conversation.id)loadPrimeXOffers(conversation);
+  }).subscribe();
+}
+
 async function startPrimeXConversation(product){
  const button=document.getElementById('pxMessageSellerButton');
  const feedback=document.getElementById('pxMessageSellerFeedback');
@@ -2334,6 +2440,8 @@ async function openPrimeXConversation(id){
  document.getElementById('pxChatSend').disabled=false;
  await pxMarkConversationRead(id);
  await loadPrimeXMessages(id);
+ await loadPrimeXOffers(conversation);
+ pxStartOffersRealtime(conversation);
  await pxChatStartPresence(conversation);
  await refreshPrimeXUnreadCount();
 }
