@@ -711,6 +711,15 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 @media(max-width:680px){#pxDeliveryPanel{padding:10px}.px-delivery-inline{max-width:88%!important}}
 </style>
 
+
+<style id="px-message-delete-menu">
+.px-message-action-menu{position:fixed;z-index:100000;background:#17232b;border:1px solid #34454d;border-radius:12px;box-shadow:0 12px 35px #0008;padding:6px;min-width:190px;color:#e9edef}
+.px-message-menu-title{font-size:11px;color:#9eabb2;padding:7px 10px 5px}
+.px-message-action-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#e9edef;padding:10px;border-radius:7px;font-size:13px;cursor:pointer}
+.px-message-action-menu button:hover{background:#263740}.px-message-action-menu button.danger{color:#ff9b91}
+.px-message-deleted{font-style:italic;color:#a9b5bb!important}
+</style>
+
 </head>
 <body>
 
@@ -2640,26 +2649,68 @@ async function openPrimeXConversation(id){
  await pxChatStartPresence(conversation);
  await refreshPrimeXUnreadCount();
 }
+function pxCloseMessageMenu(){
+ const menu=document.getElementById('pxMessageActionMenu');
+ if(menu)menu.remove();
+}
+function pxOpenMessageMenu(bubble,message){
+ pxCloseMessageMenu();
+ const mine=message.sender_id===pxChatUser.id;
+ const menu=document.createElement('div');menu.id='pxMessageActionMenu';menu.className='px-message-action-menu';
+ const title=document.createElement('div');title.className='px-message-menu-title';title.textContent='Message options';menu.append(title);
+ const mineTime=Date.now()-new Date(message.created_at).getTime() <= (48*60*60*1000+12*60*60*1000);
+ const addAction=(label,action,danger=false)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=label;if(danger)b.classList.add('danger');
+  b.onclick=async()=>{pxCloseMessageMenu();await action();};menu.append(b);
+ };
+ addAction('Delete for me',()=>pxDeleteMessage(message.id,'me'),true);
+ if(mine && !message.deleted_for_everyone_at && mineTime){
+  addAction('Delete for everyone',()=>pxDeleteMessage(message.id,'everyone'),true);
+ }
+ document.body.append(menu);
+ const r=bubble.getBoundingClientRect();
+ menu.style.left=Math.max(10,Math.min(window.innerWidth-210,r.left))+'px';
+ menu.style.top=Math.max(10,Math.min(window.innerHeight-150,r.bottom+6))+'px';
+ const dismiss=e=>{if(!menu.contains(e.target)){pxCloseMessageMenu();document.removeEventListener('pointerdown',dismiss,true);}};
+ setTimeout(()=>document.addEventListener('pointerdown',dismiss,true),0);
+}
+async function pxDeleteMessage(messageId,scope){
+ const promptText=scope==='everyone'?'Delete this message for everyone? This cannot be undone.':'Delete this message from your chat? The other person will still see it.';
+ if(!confirm(promptText))return;
+ const rpc=scope==='everyone'?'primex_delete_message_for_everyone':'primex_delete_message_for_me';
+ const {error}=await supabaseClient.rpc(rpc,{p_message_id:messageId});
+ if(error){pxChatSetStatus('Could not delete message: '+error.message);return;}
+ pxChatSetStatus(scope==='everyone'?'Message deleted for everyone.':'Message deleted from your chat.');
+ await loadPrimeXMessages(pxActiveConversationId);
+}
+function pxBuildMessageBubble(message){
+ const mine=message.sender_id===pxChatUser.id;
+ const bubble=document.createElement('article');bubble.className='px-chat-bubble'+(mine?' mine':'');bubble.dataset.messageId=String(message.id);
+ const deleted=!!message.deleted_for_everyone_at;
+ const body=document.createElement('p');body.textContent=deleted?'This message was deleted':message.body; if(deleted)body.classList.add('px-message-deleted');
+ const meta=document.createElement('div');meta.className='px-chat-meta';
+ const time=document.createElement('time');time.textContent=pxChatFormatTime(message.created_at);meta.append(time);
+ if(mine&&!deleted){const ticks=document.createElement('span');ticks.className='px-chat-ticks'+(message.read_at?' read':'');ticks.textContent=message.read_at?'✓✓':'✓';ticks.title=message.read_at?'Read':'Sent';meta.append(ticks);}
+ bubble.append(body,meta);
+ if(!deleted && !(message.hidden_for_user_ids||[]).includes(pxChatUser.id)){
+  let pressTimer=null;
+  bubble.addEventListener('contextmenu',e=>{e.preventDefault();pxOpenMessageMenu(bubble,message);});
+  bubble.addEventListener('touchstart',()=>{pressTimer=setTimeout(()=>pxOpenMessageMenu(bubble,message),550);},{passive:true});
+  ['touchend','touchmove','touchcancel'].forEach(ev=>bubble.addEventListener(ev,()=>{if(pressTimer)clearTimeout(pressTimer);},{passive:true}));
+  bubble.addEventListener('click',e=>{if(e.detail===0)pxOpenMessageMenu(bubble,message);});
+ }
+ return bubble;
+}
 async function loadPrimeXMessages(id){
  const host=document.getElementById('pxChatMessages');
  host.innerHTML='<p class="px-chat-empty">Loading messages…</p>';
  const {data,error}=await supabaseClient.from('messages')
-  .select('id,sender_id,body,created_at,read_at').eq('conversation_id',id).order('created_at',{ascending:true});
+  .select('id,sender_id,body,created_at,read_at,deleted_for_everyone_at,hidden_for_user_ids').eq('conversation_id',id).order('created_at',{ascending:true});
  host.innerHTML='';
  if(error){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='Could not load messages: '+error.message;host.append(p);pxChatSetStatus('Message loading failed.');return;}
- if(!data?.length){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='This conversation is ready. Send the first message.';host.append(p);}
- (data||[]).forEach(message=>{
-  const mine=message.sender_id===pxChatUser.id;
-  const bubble=document.createElement('article');bubble.className='px-chat-bubble'+(mine?' mine':'');bubble.dataset.messageId=String(message.id);
-  const body=document.createElement('p');body.textContent=message.body;
-  const meta=document.createElement('div');meta.className='px-chat-meta';
-  const time=document.createElement('time');time.textContent=pxChatFormatTime(message.created_at);
-  meta.append(time);
-  if(mine){
-   const ticks=document.createElement('span');ticks.className='px-chat-ticks'+(message.read_at?' read':'');ticks.textContent=message.read_at?'✓✓':'✓';ticks.title=message.read_at?'Read':'Sent';meta.append(ticks);
-  }
-  bubble.append(body,meta);host.append(bubble);
- });
+ const visible=(data||[]).filter(m=>!(m.hidden_for_user_ids||[]).includes(pxChatUser.id));
+ if(!visible.length){const p=document.createElement('p');p.className='px-chat-empty';p.textContent='This conversation is ready. Send the first message.';host.append(p);}
+ visible.forEach(message=>host.append(pxBuildMessageBubble(message)));
  host.scrollTop=host.scrollHeight;
  pxChatSetStatus('Messages are private to the conversation participants.');
 }
@@ -2667,29 +2718,24 @@ async function pxRefreshActiveThreadSilently(id){
  if(!id||!pxChatUser||id!==pxActiveConversationId)return;
  const host=document.getElementById('pxChatMessages');if(!host)return;
  const {data,error}=await supabaseClient.from('messages')
-  .select('id,sender_id,body,created_at,read_at').eq('conversation_id',id).order('created_at',{ascending:true});
+  .select('id,sender_id,body,created_at,read_at,deleted_for_everyone_at,hidden_for_user_ids').eq('conversation_id',id).order('created_at',{ascending:true});
  if(error){console.warn('PrimeX quiet message refresh failed:',error.message);return;}
+ const visible=(data||[]).filter(m=>!(m.hidden_for_user_ids||[]).includes(pxChatUser.id));
  const existing=new Set(Array.from(host.querySelectorAll('[data-message-id]')).map(el=>el.dataset.messageId));
- let added=false;
- (data||[]).forEach(message=>{
+ let changed=false;
+ visible.forEach(message=>{
   const messageId=String(message.id);
-  if(existing.has(messageId)){
-   if(message.sender_id===pxChatUser.id){
-    const bubble=host.querySelector('[data-message-id="'+CSS.escape(messageId)+'"]');
-    const ticks=bubble?.querySelector('.px-chat-ticks');
-    if(ticks&&message.read_at){ticks.textContent='✓✓';ticks.classList.add('read');ticks.title='Read';}
-   }
+  const old=host.querySelector('[data-message-id="'+CSS.escape(messageId)+'"]');
+  if(old){
+   const oldDeleted=old.querySelector('.px-message-deleted');
+   if(message.deleted_for_everyone_at&&!oldDeleted){old.replaceWith(pxBuildMessageBubble(message));changed=true;}
+   else if(message.sender_id===pxChatUser.id){const ticks=old.querySelector('.px-chat-ticks');if(ticks&&message.read_at){ticks.textContent='✓✓';ticks.classList.add('read');ticks.title='Read';}}
    return;
   }
-  const mine=message.sender_id===pxChatUser.id;
-  const bubble=document.createElement('article');bubble.className='px-chat-bubble'+(mine?' mine':'');bubble.dataset.messageId=messageId;
-  const body=document.createElement('p');body.textContent=message.body;
-  const meta=document.createElement('div');meta.className='px-chat-meta';
-  const time=document.createElement('time');time.textContent=pxChatFormatTime(message.created_at);meta.append(time);
-  if(mine){const ticks=document.createElement('span');ticks.className='px-chat-ticks'+(message.read_at?' read':'');ticks.textContent=message.read_at?'✓✓':'✓';ticks.title=message.read_at?'Read':'Sent';meta.append(ticks);}
-  bubble.append(body,meta);host.append(bubble);added=true;
+  host.append(pxBuildMessageBubble(message));changed=true;
  });
- if(added)host.scrollTop=host.scrollHeight;
+ existing.forEach(messageId=>{if(!visible.some(m=>String(m.id)===messageId)){host.querySelector('[data-message-id="'+CSS.escape(messageId)+'"]')?.remove();changed=true;}});
+ if(changed)host.scrollTop=host.scrollHeight;
 }
 
 async function pxSendQuickMessage(message){
