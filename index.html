@@ -2408,7 +2408,6 @@ async function loadPrimeXOffers(conversation){
  const {data,error}=await supabaseClient.from('offers').select('id,amount,status,created_by,buyer_id,seller_id,parent_offer_id,created_at').eq('conversation_id',conversation.id).order('created_at',{ascending:true});
  if(pxActiveConversationId!==conversation.id)return;
  history.innerHTML='';
- if(quickActions)quickActions.innerHTML='';
  if(error){history.textContent='Could not load offers: '+error.message;hint.textContent='Check offers access, then reopen this conversation.';return;}
  const offers=data||[];
  if(messageHost){messageHost.querySelectorAll('[data-offer-inline="true"]').forEach(el=>el.remove());}
