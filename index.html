@@ -1511,6 +1511,8 @@ async function submitSellerApplication(event) {
   const description = document.getElementById("sellerStoreDescription").value.trim();
   if (storeName.length < 3) { message.textContent = "Store name must be at least 3 characters."; return; }
   if (description.length < 20) { message.textContent = "Please describe your store in at least 20 characters."; return; }
+  const protectionIssue = pxMarketplaceTextViolation(storeName + ' ' + description);
+  if (protectionIssue) { message.textContent = protectionIssue; return; }
 
   const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
   if (authError || !user) { message.textContent = "Please log in again."; openAuth(); return; }
@@ -1953,6 +1955,25 @@ let pxEditingProduct = null;
 let pxCurrentDetailProduct = null;
 
 function pxEscape(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+// PrimeX Marketplace Protection: quick client-side checks before submitting text.
+// Database triggers provide the final server-side enforcement.
+function pxMarketplaceTextViolation(value){
+ const text=String(value??'');
+ const phone=/(?:\+?234[\s().-]*|0)?[789][01](?:[\s().-]*\d){8}(?!\d)/i;
+ const email=/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+ const bankContext=/(?:account|acct|bank|transfer|send\s+(?:money|payment)|pay\s+into|payment\s+details|account\s*(?:no|number|#))/i;
+ const tenDigits=/(?:\d[\s.-]*){10,}/;
+ const standaloneTenDigits=/(?:^|\D)\d{10}(?:$|\D)/;
+ const offPlatform=/(?:wa\.me|whatsapp|t\.me|telegram|send\s+me\s+(?:a\s+)?(?:dm|message)|call\s+me\s+(?:on|at)|text\s+me\s+(?:on|at)|pay\s+(?:me\s+)?outside\s+primex|direct\s+transfer|personal\s+account)/i;
+ if(phone.test(text))return 'Phone numbers and private contact details cannot be shared here.';
+ if(email.test(text))return 'Email addresses cannot be shared here. Please keep communication inside PrimeX.';
+ if((bankContext.test(text)&&tenDigits.test(text))||standaloneTenDigits.test(text))return 'Bank account details cannot be shared here. Please use PrimeX checkout.';
+ if(offPlatform.test(text))return 'Please keep communication and payment arrangements inside PrimeX.';
+ return '';
+}
+function pxShowProtectionMessage(targetId, message){const el=document.getElementById(targetId);if(el){el.textContent=message;el.style.color='#b42318';}else if(typeof showNotice==='function'){showNotice(message);}}
+
 function pxCategoryKind(name){const n=String(name||'').toLowerCase();if(/phone|mobile|smartphone/.test(n))return 'phone';if(/laptop|computer|desktop/.test(n))return 'laptop';if(/vehicle|car|motor|automobile/.test(n))return 'vehicle';if(/fashion|cloth|apparel|shoe|bag|wear/.test(n))return 'fashion';if(/electronic|gadget|accessor/.test(n))return 'electronics';if(/home|furniture|kitchen/.test(n))return 'home';return 'general';}
 const pxSpecDefinitions={
  phone:[['Brand','brand','text'],['Model','model','text'],['RAM','ram','text'],['Storage','storage','text'],['Condition','condition','select',['New','UK Used','Locally Used','Refurbished']],['Network','network','text'],['Colour','colour','text'],['Battery health (%)','battery_health','number']],
@@ -2035,6 +2056,7 @@ async function saveSellerProduct(event){
  const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){message.textContent='Please sign in again.';return;}
  const title=document.getElementById('pxProductTitle').value.trim();const description=document.getElementById('pxProductDescription').value.trim();const categoryId=document.getElementById('pxProductCategory').value;const price=Number(document.getElementById('pxProductPrice').value);const stock=Number(document.getElementById('pxProductStock').value);const files=Array.from(document.getElementById('pxProductImage').files||[]);const editId=document.getElementById('pxEditProductId').value;
  if(!title||!categoryId||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0){message.textContent='Enter a title, category, valid price and whole-number stock quantity.';return;}
+ const protectionIssue=pxMarketplaceTextViolation(title+' '+description);if(protectionIssue){message.textContent=protectionIssue;return;}
  if(files.length>8){message.textContent='Choose no more than 8 photos for one product.';return;}
  if(files.some(f=>!f.type.startsWith('image/')||f.size>5*1024*1024)){message.textContent='Every photo must be an image smaller than 5 MB.';return;}
  const existing=editId?pxProductImageUrls(pxEditingProduct):[];
@@ -2773,6 +2795,7 @@ async function pxRefreshActiveThreadSilently(id){
 
 async function pxSendQuickMessage(message){
  if(!pxActiveConversationId||!pxChatUser)return;
+ const protectionIssue=pxMarketplaceTextViolation(message);if(protectionIssue){pxChatSetStatus(protectionIssue);return;}
  const buttons=document.querySelectorAll('#pxChatQuickActions button');buttons.forEach(b=>b.disabled=true);
  const {error}=await supabaseClient.from('messages').insert({conversation_id:pxActiveConversationId,sender_id:pxChatUser.id,body:message});
  buttons.forEach(b=>b.disabled=false);
@@ -2799,6 +2822,7 @@ async function sendPrimeXMessage(event){
  const button=document.getElementById('pxChatSend');
  const body=input.value.trim();
  if(!body||!pxActiveConversationId||!pxChatUser)return;
+ const protectionIssue=pxMarketplaceTextViolation(body);if(protectionIssue){pxChatSetStatus(protectionIssue);return;}
  button.disabled=true;pxChatSetStatus('Sending…');
  const {error}=await supabaseClient.from('messages').insert({conversation_id:pxActiveConversationId,sender_id:pxChatUser.id,body});
  if(error){pxChatSetStatus('Message not sent: '+error.message);button.disabled=false;return;}
