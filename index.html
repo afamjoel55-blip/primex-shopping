@@ -1229,9 +1229,11 @@ async function saveAccountProfile() {
   if (userError || !user) { showNotice("Please log in again."); openAuth(); return; }
   const fullName = document.getElementById("settingsFullName").value.trim();
   const enteredPhone = document.getElementById("settingsPhone").value.trim();
+  const sellerLocation = (document.getElementById("settingsSellerLocation")?.value || "").trim();
   if (!fullName) { showNotice("Please enter your full name."); return; }
+  if (sellerLocation.length > 100) { showNotice("Location must be 100 characters or fewer."); return; }
 
-  const { error } = await supabaseClient.from("profiles").update({ full_name: fullName }).eq("id", user.id);
+  const { error } = await supabaseClient.from("profiles").update({ full_name: fullName, location: sellerLocation || null }).eq("id", user.id);
   if (error) { showNotice("Could not save your name: " + error.message); return; }
   document.getElementById("accountSidebarName").textContent = fullName;
   document.getElementById("accountWelcomeName").textContent = fullName + "!";
@@ -1765,6 +1767,9 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
     <label for="settingsFullName">Full name</label>
     <input id="settingsFullName" type="text" autocomplete="name" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
 
+    <label for="settingsSellerLocation">Your location (shown to buyers)</label>
+    <input id="settingsSellerLocation" type="text" maxlength="100" placeholder="e.g. Port Harcourt, Rivers State" style="width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:6px;">
+    <p style="font-size:12px;color:#68758a;margin:-8px 0 12px;">Enter your city or area only. Do not enter your home address.</p>
     <label for="settingsPhone">Phone number</label>
     <input id="settingsPhone" type="tel" autocomplete="tel" placeholder="08012345678 or +2348012345678" style="width:100%;padding:12px;margin:7px 0 6px;border:1px solid #ccc;border-radius:6px;">
     <p id="settingsPhoneStatus" style="font-size:12px;color:#68758a;margin:0 0 12px;">Phone verification status</p>
@@ -2164,20 +2169,25 @@ async function pxLoadSellerSummaries(ids){
  if(!unique.length)return;
  const [stores,profiles]=await Promise.all([
   supabaseClient.from('seller_profiles').select('user_id,store_name,status').in('user_id',unique),
-  supabaseClient.from('profiles').select('id,full_name,avatar_url,created_at').in('id',unique)
+  supabaseClient.from('profiles').select('id,full_name,avatar_url,created_at,location').in('id',unique)
  ]);
  const storeMap=new Map((stores.data||[]).map(x=>[String(x.user_id),x]));
  const profileMap=new Map((profiles.data||[]).map(x=>[String(x.id),x]));
- unique.forEach(id=>{const st=storeMap.get(id)||{},pr=profileMap.get(id)||{};pxSellerCache[id]={id,name:st.store_name||pr.full_name||'PrimeX Seller',avatar:pr.avatar_url||'',status:st.status||'',created_at:pr.created_at||''};});
+ unique.forEach(id=>{const st=storeMap.get(id)||{},pr=profileMap.get(id)||{};pxSellerCache[id]={id,name:st.store_name||pr.full_name||'PrimeX Seller',avatar:pr.avatar_url||'',status:st.status||'',created_at:pr.created_at||'',location:pr.location||''};});
 }
 function pxSellerMarkup(p){
  const seller=pxSellerCache[String(p.seller_id)]||{};
  const name=seller.name||'View seller store';
  const avatar=seller.avatar?`<img class="px-seller-avatar" src="${pxEscape(seller.avatar)}" alt="">`:`<span class="px-seller-avatar">${pxEscape((name[0]||'P').toUpperCase())}</span>`;
- const approved=String(seller.status).toLowerCase()==='approved'?'<span class="px-seller-approved">✓ Approved seller</span>':'';
+ const approved=String(seller.status).toLowerCase()==='approved'?'<span class="px-seller-approved">✓ Verified seller</span>':'<span class="px-seller-approved">PrimeX seller</span>';
+ const joined=seller.created_at?new Date(seller.created_at).toLocaleDateString('en-NG',{month:'short',year:'numeric'}):'Join date unavailable';
+ const location=seller.location||'Location not added';
  const wrap=document.createElement('div');wrap.className='px-seller-strip';
- const action=document.createElement('button');action.type='button';action.innerHTML=`${avatar}<span class="px-seller-name">${pxEscape(name)}</span>${approved}`;
- action.onclick=e=>{e.preventDefault();e.stopPropagation();openPrimeXSellerStore(p.seller_id);};wrap.append(action);return wrap;
+ const action=document.createElement('button');action.type='button';action.className='px-seller-card-action';
+ action.innerHTML=`${avatar}<span class="px-seller-info"><strong class="px-seller-name">${pxEscape(name)}</strong><span class="px-seller-meta">${approved}<span>• Member since ${pxEscape(joined)}</span><span>• ${pxEscape(location)}</span></span></span><span class="px-seller-open">View store ›</span>`;
+ action.setAttribute('aria-label','View '+name+' store and seller information');
+ action.onclick=e=>{e.preventDefault();e.stopPropagation();openPrimeXSellerStore(p.seller_id);};
+ wrap.append(action);return wrap;
 }
 async function openPrimeXSellerStore(sellerId){
  if(!sellerId){showNotice('Seller information is not available yet.');return;}
@@ -2189,7 +2199,7 @@ async function openPrimeXSellerStore(sellerId){
  if(error){host.textContent='Could not load this store: '+error.message;return;}
  const avatar=seller.avatar?`<img class="px-store-avatar" src="${pxEscape(seller.avatar)}" alt="">`:`<div class="px-store-avatar" style="display:grid;place-items:center;font-size:25px;font-weight:800;color:#24344b">${pxEscape((seller.name||'P')[0].toUpperCase())}</div>`;
  const joined=seller.created_at?new Date(seller.created_at).toLocaleDateString('en-NG',{month:'short',year:'numeric'}):'';
- const meta=[String(seller.status).toLowerCase()==='approved'?'✓ Approved seller':'PrimeX seller',joined?'Member since '+joined:''].filter(Boolean).join(' • ');
+ const meta=[String(seller.status).toLowerCase()==='approved'?'✓ Verified seller':'PrimeX seller',joined?'Member since '+joined:'Join date unavailable',seller.location||'Location not added'].filter(Boolean).join(' • ');
  host.innerHTML=`<div class="px-store-profile">${avatar}<div><h3>${pxEscape(seller.name||'PrimeX Seller')}</h3><div class="px-store-meta">${pxEscape(meta)}</div><button class="px-store-message" id="pxStoreMessageButton" type="button">Message Seller</button></div></div><h3 class="px-store-products-title">Products from this store (${(items||[]).length})</h3><div class="px-store-products" id="pxStoreProducts"></div>`;
  const grid=host.querySelector('#pxStoreProducts');
  (items||[]).forEach(item=>{
@@ -2217,7 +2227,7 @@ function updateCart(){const count=cart.reduce((n,p)=>n+p.quantity,0);document.ge
 
 function openProductDetailsByProduct(p){pxCurrentDetailProduct=p;const modal=document.getElementById('pxProductDetailsModal');const host=document.getElementById('pxProductDetailsContent');document.getElementById('pxDetailTitle').textContent=p.name||'Product details';const specs=p.specifications||{};const labels={brand:'Brand',model:'Model',ram:'RAM',storage:'Storage',condition:'Condition',network:'Network',colour:'Colour',battery_health:'Battery health (%)',processor:'Processor',operating_system:'Operating system',make:'Make',year:'Year',mileage:'Mileage (km)',transmission:'Transmission',fuel_type:'Fuel type',size:'Size',material:'Material',warranty:'Warranty',dimensions:'Dimensions'};const entries=Object.entries(specs).filter(([k,v])=>v!==''&&v!==null&&v!==undefined);const specHtml=entries.length?entries.map(([k,v])=>`<div class="px-spec-item"><small>${pxEscape(labels[k]||k.replace(/_/g,' '))}</small><strong>${pxEscape(v)}</strong></div>`).join(''):'<p class="px-message">The seller has not added extra specifications.</p>';
  const galleryImages=(Array.isArray(p.images)&&p.images.length?p.images:[p.image]).filter(Boolean);if(!galleryImages.length)galleryImages.push('');host.innerHTML=`<div class="px-detail-layout"><div class="px-gallery"><img id="pxGalleryMainImage" class="px-detail-image" src="${pxEscape(galleryImages[0])}" alt="${pxEscape(p.name||'Product')} photo 1"><div class="px-gallery-controls"><button type="button" id="pxGalleryPrev" aria-label="Previous photo">‹</button><span class="px-gallery-count" id="pxGalleryCount">1 / ${galleryImages.length}</span><button type="button" id="pxGalleryNext" aria-label="Next photo">›</button></div></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><div id="pxDetailSellerSlot"></div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn px-message-seller" id="pxMessageSellerButton" type="button">Message Seller</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div><p id="pxMessageSellerFeedback" class="px-message" role="status" aria-live="polite"></p></div></div>`;
- const sellerSlot=document.getElementById('pxDetailSellerSlot');if(sellerSlot)sellerSlot.append(pxSellerMarkup(p));
+ const sellerSlot=document.getElementById('pxDetailSellerSlot');if(sellerSlot){const sellerHeading=document.createElement('h3');sellerHeading.className='px-detail-seller-heading';sellerHeading.textContent='Seller information';sellerSlot.append(sellerHeading,pxSellerMarkup(p));}
  let galleryIndex=0;const galleryImg=document.getElementById('pxGalleryMainImage');const galleryCount=document.getElementById('pxGalleryCount');const showGalleryImage=()=>{galleryImg.src=galleryImages[galleryIndex]||'';galleryImg.alt=(p.name||'Product')+' photo '+(galleryIndex+1);galleryCount.textContent=(galleryIndex+1)+' / '+galleryImages.length;};document.getElementById('pxGalleryPrev').onclick=()=>{galleryIndex=(galleryIndex-1+galleryImages.length)%galleryImages.length;showGalleryImage();};document.getElementById('pxGalleryNext').onclick=()=>{galleryIndex=(galleryIndex+1)%galleryImages.length;showGalleryImage();};let galleryTouchX=null;galleryImg.addEventListener('touchstart',e=>{galleryTouchX=e.changedTouches[0].clientX;},{passive:true});galleryImg.addEventListener('touchend',e=>{if(galleryTouchX===null)return;const dx=e.changedTouches[0].clientX-galleryTouchX;galleryTouchX=null;if(Math.abs(dx)>35){galleryIndex=(galleryIndex+(dx<0?1:-1)+galleryImages.length)%galleryImages.length;showGalleryImage();}},{passive:true});if(galleryImages.length<2){document.querySelector('.px-gallery-controls').style.display='none';}
  document.getElementById('pxDetailAddCart').onclick=()=>addToCartByProduct(p);
   document.getElementById('pxMessageSellerButton').onclick=()=>startPrimeXConversation(p);
@@ -2946,3 +2956,17 @@ setInterval(()=>refreshPrimeXUnreadCount(),20000);
 </style>
 </body>
 </html>
+
+<style id="px-seller-card-details-v2">
+.px-seller-strip{display:block;margin:10px 0 8px;padding:0;border:1px solid #dce3ec;border-radius:11px;background:#f7f9fc;overflow:hidden}
+.px-seller-card-action{width:100%;display:flex;align-items:center;gap:9px;padding:10px;text-align:left;background:transparent;border:0;color:#26364d;min-width:0}
+.px-seller-avatar{width:38px;height:38px;min-width:38px;border-radius:50%;object-fit:cover;background:#e6ebf2;display:grid;place-items:center;font-weight:800;color:#26364d}
+.px-seller-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.px-seller-name{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.px-seller-meta{display:flex;flex-wrap:wrap;gap:3px 6px;font-size:10px;line-height:1.45;color:#64748b}
+.px-seller-approved{color:#167348;font-weight:800}
+.px-seller-open{white-space:nowrap;font-size:10px;font-weight:800;color:#9a650e}
+.px-detail-seller-heading{font-size:15px;color:#14233d;margin:18px 0 7px}
+.px-store-meta{line-height:1.6}
+@media(max-width:480px){.px-seller-card-action{gap:7px;padding:8px}.px-seller-open{font-size:9px}.px-seller-meta{font-size:9px}}
+</style>
