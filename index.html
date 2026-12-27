@@ -1837,7 +1837,7 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
       <div class="px-field"><label for="pxProductCategory">Category</label><select id="pxProductCategory" required><option value="">Loading categories...</option></select></div>
       <div class="px-field"><label for="pxProductPrice">Price (₦)</label><input id="pxProductPrice" type="number" min="1" step="0.01" required placeholder="e.g. 150000"></div>
       <div class="px-field"><label for="pxProductStock">Quantity in stock</label><input id="pxProductStock" type="number" min="0" step="1" required value="1"></div>
-      <div class="px-field"><label for="pxProductImage">Product photos (up to 8 images, max 5 MB each)</label><input id="pxProductImage" type="file" accept="image/*" multiple><small class="px-message">Choose several angles of the same product. The first photo is the main listing photo.</small></div>
+      <div class="px-field"><label for="pxProductImage">Product photos (up to 8 images, max 5 MB each)</label><input id="pxProductImage" type="file" accept="image/*" multiple><button class="px-btn light" type="button" id="pxAddMorePhotos" style="margin-top:8px">＋ Add more photos</button><small class="px-message">Choose photos, then tap “Add more photos” to select another batch. Up to 8 photos total. The first photo is the main listing photo.</small></div>
       <div id="pxImagePreview" class="px-image-preview" style="display:none;flex-wrap:wrap"></div>
      </div>
      <div class="px-specs"><h4>Product details / specifications</h4><p class="px-message">These details help buyers understand exactly what you are selling.</p><div id="pxSpecificationFields"></div></div>
@@ -2035,13 +2035,15 @@ function pxProductImageUrls(p){
  if(!urls.length&&p?.image_url)urls.push(p.image_url);
  return [...new Set(urls)];
 }
-function pxShowImagePreview(files){
+let pxSelectedProductFiles=[];
+function pxShowImagePreview(){
  const box=document.getElementById('pxImagePreview');if(!box)return;
  box.replaceChildren();
- const chosen=files?Array.from(files):[];
+ const chosen=pxSelectedProductFiles;
  const existing=pxEditingProduct?pxProductImageUrls(pxEditingProduct):[];
- const all=chosen.map(f=>({file:f,url:URL.createObjectURL(f)}));
- existing.forEach(url=>all.push({url}));
+ const all=[];
+ existing.forEach(url=>all.push({url,existing:true}));
+ chosen.forEach(f=>all.push({file:f,url:URL.createObjectURL(f)}));
  if(!all.length){box.style.display='none';return;}
  box.style.display='flex';
  const grid=document.createElement('div');grid.className='px-preview-grid';
@@ -2049,8 +2051,16 @@ function pxShowImagePreview(files){
  const label=document.createElement('span');label.textContent=chosen.length?chosen.length+' new photo(s) selected'+(existing.length?' · '+existing.length+' existing photo(s) kept':''):'Current product photos: '+existing.length;
  box.append(grid,label);
 }
-document.getElementById('pxProductImage').addEventListener('change',event=>pxShowImagePreview(event.target.files));
-function resetSellerProductForm(){const f=document.getElementById('pxProductForm');f.reset();pxEditingProduct=null;pxShowImagePreview(null);document.getElementById('pxEditProductId').value='';document.getElementById('pxProductImage').required=true;document.getElementById('pxSaveProductButton').textContent='Publish product';document.getElementById('pxProductFormMessage').textContent='';renderPxSpecificationFields(document.getElementById('pxProductCategory').selectedOptions[0]?.text||'');}
+const pxProductImageInput=document.getElementById('pxProductImage');
+pxProductImageInput.addEventListener('change',event=>{
+ const incoming=Array.from(event.target.files||[]);
+ pxSelectedProductFiles=[...pxSelectedProductFiles,...incoming];
+ const transfer=new DataTransfer();pxSelectedProductFiles.forEach(file=>transfer.items.add(file));
+ pxProductImageInput.files=transfer.files;
+ pxShowImagePreview();
+});
+document.getElementById('pxAddMorePhotos').addEventListener('click',()=>pxProductImageInput.click());
+function resetSellerProductForm(){const f=document.getElementById('pxProductForm');f.reset();pxEditingProduct=null;pxSelectedProductFiles=[];pxShowImagePreview();document.getElementById('pxEditProductId').value='';document.getElementById('pxProductImage').required=true;document.getElementById('pxSaveProductButton').textContent='Publish product';document.getElementById('pxProductFormMessage').textContent='';renderPxSpecificationFields(document.getElementById('pxProductCategory').selectedOptions[0]?.text||'');}
 async function saveSellerProduct(event){
  event.preventDefault();const button=document.getElementById('pxSaveProductButton');const message=document.getElementById('pxProductFormMessage');
  const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user){message.textContent='Please sign in again.';return;}
@@ -2135,7 +2145,7 @@ function editSellerProduct(p){
  // Switch to the Add Product tab before populating the form; otherwise the
  // edit data is loaded into a hidden tab and appears as if the Edit button failed.
  pxShowSellerTab('add');
- pxEditingProduct=p;document.getElementById('pxEditProductId').value=p.id;document.getElementById('pxProductTitle').value=p.title||'';document.getElementById('pxProductDescription').value=p.description||'';document.getElementById('pxProductCategory').value=p.category_id||'';document.getElementById('pxProductPrice').value=p.price||'';document.getElementById('pxProductStock').value=p.stock??0;document.getElementById('pxProductImage').required=false;pxShowImagePreview(null);document.getElementById('pxSaveProductButton').textContent='Save changes';const category=pxSellerCategories.find(c=>c.id===p.category_id);renderPxSpecificationFields(category?.name||'',p.specifications||{});document.getElementById('pxProductFormMessage').textContent='Editing '+(p.title||'product')+'. Existing photos will be kept; newly selected photos will be added.';document.getElementById('pxProductForm').scrollIntoView({behavior:'smooth',block:'start'});
+ pxEditingProduct=p;pxSelectedProductFiles=[];document.getElementById('pxProductImage').value='';document.getElementById('pxEditProductId').value=p.id;document.getElementById('pxProductTitle').value=p.title||'';document.getElementById('pxProductDescription').value=p.description||'';document.getElementById('pxProductCategory').value=p.category_id||'';document.getElementById('pxProductPrice').value=p.price||'';document.getElementById('pxProductStock').value=p.stock??0;document.getElementById('pxProductImage').required=false;pxShowImagePreview();document.getElementById('pxSaveProductButton').textContent='Save changes';const category=pxSellerCategories.find(c=>c.id===p.category_id);renderPxSpecificationFields(category?.name||'',p.specifications||{});document.getElementById('pxProductFormMessage').textContent='Editing '+(p.title||'product')+'. Existing photos will be kept; newly selected photos will be added.';document.getElementById('pxProductForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function deleteSellerProduct(id){if(!confirm('Delete this product from your store?'))return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;const {error}=await supabaseClient.from('products').delete().eq('id',id).eq('seller_id',user.id);if(error){showNotice('Could not delete product: '+error.message);return;}showNotice('Product deleted.');await loadSellerProducts();await loadProducts();}
 
