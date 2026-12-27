@@ -635,6 +635,14 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 
 
 <style>
+/* Offer cards appear inline at the end of the message conversation */
+.px-offer-inline{align-self:stretch;max-width:min(92%,620px);margin:8px auto 8px 0;padding:12px 14px;border:1px solid rgba(212,175,55,.42);border-radius:14px;background:rgba(15,34,58,.96);color:#f4f6fb;box-shadow:0 5px 18px rgba(0,0,0,.16)}
+.px-offer-inline.mine{margin:8px 0 8px auto;border-color:rgba(91,178,143,.38);background:rgba(14,49,48,.96)}
+.px-offer-inline-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.px-offer-inline-head strong{color:#f2d276;font-size:13px}
+.px-offer-inline-amount{font-size:17px;font-weight:800;white-space:nowrap}
+.px-offer-inline small{display:block;color:#c1ccda;margin-top:4px}
+.px-offer-inline .px-offer-actions{margin-top:9px}
 #pxOffersPanel{margin:12px 0;padding:14px;border:1px solid rgba(212,175,55,.28);border-radius:16px;background:rgba(8,18,38,.94);color:#f4f6fb}
 #pxOffersPanel[hidden]{display:none!important}
 .px-offer-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
@@ -1825,11 +1833,6 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
      <div class="px-chat-contact-avatar" id="pxChatContactAvatar" aria-hidden="true">PX</div>
      <div class="px-chat-contact-copy"><strong id="pxChatThreadTitle">Choose a conversation</strong><small id="pxChatThreadSubtitle">Your private conversations appear here.</small></div>
     </div>
-    <section id="pxOfferQuickCard" class="px-offer-quick-card" hidden aria-label="Current price offer">
-     <div class="px-offer-quick-copy"><strong id="pxOfferQuickTitle">Offer received</strong><span id="pxOfferQuickAmount"></span><small id="pxOfferQuickStatus"></small></div>
-     <div class="px-offer-quick-actions" id="pxOfferQuickActions"></div>
-     <button type="button" class="px-offer-view" onclick="pxFocusOffer()">View details</button>
-    </section>
     <div id="pxChatMessages" class="px-chat-messages"><p class="px-chat-empty">Select a conversation to read messages, or open a product and choose Message Seller.</p></div>
     <section id="pxOffersPanel" hidden aria-label="Product offers">
      <div class="px-offer-head"><div class="px-offer-head-main"><strong>Price negotiation</strong><span id="pxOfferProductPrice"></span></div><button type="button" class="px-offer-close" onclick="pxCloseOffer()">Cancel ✕</button></div>
@@ -2356,11 +2359,7 @@ async function loadPrimeXOffers(conversation){
  const form=document.getElementById('pxOfferForm');
  const price=document.getElementById('pxOfferProductPrice');
  const hint=document.getElementById('pxOfferHint');
- const quick=document.getElementById('pxOfferQuickCard');
- const quickTitle=document.getElementById('pxOfferQuickTitle');
- const quickAmount=document.getElementById('pxOfferQuickAmount');
- const quickStatus=document.getElementById('pxOfferQuickStatus');
- const quickActions=document.getElementById('pxOfferQuickActions');
+ const messageHost=document.getElementById('pxChatMessages');
  if(!panel||!history||!form)return;
  price.textContent=conversation.products?.price!=null?'Listed price: '+pxOfferNaira(conversation.products.price):'';
  history.textContent='Loading offers…';form.hidden=true;
@@ -2368,9 +2367,10 @@ async function loadPrimeXOffers(conversation){
  if(pxActiveConversationId!==conversation.id)return;
  history.innerHTML='';
  if(quickActions)quickActions.innerHTML='';
- if(error){history.textContent='Could not load offers: '+error.message;hint.textContent='Check offers access, then reopen this conversation.';if(quick)quick.hidden=true;return;}
+ if(error){history.textContent='Could not load offers: '+error.message;hint.textContent='Check offers access, then reopen this conversation.';return;}
  const offers=data||[];
- if(!offers.length){if(quick)quick.hidden=true;const empty=document.createElement('p');empty.className='px-offer-hint';empty.textContent='No offers yet. The buyer can make the first offer below.';history.append(empty);}
+ if(messageHost){messageHost.querySelectorAll('[data-offer-inline="true"]').forEach(el=>el.remove());}
+ if(!offers.length){const empty=document.createElement('p');empty.className='px-offer-hint';empty.textContent='No offers yet. The buyer can make the first offer below.';history.append(empty);}
  for(const offer of offers){
   const card=document.createElement('div');card.className='px-offer-card';
   const heading=document.createElement('strong');heading.textContent=(offer.created_by===pxChatUser.id?'Your offer: ':'Offer received: ')+pxOfferNaira(offer.amount);card.append(heading);
@@ -2385,16 +2385,21 @@ async function loadPrimeXOffers(conversation){
   history.append(card);
  }
  const latest=offers.length?offers[offers.length-1]:null;
- if(quick&&latest){
-  quick.hidden=false;
-  const isMine=latest.created_by===pxChatUser.id;
-  quickTitle.textContent=isMine?'Your price offer':'Offer received';
-  quickAmount.textContent=pxOfferNaira(latest.amount);
-  quickStatus.textContent=pxOfferStatusLabel(latest.status)+(latest.parent_offer_id?' · Counteroffer':'');
-  if(latest.status==='pending'&&!isMine){
-   const make=(label,action,secondary)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(secondary)b.className='secondary';b.onclick=()=>{if(action==='counter'){const raw=prompt('Enter your counteroffer amount in naira:');if(raw!==null)respondPrimeXOffer(latest.id,'counter',Number(raw));}else respondPrimeXOffer(latest.id,action);};quickActions.append(b);};
-   make('Accept','accept',false);make('Decline','reject',true);make('Counter','counter',true);
+ if(latest&&messageHost){
+  const inline=document.createElement('article');inline.className='px-offer-inline'+(latest.created_by===pxChatUser.id?' mine':'');inline.dataset.offerInline='true';
+  const head=document.createElement('div');head.className='px-offer-inline-head';
+  const title=document.createElement('strong');title.textContent=latest.created_by===pxChatUser.id?'PRICE OFFER SENT':'PRICE OFFER RECEIVED';
+  const amount=document.createElement('span');amount.className='px-offer-inline-amount';amount.textContent=pxOfferNaira(latest.amount);
+  head.append(title,amount);inline.append(head);
+  const status=document.createElement('small');status.textContent=pxOfferStatusLabel(latest.status)+(latest.parent_offer_id?' · Counteroffer':'');inline.append(status);
+  if(latest.status==='pending'&&latest.created_by!==pxChatUser.id){
+   const actions=document.createElement('div');actions.className='px-offer-actions';
+   const accept=document.createElement('button');accept.type='button';accept.textContent='Accept';accept.onclick=()=>respondPrimeXOffer(latest.id,'accept');actions.append(accept);
+   const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='Decline';reject.onclick=()=>respondPrimeXOffer(latest.id,'reject');actions.append(reject);
+   const counter=document.createElement('button');counter.type='button';counter.className='secondary';counter.textContent='Counteroffer';counter.onclick=()=>{const raw=prompt('Enter your counteroffer amount in naira:');if(raw!==null)respondPrimeXOffer(latest.id,'counter',Number(raw));};actions.append(counter);
+   inline.append(actions);
   }
+  messageHost.append(inline);messageHost.scrollTop=messageHost.scrollHeight;
  }
  const pending=offers.some(o=>o.status==='pending');
  const isBuyer=conversation.buyer_id===pxChatUser.id;
