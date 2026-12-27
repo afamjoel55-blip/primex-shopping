@@ -1878,7 +1878,7 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
      <div id="pxOfferHistory"></div>
      <form class="px-offer-form" id="pxOfferForm" onsubmit="submitPrimeXOffer(event)" hidden>
       <input id="pxOfferAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Your offer amount (₦)" aria-label="Offer amount" required>
-      <button type="submit" id="pxOfferSubmit">Send offer</button>
+      <button type="submit" id="pxOfferSubmit">Make an Offer</button>
      </form>
      <p class="px-offer-hint" id="pxOfferHint">Offers are private between the buyer and seller. Agree on delivery separately before payment.</p>
     </section>
@@ -2401,7 +2401,7 @@ function pxOfferNaira(value){
  return Number.isFinite(amount)?'₦'+amount.toLocaleString('en-NG',{maximumFractionDigits:2}):'—';
 }
 function pxOfferStatusLabel(status){
- return ({pending:'Awaiting response',accepted:'Accepted',rejected:'Declined',countered:'Counteroffer made'})[status]||status;
+ return ({pending:'Waiting for response',accepted:'Price agreed',rejected:'Declined',countered:'Price changed',cancelled:'Cancelled'})[status]||status;
 }
 async function loadPrimeXOffers(conversation){
  const panel=document.getElementById('pxOffersPanel');
@@ -2424,12 +2424,17 @@ async function loadPrimeXOffers(conversation){
  for(const offer of offers){
   const card=document.createElement('div');card.className='px-offer-card';
   const heading=document.createElement('strong');heading.textContent=(offer.created_by===pxChatUser.id?'Your offer: ':'Offer received: ')+pxOfferNaira(offer.amount);card.append(heading);
-  const detail=document.createElement('small');detail.textContent=pxOfferStatusLabel(offer.status)+(offer.parent_offer_id?' · Counteroffer':'');card.append(detail);
+  const detail=document.createElement('small');detail.textContent=pxOfferStatusLabel(offer.status)+(offer.parent_offer_id?' · Changed price':'');card.append(detail);
   if(offer.status==='pending'&&offer.created_by!==pxChatUser.id){
    const actions=document.createElement('div');actions.className='px-offer-actions';
    const accept=document.createElement('button');accept.type='button';accept.textContent='Accept';accept.onclick=()=>respondPrimeXOffer(offer.id,'accept');actions.append(accept);
    const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='Decline';reject.onclick=()=>respondPrimeXOffer(offer.id,'reject');actions.append(reject);
-   const counter=document.createElement('button');counter.type='button';counter.className='secondary';counter.textContent='Counteroffer';counter.onclick=()=>{const raw=prompt('Enter your counteroffer amount in naira:');if(raw!==null)respondPrimeXOffer(offer.id,'counter',Number(raw));};actions.append(counter);
+   const counter=document.createElement('button');counter.type='button';counter.className='secondary';counter.textContent='Change the Price';counter.onclick=()=>{const raw=prompt('Enter the new price in naira:');if(raw!==null)respondPrimeXOffer(offer.id,'counter',Number(raw));};actions.append(counter);
+   card.append(actions);
+  }
+  else if(offer.status==='pending'&&offer.created_by===pxChatUser.id){
+   const actions=document.createElement('div');actions.className='px-offer-actions';
+   const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Cancel Offer';cancel.onclick=()=>cancelPrimeXOffer(offer.id);actions.append(cancel);
    card.append(actions);
   }
   history.append(card);
@@ -2441,12 +2446,17 @@ async function loadPrimeXOffers(conversation){
   const title=document.createElement('strong');title.textContent=latest.created_by===pxChatUser.id?'PRICE OFFER SENT':'PRICE OFFER RECEIVED';
   const amount=document.createElement('span');amount.className='px-offer-inline-amount';amount.textContent=pxOfferNaira(latest.amount);
   head.append(title,amount);inline.append(head);
-  const status=document.createElement('small');status.textContent=pxOfferStatusLabel(latest.status)+(latest.parent_offer_id?' · Counteroffer':'');inline.append(status);
+  const status=document.createElement('small');status.textContent=pxOfferStatusLabel(latest.status)+(latest.parent_offer_id?' · Changed price':'');inline.append(status);
   if(latest.status==='pending'&&latest.created_by!==pxChatUser.id){
    const actions=document.createElement('div');actions.className='px-offer-actions';
    const accept=document.createElement('button');accept.type='button';accept.textContent='Accept';accept.onclick=()=>respondPrimeXOffer(latest.id,'accept');actions.append(accept);
    const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='Decline';reject.onclick=()=>respondPrimeXOffer(latest.id,'reject');actions.append(reject);
-   const counter=document.createElement('button');counter.type='button';counter.className='secondary';counter.textContent='Counteroffer';counter.onclick=()=>{const raw=prompt('Enter your counteroffer amount in naira:');if(raw!==null)respondPrimeXOffer(latest.id,'counter',Number(raw));};actions.append(counter);
+   const counter=document.createElement('button');counter.type='button';counter.className='secondary';counter.textContent='Change the Price';counter.onclick=()=>{const raw=prompt('Enter the new price in naira:');if(raw!==null)respondPrimeXOffer(latest.id,'counter',Number(raw));};actions.append(counter);
+   inline.append(actions);
+  }
+  else if(latest.status==='pending'&&latest.created_by===pxChatUser.id){
+   const actions=document.createElement('div');actions.className='px-offer-actions';
+   const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Cancel Offer';cancel.onclick=()=>cancelPrimeXOffer(latest.id);actions.append(cancel);
    inline.append(actions);
   }
   messageHost.append(inline);messageHost.scrollTop=messageHost.scrollHeight;
@@ -2476,7 +2486,16 @@ async function respondPrimeXOffer(offerId,action,counterAmount){
  if(action==='counter'&&(!Number.isFinite(counterAmount)||counterAmount<=0)){pxChatSetStatus('Enter a valid counteroffer amount.');return;}
  const {error}=await supabaseClient.rpc('primex_respond_offer',{p_offer_id:offerId,p_action:action,p_counter_amount:action==='counter'?counterAmount:null});
  if(error){pxChatSetStatus('Could not update offer: '+error.message);return;}
- pxChatSetStatus(action==='accept'?'Offer accepted.':action==='reject'?'Offer declined.':'Counteroffer sent.');
+ pxChatSetStatus(action==='accept'?'Offer accepted.':action==='reject'?'Offer declined.':'New price sent.');
+ await loadPrimeXOffers(conversation);
+}
+async function cancelPrimeXOffer(offerId){
+ const conversation=pxChatConversations.find(c=>c.id===pxActiveConversationId);
+ if(!conversation)return;
+ if(!confirm('Cancel this pending offer? The chat history will remain.'))return;
+ const {error}=await supabaseClient.rpc('primex_cancel_offer',{p_offer_id:offerId});
+ if(error){pxChatSetStatus('Could not cancel offer: '+error.message);return;}
+ pxChatSetStatus('Offer cancelled.');
  await loadPrimeXOffers(conversation);
 }
 function pxStartOffersRealtime(conversation){
@@ -2535,7 +2554,12 @@ async function loadPrimeXDeliveryProposals(conversation){
     const actions=document.createElement('div');actions.className='px-offer-actions';
     const accept=document.createElement('button');accept.type='button';accept.textContent='Accept';accept.onclick=()=>respondPrimeXDeliveryProposal(latest.id,'accept');actions.append(accept);
     const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='Reject';reject.onclick=()=>respondPrimeXDeliveryProposal(latest.id,'reject');actions.append(reject);
-    const counter=document.createElement('button');counter.type='button';counter.className='secondary';counter.textContent='Counter';counter.onclick=()=>{const raw=prompt('Enter your counter delivery fee in naira:');if(raw!==null)respondPrimeXDeliveryProposal(latest.id,'counter',Number(raw));};actions.append(counter);
+    const counter=document.createElement('button');counter.type='button';counter.className='secondary';counter.textContent='Change Delivery Fee';counter.onclick=()=>{const raw=prompt('Enter the new delivery fee in naira:');if(raw!==null)respondPrimeXDeliveryProposal(latest.id,'counter',Number(raw));};actions.append(counter);
+    bubble.append(actions);
+   }
+   else if(latest.status==='pending'&&latest.created_by===pxChatUser.id){
+    const actions=document.createElement('div');actions.className='px-offer-actions';
+    const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Cancel Fee Proposal';cancel.onclick=()=>cancelPrimeXDeliveryProposal(latest.id);actions.append(cancel);
     bubble.append(actions);
    }
    messageHost.append(bubble);messageHost.scrollTop=messageHost.scrollHeight;
@@ -2573,6 +2597,15 @@ async function respondPrimeXDeliveryProposal(proposalId,action,counterAmount){
  });
  if(error){pxChatSetStatus('Could not update delivery proposal: '+error.message);return;}
  pxChatSetStatus(action==='accept'?'Delivery fee agreed.':action==='reject'?'Delivery fee proposal rejected.':'Counter delivery fee sent.');
+ await loadPrimeXDeliveryProposals(conversation);
+}
+async function cancelPrimeXDeliveryProposal(proposalId){
+ const conversation=pxChatConversations.find(c=>c.id===pxActiveConversationId);
+ if(!conversation)return;
+ if(!confirm('Cancel this pending delivery fee proposal? The chat history will remain.'))return;
+ const {error}=await supabaseClient.rpc('primex_cancel_delivery_proposal',{p_proposal_id:proposalId});
+ if(error){pxChatSetStatus('Could not cancel delivery fee: '+error.message);return;}
+ pxChatSetStatus('Delivery fee proposal cancelled.');
  await loadPrimeXDeliveryProposals(conversation);
 }
 function pxStartDeliveryRealtime(conversation){
