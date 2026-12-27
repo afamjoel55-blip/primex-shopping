@@ -1855,6 +1855,14 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
 </div>
 
 
+<!-- PrimeX seller storefront -->
+<div id="pxSellerStoreModal" class="px-overlay" role="dialog" aria-modal="true" aria-labelledby="pxSellerStoreTitle">
+ <div class="px-shell px-store-shell">
+  <div class="px-head"><div><small>PRIMEX MARKETPLACE • SELLER STORE</small><h2 id="pxSellerStoreTitle">Seller store</h2></div><button class="px-close" type="button" onclick="closePrimeXSellerStore()" aria-label="Close">×</button></div>
+  <div id="pxSellerStoreContent"><p class="px-message">Loading store...</p></div>
+ </div>
+</div>
+
 <!-- PrimeX private messaging -->
 <div id="pxChatOverlay" class="px-chat-overlay" role="dialog" aria-modal="true" aria-labelledby="pxChatTitle">
  <section class="px-chat-shell">
@@ -2150,22 +2158,66 @@ function editSellerProduct(p){
 async function deleteSellerProduct(id){if(!confirm('Delete this product from your store?'))return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;const {error}=await supabaseClient.from('products').delete().eq('id',id).eq('seller_id',user.id);if(error){showNotice('Could not delete product: '+error.message);return;}showNotice('Product deleted.');await loadSellerProducts();await loadProducts();}
 
 // Replace the storefront loader so specifications are available to product detail views.
+const pxSellerCache={};
+async function pxLoadSellerSummaries(ids){
+ const unique=[...new Set((ids||[]).filter(Boolean).map(String))].filter(id=>!pxSellerCache[id]);
+ if(!unique.length)return;
+ const [stores,profiles]=await Promise.all([
+  supabaseClient.from('seller_profiles').select('user_id,store_name,status,created_at').in('user_id',unique),
+  supabaseClient.from('profiles').select('id,full_name,avatar_url').in('id',unique)
+ ]);
+ const storeMap=new Map((stores.data||[]).map(x=>[String(x.user_id),x]));
+ const profileMap=new Map((profiles.data||[]).map(x=>[String(x.id),x]));
+ unique.forEach(id=>{const st=storeMap.get(id)||{},pr=profileMap.get(id)||{};pxSellerCache[id]={id,name:st.store_name||pr.full_name||'PrimeX Seller',avatar:pr.avatar_url||'',status:st.status||'',created_at:st.created_at||''};});
+}
+function pxSellerMarkup(p){
+ const seller=pxSellerCache[String(p.seller_id)]||{};
+ const name=seller.name||'View seller store';
+ const avatar=seller.avatar?`<img class="px-seller-avatar" src="${pxEscape(seller.avatar)}" alt="">`:`<span class="px-seller-avatar">${pxEscape((name[0]||'P').toUpperCase())}</span>`;
+ const approved=String(seller.status).toLowerCase()==='approved'?'<span class="px-seller-approved">✓ Approved seller</span>':'';
+ const wrap=document.createElement('div');wrap.className='px-seller-strip';
+ const action=document.createElement('button');action.type='button';action.innerHTML=`${avatar}<span class="px-seller-name">${pxEscape(name)}</span>${approved}`;
+ action.onclick=e=>{e.stopPropagation();openPrimeXSellerStore(p.seller_id);};wrap.append(action);return wrap;
+}
+async function openPrimeXSellerStore(sellerId){
+ if(!sellerId){showNotice('Seller information is not available yet.');return;}
+ const modal=document.getElementById('pxSellerStoreModal'),host=document.getElementById('pxSellerStoreContent');
+ modal.style.display='flex';host.innerHTML='<p class="px-message">Loading seller store...</p>';
+ await pxLoadSellerSummaries([sellerId]);
+ const seller=pxSellerCache[String(sellerId)]||{name:'PrimeX Seller'};
+ const {data:items,error}=await supabaseClient.from('products').select('id,title,price,image_url,image_urls,status,stock,description,category_id,categories(name),seller_id,specifications').eq('seller_id',sellerId).eq('status','active').order('created_at',{ascending:false});
+ if(error){host.textContent='Could not load this store: '+error.message;return;}
+ const avatar=seller.avatar?`<img class="px-store-avatar" src="${pxEscape(seller.avatar)}" alt="">`:`<div class="px-store-avatar" style="display:grid;place-items:center;font-size:25px;font-weight:800;color:#24344b">${pxEscape((seller.name||'P')[0].toUpperCase())}</div>`;
+ const joined=seller.created_at?new Date(seller.created_at).toLocaleDateString('en-NG',{month:'short',year:'numeric'}):'';
+ const meta=[String(seller.status).toLowerCase()==='approved'?'✓ Approved seller':'PrimeX seller',joined?'Member since '+joined:''].filter(Boolean).join(' • ');
+ host.innerHTML=`<div class="px-store-profile">${avatar}<div><h3>${pxEscape(seller.name||'PrimeX Seller')}</h3><div class="px-store-meta">${pxEscape(meta)}</div><button class="px-store-message" id="pxStoreMessageButton" type="button">Message Seller</button></div></div><h3 class="px-store-products-title">Products from this store (${(items||[]).length})</h3><div class="px-store-products" id="pxStoreProducts"></div>`;
+ const grid=host.querySelector('#pxStoreProducts');
+ (items||[]).forEach(item=>{
+  const p={id:item.id,name:item.title,price:Number(item.price),image:item.image_url||'',images:pxProductImageUrls(item),description:item.description||'',stock:item.stock,seller_id:item.seller_id,category:item.categories?.name||'Other',specifications:item.specifications||{}};
+  const card=document.createElement('article');card.className='px-store-product';
+  const img=document.createElement('img');img.src=p.image;img.alt=p.name;img.loading='lazy';
+  const info=document.createElement('div'),name=document.createElement('strong'),price=document.createElement('span');name.textContent=p.name;price.textContent=money(p.price);info.append(name,price);card.append(img,info);card.onclick=()=>{closePrimeXSellerStore();openProductDetailsByProduct(p);};grid.append(card);
+ });
+ if(!(items||[]).length)grid.innerHTML='<p class="px-message">This seller has no active products yet.</p>';
+ document.getElementById('pxStoreMessageButton').onclick=()=>{const product=products.find(x=>String(x.seller_id)===String(sellerId))||{seller_id:sellerId,name:seller.name};closePrimeXSellerStore();startPrimeXConversation(product);};
+}
+function closePrimeXSellerStore(){document.getElementById('pxSellerStoreModal').style.display='none';}
 async function loadProducts(){
  const {data,error}=await supabaseClient.from('products').select('id,title,description,price,image_url,image_urls,status,category_id,stock,seller_id,specifications,categories(name)').eq('status','active');
  if(error){console.error('Product loading error:',error);return;}
- if(data&&data.length){const db=data.map(p=>({id:p.id,name:p.title,category:p.categories?.name||'Other',price:Number(p.price),image:p.image_url||'',images:pxProductImageUrls(p),description:p.description||'',stock:p.stock,seller_id:p.seller_id,specifications:p.specifications||{},category_id:p.category_id}));products.splice(0,products.length,...db);renderProducts(products);}
+ if(data&&data.length){await pxLoadSellerSummaries(data.map(p=>p.seller_id));const db=data.map(p=>({id:p.id,name:p.title,category:p.categories?.name||'Other',price:Number(p.price),image:p.image_url||'',images:pxProductImageUrls(p),description:p.description||'',stock:p.stock,seller_id:p.seller_id,specifications:p.specifications||{},category_id:p.category_id}));products.splice(0,products.length,...db);renderProducts(products);}
 }
 function renderProducts(list){
  const grid=document.getElementById('productGrid');if(!grid)return;grid.innerHTML='';if(!list.length){grid.textContent='No products found. Try another search.';return;}
  list.forEach((p,index)=>{const card=document.createElement('article');card.className='product';const img=document.createElement('img');img.src=p.image||'';img.alt=p.name||'Product';img.loading='lazy';img.onerror=()=>{img.style.display='none';card.classList.add('image-missing');};img.style.cursor='pointer';img.onclick=()=>openProductDetailsByProduct(p);
- const info=document.createElement('div');info.className='product-info';const cat=document.createElement('small');cat.textContent=p.category||'Other';const name=document.createElement('h3');name.textContent=p.name||'Product';const price=document.createElement('div');price.className='price';price.textContent=money(Number(p.price||0));const view=document.createElement('button');view.className='add';view.textContent='View Details';view.onclick=()=>openProductDetailsByProduct(p);const add=document.createElement('button');add.className='add';add.style.background='#e9a51f';add.style.color='#17243a';add.textContent='Add to Cart';add.onclick=()=>addToCartByProduct(p);info.append(cat,name,price,view,add);card.append(img,info);grid.append(card);});
+ const info=document.createElement('div');info.className='product-info';const cat=document.createElement('small');cat.textContent=p.category||'Other';const name=document.createElement('h3');name.textContent=p.name||'Product';const price=document.createElement('div');price.className='price';price.textContent=money(Number(p.price||0));const seller=pxSellerMarkup(p);const view=document.createElement('button');view.className='add';view.textContent='View Details';view.onclick=()=>openProductDetailsByProduct(p);const add=document.createElement('button');add.className='add';add.style.background='#e9a51f';add.style.color='#17243a';add.textContent='Add to Cart';add.onclick=()=>addToCartByProduct(p);info.append(cat,name,price,seller,view,add);card.append(img,info);grid.append(card);});
 }
 function addToCartByProduct(p){const existing=cart.find(x=>x.id===p.id);if(existing)existing.quantity++;else cart.push({...p,quantity:1});updateCart();showNotice((p.name||'Product')+' added to cart!');}
 function updateCart(){const count=cart.reduce((n,p)=>n+p.quantity,0);document.getElementById('cartCount').textContent=count;const host=document.getElementById('cartItems');host.innerHTML='';if(!cart.length){host.textContent='Your cart is empty.';}else{cart.forEach(p=>{const row=document.createElement('div');row.className='cart-item';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.name||'Product';const meta=document.createElement('small');meta.textContent=p.quantity+' × '+money(Number(p.price||0));info.append(name,document.createElement('br'),meta);const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{cart=cart.filter(x=>x.id!==p.id);updateCart();};row.append(info,remove);host.append(row);});}const total=cart.reduce((sum,p)=>sum+Number(p.price||0)*p.quantity,0);document.getElementById('cartTotal').textContent='Total: '+money(total);}
 
 function openProductDetailsByProduct(p){pxCurrentDetailProduct=p;const modal=document.getElementById('pxProductDetailsModal');const host=document.getElementById('pxProductDetailsContent');document.getElementById('pxDetailTitle').textContent=p.name||'Product details';const specs=p.specifications||{};const labels={brand:'Brand',model:'Model',ram:'RAM',storage:'Storage',condition:'Condition',network:'Network',colour:'Colour',battery_health:'Battery health (%)',processor:'Processor',operating_system:'Operating system',make:'Make',year:'Year',mileage:'Mileage (km)',transmission:'Transmission',fuel_type:'Fuel type',size:'Size',material:'Material',warranty:'Warranty',dimensions:'Dimensions'};const entries=Object.entries(specs).filter(([k,v])=>v!==''&&v!==null&&v!==undefined);const specHtml=entries.length?entries.map(([k,v])=>`<div class="px-spec-item"><small>${pxEscape(labels[k]||k.replace(/_/g,' '))}</small><strong>${pxEscape(v)}</strong></div>`).join(''):'<p class="px-message">The seller has not added extra specifications.</p>';
- const galleryImages=(Array.isArray(p.images)&&p.images.length?p.images:[p.image]).filter(Boolean);if(!galleryImages.length)galleryImages.push('');host.innerHTML=`<div class="px-detail-layout"><div class="px-gallery"><img id="pxGalleryMainImage" class="px-detail-image" src="${pxEscape(galleryImages[0])}" alt="${pxEscape(p.name||'Product')} photo 1"><div class="px-gallery-controls"><button type="button" id="pxGalleryPrev" aria-label="Previous photo">‹</button><span class="px-gallery-count" id="pxGalleryCount">1 / ${galleryImages.length}</span><button type="button" id="pxGalleryNext" aria-label="Next photo">›</button></div></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn px-message-seller" id="pxMessageSellerButton" type="button">Message Seller</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div><p id="pxMessageSellerFeedback" class="px-message" role="status" aria-live="polite"></p></div></div>`;
- let galleryIndex=0;const galleryImg=document.getElementById('pxGalleryMainImage');const galleryCount=document.getElementById('pxGalleryCount');const showGalleryImage=()=>{galleryImg.src=galleryImages[galleryIndex]||'';galleryImg.alt=(p.name||'Product')+' photo '+(galleryIndex+1);galleryCount.textContent=(galleryIndex+1)+' / '+galleryImages.length;};document.getElementById('pxGalleryPrev').onclick=()=>{galleryIndex=(galleryIndex-1+galleryImages.length)%galleryImages.length;showGalleryImage();};document.getElementById('pxGalleryNext').onclick=()=>{galleryIndex=(galleryIndex+1)%galleryImages.length;showGalleryImage();};let galleryTouchX=null;galleryImg.addEventListener('touchstart',e=>{galleryTouchX=e.changedTouches[0].clientX;},{passive:true});galleryImg.addEventListener('touchend',e=>{if(galleryTouchX===null)return;const dx=e.changedTouches[0].clientX-galleryTouchX;galleryTouchX=null;if(Math.abs(dx)>35){galleryIndex=(galleryIndex+(dx<0?1:-1)+galleryImages.length)%galleryImages.length;showGalleryImage();}},{passive:true});if(galleryImages.length<2){document.querySelector('.px-gallery-controls').style.display='none';}
+ const galleryImages=(Array.isArray(p.images)&&p.images.length?p.images:[p.image]).filter(Boolean);if(!galleryImages.length)galleryImages.push('');host.innerHTML=`<div class="px-detail-layout"><div class="px-gallery"><img id="pxGalleryMainImage" class="px-detail-image" src="${pxEscape(galleryImages[0])}" alt="${pxEscape(p.name||'Product')} photo 1"><div class="px-gallery-controls"><button type="button" id="pxGalleryPrev" aria-label="Previous photo">‹</button><span class="px-gallery-count" id="pxGalleryCount">1 / ${galleryImages.length}</span><button type="button" id="pxGalleryNext" aria-label="Next photo">›</button></div></div><div><small style="color:#a56b0c;font-weight:800;text-transform:uppercase">${pxEscape(p.category||'Other')}</small><h2 style="font-size:25px;margin:9px 0;color:#14233d">${pxEscape(p.name||'Product')}</h2><div class="px-detail-price">${money(Number(p.price||0))}</div><div id="pxDetailSellerSlot"></div><p class="px-message">${p.stock!==undefined?'Available stock: '+pxEscape(p.stock):''}</p><h3 style="font-size:15px;margin:20px 0 8px">Product description</h3><p class="px-detail-description">${pxEscape(p.description||'No description provided by the seller.')}</p><h3 style="font-size:15px;margin:20px 0 8px">Specifications</h3><div class="px-spec-table">${specHtml}</div><div class="px-detail-actions"><button class="px-btn gold" id="pxDetailAddCart">Add to Cart</button><button class="px-btn px-message-seller" id="pxMessageSellerButton" type="button">Message Seller</button><button class="px-btn light" onclick="closeProductDetails()">Continue shopping</button></div><p id="pxMessageSellerFeedback" class="px-message" role="status" aria-live="polite"></p></div></div>`;
+ const sellerSlot=document.getElementById('pxDetailSellerSlot');if(sellerSlot)sellerSlot.append(pxSellerMarkup(p));\n let galleryIndex=0;const galleryImg=document.getElementById('pxGalleryMainImage');const galleryCount=document.getElementById('pxGalleryCount');const showGalleryImage=()=>{galleryImg.src=galleryImages[galleryIndex]||'';galleryImg.alt=(p.name||'Product')+' photo '+(galleryIndex+1);galleryCount.textContent=(galleryIndex+1)+' / '+galleryImages.length;};document.getElementById('pxGalleryPrev').onclick=()=>{galleryIndex=(galleryIndex-1+galleryImages.length)%galleryImages.length;showGalleryImage();};document.getElementById('pxGalleryNext').onclick=()=>{galleryIndex=(galleryIndex+1)%galleryImages.length;showGalleryImage();};let galleryTouchX=null;galleryImg.addEventListener('touchstart',e=>{galleryTouchX=e.changedTouches[0].clientX;},{passive:true});galleryImg.addEventListener('touchend',e=>{if(galleryTouchX===null)return;const dx=e.changedTouches[0].clientX-galleryTouchX;galleryTouchX=null;if(Math.abs(dx)>35){galleryIndex=(galleryIndex+(dx<0?1:-1)+galleryImages.length)%galleryImages.length;showGalleryImage();}},{passive:true});if(galleryImages.length<2){document.querySelector('.px-gallery-controls').style.display='none';}
  document.getElementById('pxDetailAddCart').onclick=()=>addToCartByProduct(p);
   document.getElementById('pxMessageSellerButton').onclick=()=>startPrimeXConversation(p);
   modal.style.display='flex';
@@ -2867,5 +2919,27 @@ setTimeout(()=>refreshPrimeXUnreadCount(),1200);
 setInterval(()=>refreshPrimeXUnreadCount(),20000);
 </script>
 
+<style id="px-seller-store-styles">
+.px-seller-strip{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 9px;border:1px solid #dce2e9;border-radius:10px;background:#f8fafc;min-width:0}
+.px-seller-strip button{border:0;background:transparent;color:#34445a;display:flex;align-items:center;gap:7px;min-width:0;text-align:left;font-size:12px;font-weight:700;width:100%}
+.px-seller-strip button:hover{color:#a56b0c}
+.px-seller-avatar{width:27px;height:27px;border-radius:50%;object-fit:cover;background:#dce3eb;flex:0 0 27px;display:grid;place-items:center;font-weight:800;color:#24344b}
+.px-seller-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-seller-approved{font-size:10px;color:#16834a;font-weight:700;white-space:nowrap}
+.px-store-shell{max-width:850px}
+.px-store-profile{display:flex;align-items:center;gap:14px;padding:16px;background:#f4f6f9;border:1px solid #e1e6ed;border-radius:14px;margin-bottom:18px}
+.px-store-avatar{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:50%;background:#dce3eb}
+.px-store-profile h3{font-size:20px;color:#14233d;margin-bottom:5px}
+.px-store-meta{font-size:12px;color:#667386}
+.px-store-products-title{font-size:16px;margin:15px 0 10px;color:#14233d}
+.px-store-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.px-store-product{border:1px solid #e0e5eb;border-radius:12px;overflow:hidden;background:#fff;cursor:pointer}
+.px-store-product img{width:100%;height:145px;object-fit:cover;display:block;background:#eef1f5}
+.px-store-product div{padding:9px}
+.px-store-product strong{display:block;font-size:13px;color:#24344b;line-height:1.35}
+.px-store-product span{display:block;color:#16834a;font-weight:800;margin-top:6px;font-size:13px}
+.px-store-message{margin-top:14px;border:0;border-radius:9px;padding:11px 16px;background:#14233d;color:#fff;font-weight:700}
+@media(max-width:520px){.px-store-products{grid-template-columns:repeat(2,minmax(0,1fr))}.px-store-product img{height:115px}.px-seller-strip{padding:7px}.px-seller-approved{font-size:9px}}
+</style>
 </body>
 </html>
