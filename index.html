@@ -683,6 +683,34 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 .px-offer-view{background:transparent;color:#e7c76a}
 @media(max-width:520px){.px-offer-quick-card{margin:8px 8px 0}.px-offer-quick-actions{width:100%}.px-offer-quick-actions button{flex:1}}
 </style>
+
+<style id="primex-delivery-proposals">
+#pxDeliveryPanel{padding:12px 14px;background:#101f35;border-top:1px solid rgba(244,169,40,.25);color:#eef3fb}
+#pxDeliveryPanel[hidden]{display:none!important}
+#pxDeliveryPanel .px-delivery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+#pxDeliveryPanel .px-delivery-head strong{color:#f4b544;font-size:13px}
+#pxDeliveryPanel .px-delivery-close{background:transparent;border:0;color:#d7deea;cursor:pointer}
+#pxDeliveryHistory{display:grid;gap:8px;margin:8px 0}
+#pxDeliveryPanel .px-delivery-card{padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#172942}
+#pxDeliveryPanel .px-delivery-card strong{display:block;font-size:14px}
+#pxDeliveryPanel .px-delivery-card small{display:block;color:#b9c5d5;margin-top:4px}
+#pxDeliveryPanel .px-delivery-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+#pxDeliveryPanel input{min-width:0;flex:1 1 150px;padding:11px;border:1px solid #46566d;border-radius:9px;background:#0b1728;color:white}
+#pxDeliveryPanel button:not(.px-delivery-close){padding:9px 12px;border:0;border-radius:9px;background:#e9a52e;color:#17233a;font-weight:700;cursor:pointer}
+#pxDeliveryPanel button.secondary{background:#293b54;color:#edf2fa}
+#pxDeliveryPanel button:disabled{opacity:.55;cursor:not-allowed}
+#pxDeliveryHint{font-size:11px;color:#b9c5d5;margin-top:8px}
+#pxChatMessages>.px-delivery-inline{display:block;flex:0 0 auto;align-self:flex-start;width:fit-content;max-width:min(82%,560px);padding:12px 14px;border-radius:14px 14px 14px 4px;background:#20334d;color:#f4f7fc;border:1px solid rgba(244,169,40,.28);box-sizing:border-box}
+#pxChatMessages>.px-delivery-inline.mine{align-self:flex-end;margin-left:auto;background:#174c3c;border-color:rgba(89,210,151,.25);border-radius:14px 14px 4px 14px}
+.px-delivery-inline strong{display:block;font-size:12px;color:#f4b544;letter-spacing:.04em}
+.px-delivery-inline .px-delivery-amount{display:block;font-size:19px;font-weight:800;margin:4px 0}
+.px-delivery-inline small{display:block;color:#d0d9e5}
+.px-delivery-inline .px-offer-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.px-delivery-inline .px-offer-actions button{padding:7px 10px;border:0;border-radius:8px;background:#e9a52e;color:#17233a;font-weight:700;cursor:pointer}
+.px-delivery-inline .px-offer-actions button.secondary{background:#344a63;color:#fff}
+@media(max-width:680px){#pxDeliveryPanel{padding:10px}.px-delivery-inline{max-width:88%!important}}
+</style>
+
 </head>
 <body>
 
@@ -1845,10 +1873,20 @@ async function updateSellerApplication(userId, newStatus, clickedButton, otherBu
      </form>
      <p class="px-offer-hint" id="pxOfferHint">Offers are private between the buyer and seller. Agree on delivery separately before payment.</p>
     </section>
+    <section id="pxDeliveryPanel" hidden aria-label="Delivery fee agreement">
+     <div class="px-delivery-head"><strong>Delivery fee agreement</strong><button type="button" class="px-delivery-close" onclick="pxCloseDeliveryPanel()">Cancel ✕</button></div>
+     <div id="pxDeliveryHistory">Loading delivery proposals…</div>
+     <form id="pxDeliveryForm" class="px-delivery-form" onsubmit="submitPrimeXDeliveryProposal(event)">
+      <input id="pxDeliveryAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Delivery fee (₦)" aria-label="Delivery fee" required>
+      <button id="pxDeliverySubmit" type="submit">Propose fee</button>
+     </form>
+     <p id="pxDeliveryHint">Agree on the delivery fee here before checkout. Never pay a personal account.</p>
+    </section>
     <div id="pxChatQuickActions" class="px-chat-quick-actions" hidden aria-label="Quick messages">
      <button type="button" onclick="pxSendQuickMessage('Hi, is this item still available?')">Is this available?</button>
      <button type="button" onclick="pxSendQuickMessage('What is your best price?')">What's your best price?</button>
      <button type="button" onclick="pxFocusOffer()">Make an offer</button>
+     <button type="button" onclick="pxOpenDeliveryPanel()">Delivery fee</button>
     </div>
     <form id="pxChatCompose" class="px-chat-compose" onsubmit="sendPrimeXMessage(event)">
      <textarea id="pxChatInput" maxlength="3000" placeholder="Write a message…" aria-label="Write a message" disabled required></textarea>
@@ -2134,6 +2172,7 @@ let pxChatThreadChannel = null;
 let pxChatRefreshTimer = null;
 let pxChatLastMessageRefresh = 0;
 let pxOffersRealtimeChannel = null;
+let pxDeliveryRealtimeChannel = null;
 
 async function pxGetSignedInUser(){
  const {data:{user},error}=await supabaseClient.auth.getUser();
@@ -2439,6 +2478,102 @@ function pxStartOffersRealtime(conversation){
   }).subscribe();
 }
 
+
+function pxOpenDeliveryPanel(){
+ const panel=document.getElementById('pxDeliveryPanel');
+ if(panel)panel.hidden=false;
+ const input=document.getElementById('pxDeliveryAmount');
+ if(input)input.focus();
+}
+function pxCloseDeliveryPanel(){
+ const panel=document.getElementById('pxDeliveryPanel');
+ if(panel)panel.hidden=true;
+}
+async function loadPrimeXDeliveryProposals(conversation){
+ const history=document.getElementById('pxDeliveryHistory');
+ const form=document.getElementById('pxDeliveryForm');
+ const messageHost=document.getElementById('pxChatMessages');
+ if(!history||!form)return;
+ history.textContent='Loading delivery proposals…';
+ const {data,error}=await supabaseClient.from('delivery_proposals')
+  .select('id,amount,status,created_by,buyer_id,seller_id,parent_proposal_id,created_at')
+  .eq('conversation_id',conversation.id).order('created_at',{ascending:true});
+ if(pxActiveConversationId!==conversation.id)return;
+ if(error){history.textContent='Could not load delivery proposals: '+error.message;return;}
+ const proposals=data||[];
+ history.innerHTML='';
+ if(messageHost)messageHost.querySelectorAll('[data-delivery-inline="true"]').forEach(el=>el.remove());
+ if(!proposals.length){
+  const empty=document.createElement('small');empty.textContent='No delivery fee has been proposed yet.';history.append(empty);
+ } else {
+  const latest=proposals[proposals.length-1];
+  const card=document.createElement('div');card.className='px-delivery-card';
+  const title=document.createElement('strong');
+  title.textContent=(latest.created_by===pxChatUser.id?'Your proposal: ':'Delivery fee proposed: ')+pxOfferNaira(latest.amount);
+  const status=document.createElement('small');
+  status.textContent=pxOfferStatusLabel(latest.status)+(latest.parent_proposal_id?' · Counter-proposal':'');
+  card.append(title,status);history.append(card);
+  if(messageHost){
+   const bubble=document.createElement('article');
+   bubble.className='px-delivery-inline'+(latest.created_by===pxChatUser.id?' mine':'');
+   bubble.dataset.deliveryInline='true';
+   const heading=document.createElement('strong');
+   heading.textContent=latest.created_by===pxChatUser.id?'DELIVERY FEE PROPOSED':'DELIVERY FEE RECEIVED';
+   const amount=document.createElement('span');amount.className='px-delivery-amount';amount.textContent=pxOfferNaira(latest.amount);
+   const detail=document.createElement('small');detail.textContent=pxOfferStatusLabel(latest.status)+(latest.parent_proposal_id?' · Counter-proposal':'');
+   bubble.append(heading,amount,detail);
+   if(latest.status==='pending'&&latest.created_by!==pxChatUser.id){
+    const actions=document.createElement('div');actions.className='px-offer-actions';
+    const accept=document.createElement('button');accept.type='button';accept.textContent='Accept';accept.onclick=()=>respondPrimeXDeliveryProposal(latest.id,'accept');actions.append(accept);
+    const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='Reject';reject.onclick=()=>respondPrimeXDeliveryProposal(latest.id,'reject');actions.append(reject);
+    const counter=document.createElement('button');counter.type='button';counter.className='secondary';counter.textContent='Counter';counter.onclick=()=>{const raw=prompt('Enter your counter delivery fee in naira:');if(raw!==null)respondPrimeXDeliveryProposal(latest.id,'counter',Number(raw));};actions.append(counter);
+    bubble.append(actions);
+   }
+   messageHost.append(bubble);messageHost.scrollTop=messageHost.scrollHeight;
+  }
+ }
+ const pending=proposals.some(p=>p.status==='pending');
+ const accepted=proposals.some(p=>p.status==='accepted');
+ const input=document.getElementById('pxDeliveryAmount');
+ const submit=document.getElementById('pxDeliverySubmit');
+ if(input)input.disabled=pending||accepted;
+ if(submit)submit.disabled=pending||accepted;
+ const hint=document.getElementById('pxDeliveryHint');
+ if(hint)hint.textContent=accepted?'Delivery fee agreed. Checkout integration will use this amount in a later step.':pending?'A delivery fee proposal is awaiting the other participant’s response.':'Either participant can propose the delivery fee.';
+}
+async function submitPrimeXDeliveryProposal(event){
+ event.preventDefault();
+ const conversation=pxChatConversations.find(c=>c.id===pxActiveConversationId);
+ const input=document.getElementById('pxDeliveryAmount');
+ const button=document.getElementById('pxDeliverySubmit');
+ const amount=Number(input?.value);
+ if(!conversation||!Number.isFinite(amount)||amount<0){pxChatSetStatus('Enter a valid delivery fee.');return;}
+ button.disabled=true;button.textContent='Sending…';
+ const {error}=await supabaseClient.rpc('primex_create_delivery_proposal',{p_conversation_id:conversation.id,p_amount:amount});
+ button.disabled=false;button.textContent='Propose fee';
+ if(error){pxChatSetStatus('Could not propose delivery fee: '+error.message);return;}
+ input.value='';pxChatSetStatus('Delivery fee proposal sent.');
+ await loadPrimeXDeliveryProposals(conversation);
+}
+async function respondPrimeXDeliveryProposal(proposalId,action,counterAmount){
+ const conversation=pxChatConversations.find(c=>c.id===pxActiveConversationId);
+ if(!conversation)return;
+ if(action==='counter'&&(!Number.isFinite(counterAmount)||counterAmount<0)){pxChatSetStatus('Enter a valid counter delivery fee.');return;}
+ const {error}=await supabaseClient.rpc('primex_respond_delivery_proposal',{
+  p_proposal_id:proposalId,p_action:action,p_counter_amount:action==='counter'?counterAmount:null
+ });
+ if(error){pxChatSetStatus('Could not update delivery proposal: '+error.message);return;}
+ pxChatSetStatus(action==='accept'?'Delivery fee agreed.':action==='reject'?'Delivery fee proposal rejected.':'Counter delivery fee sent.');
+ await loadPrimeXDeliveryProposals(conversation);
+}
+function pxStartDeliveryRealtime(conversation){
+ if(pxDeliveryRealtimeChannel){try{supabaseClient.removeChannel(pxDeliveryRealtimeChannel);}catch(e){}pxDeliveryRealtimeChannel=null;}
+ pxDeliveryRealtimeChannel=supabaseClient.channel('primex-delivery-'+conversation.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'delivery_proposals',filter:'conversation_id=eq.'+conversation.id},()=>{
+   if(pxActiveConversationId===conversation.id)loadPrimeXDeliveryProposals(conversation);
+  }).subscribe();
+}
+
 async function startPrimeXConversation(product){
  const button=document.getElementById('pxMessageSellerButton');
  const feedback=document.getElementById('pxMessageSellerFeedback');
@@ -2500,6 +2635,8 @@ async function openPrimeXConversation(id){
  await loadPrimeXMessages(id);
  await loadPrimeXOffers(conversation);
  pxStartOffersRealtime(conversation);
+ await loadPrimeXDeliveryProposals(conversation);
+ pxStartDeliveryRealtime(conversation);
  await pxChatStartPresence(conversation);
  await refreshPrimeXUnreadCount();
 }
