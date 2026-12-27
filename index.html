@@ -636,8 +636,10 @@ body.px-discover-mode .products{grid-template-columns:repeat(4,minmax(0,1fr));ga
 
 <style>
 /* Offer cards appear inline at the end of the message conversation */
-.px-offer-inline{align-self:stretch;max-width:min(92%,620px);margin:8px auto 8px 0;padding:12px 14px;border:1px solid rgba(212,175,55,.42);border-radius:14px;background:rgba(15,34,58,.96);color:#f4f6fb;box-shadow:0 5px 18px rgba(0,0,0,.16)}
-.px-offer-inline.mine{margin:8px 0 8px auto;border-color:rgba(91,178,143,.38);background:rgba(14,49,48,.96)}
+/* Offer is a normal, compact chat bubble in the message flow — never an overlay */
+#pxChatMessages > .px-offer-inline{position:relative!important;inset:auto!important;float:none!important;display:block!important;flex:0 0 auto!important;align-self:flex-start!important;width:fit-content!important;max-width:min(78%,560px)!important;min-width:0!important;box-sizing:border-box!important;margin:8px auto 8px 0!important;padding:11px 13px!important;border:1px solid rgba(212,175,55,.42)!important;border-radius:16px 16px 16px 5px!important;background:rgba(15,34,58,.96)!important;color:#f4f6fb!important;box-shadow:0 3px 12px rgba(0,0,0,.14)!important;order:9999!important}
+#pxChatMessages > .px-offer-inline.mine{align-self:flex-end!important;margin:8px 0 8px auto!important;border-color:rgba(91,178,143,.38)!important;border-radius:16px 16px 5px 16px!important;background:rgba(14,49,48,.96)!important}
+@media(max-width:680px){#pxChatMessages > .px-offer-inline{max-width:86%!important}}
 .px-offer-inline-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .px-offer-inline-head strong{color:#f2d276;font-size:13px}
 .px-offer-inline-amount{font-size:17px;font-weight:800;white-space:nowrap}
