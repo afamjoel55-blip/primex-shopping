@@ -3174,6 +3174,141 @@ setInterval(()=>refreshPrimeXUnreadCount(),20000);
 }
 </style>
 
+
+<style id="px-mobile-two-column-seller-repair">
+/* Keep two products per row on phones; compact the seller area to fit each card. */
+@media screen and (max-width: 600px) {
+  .products {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .product {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .product img {
+    width: 100% !important;
+    height: 145px !important;
+    max-height: 145px !important;
+    object-fit: contain !important;
+    padding: 7px !important;
+    box-sizing: border-box !important;
+  }
+  .product-info {
+    padding: 8px !important;
+    min-width: 0 !important;
+  }
+  .product-info .px-seller-strip {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 6px 0 7px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .product-info .px-seller-card-action {
+    display: grid !important;
+    grid-template-columns: 30px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    grid-template-areas: "avatar info" "store store" !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 4px 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 7px !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+  }
+  .product-info .px-seller-card-action .px-seller-avatar {
+    grid-area: avatar !important;
+    display: block !important;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    min-height: 30px !important;
+    flex: none !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+  }
+  .product-info .px-seller-card-action .px-seller-info {
+    grid-area: info !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+    line-height: 1.2 !important;
+  }
+  .product-info .px-seller-card-action .px-seller-name {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    word-break: normal !important;
+  }
+  .product-info .px-seller-card-action .px-seller-approved-line {
+    display: block !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+  .product-info .px-seller-card-action .px-seller-meta {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    font-size: 8px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+  .product-info .px-seller-card-action .px-seller-meta > span {
+    display: inline !important;
+    white-space: normal !important;
+  }
+  .product-info .px-seller-card-action .px-seller-open {
+    grid-area: store !important;
+    display: block !important;
+    justify-self: end !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+}
+</style>
+
 </body>
 </html>
 
