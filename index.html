@@ -2959,6 +2959,117 @@ setInterval(()=>refreshPrimeXUnreadCount(),20000);
 .px-store-message{margin-top:14px;border:0;border-radius:9px;padding:11px 16px;background:#14233d;color:#fff;font-weight:700}
 @media(max-width:520px){.px-store-products{grid-template-columns:repeat(2,minmax(0,1fr))}.px-store-product img{height:115px;object-fit:contain;object-position:center;padding:5px}.px-seller-strip{padding:7px}.px-seller-approved{font-size:9px}}
 </style>
+
+<style id="px-mobile-seller-card-layout-repair-v2">
+/* Reflow seller card on narrow product tiles: seller details get the full text width. */
+@media (max-width: 600px) {
+  .product-info .px-seller-strip {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 6px 0 7px !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .product-info .px-seller-card-action {
+    display: grid !important;
+    grid-template-columns: 42px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    grid-template-areas:
+      "avatar info"
+      "avatar store" !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 4px 9px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
+    padding: 8px 9px !important;
+    overflow: visible !important;
+    text-align: left !important;
+  }
+  .product-info .px-seller-card-action .px-seller-avatar {
+    grid-area: avatar !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    flex: none !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    align-self: start !important;
+  }
+  .product-info .px-seller-card-action .px-seller-info {
+    grid-area: info !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: none !important;
+    gap: 2px !important;
+    overflow: visible !important;
+    line-height: 1.25 !important;
+  }
+  .product-info .px-seller-card-action .px-seller-name {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+  .product-info .px-seller-card-action .px-seller-approved-line {
+    display: block !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  .product-info .px-seller-card-action .px-seller-meta {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    font-size: 9px !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  .product-info .px-seller-card-action .px-seller-meta > span {
+    display: inline !important;
+    white-space: normal !important;
+  }
+  .product-info .px-seller-card-action .px-seller-open {
+    grid-area: store !important;
+    display: inline-block !important;
+    justify-self: end !important;
+    align-self: center !important;
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+}
+</style>
+
 </body>
 </html>
 
