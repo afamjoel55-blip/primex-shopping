@@ -2913,15 +2913,16 @@ function renderProducts(list){
  if(!list.length){grid.textContent='No products found. Try another search.';return;}
  list.forEach(p=>{
   const card=document.createElement('article');card.className='product';
-  const save=document.createElement('button');save.type='button';save.className='product-save'+(isPrimeXSaved(p.id)?' saved':'');save.textContent=isPrimeXSaved(p.id)?'♥':'♡';save.setAttribute('aria-label',isPrimeXSaved(p.id)?'Remove from saved':'Save product');save.onclick=()=>togglePrimeXSaved(p.id);
+  const save=document.createElement('button');save.type='button';save.className='product-save'+(isPrimeXSaved(p.id)?' saved':'');save.textContent=isPrimeXSaved(p.id)?'♥':'♡';save.setAttribute('aria-label',isPrimeXSaved(p.id)?'Remove from saved':'Save product');save.onclick=e=>{e.stopPropagation();togglePrimeXSaved(p.id);};
   const img=document.createElement('img');img.src=p.image||'';img.alt=p.name||'Product';img.loading='lazy';img.onerror=()=>{img.style.display='none';card.classList.add('image-missing');};img.style.cursor='pointer';img.onclick=()=>openProductDetailsByProduct(p);
   const info=document.createElement('div');info.className='product-info';
   const cat=document.createElement('small');cat.textContent=p.category||'Other';
   const name=document.createElement('h3');name.textContent=p.name||'Product';
+  const seller=pxSellerMarkup(p);
   const price=document.createElement('div');price.className='price';price.textContent=money(Number(p.price||0));
-  const view=document.createElement('button');view.className='add';view.textContent='View Details';view.onclick=()=>openProductDetailsByProduct(p);
-  const add=document.createElement('button');add.className='add';add.style.background='#e9a51f';add.style.color='#17243a';add.textContent='Add to Cart';add.onclick=()=>addToCartByProduct(p);
-  info.append(cat,name,price,view,add);card.append(save,img,info);grid.append(card);
+  const view=document.createElement('button');view.className='add';view.type='button';view.textContent='View Details';view.onclick=e=>{e.stopPropagation();openProductDetailsByProduct(p);};
+  const add=document.createElement('button');add.className='add';add.type='button';add.style.background='#e9a51f';add.style.color='#17243a';add.textContent='Add to Cart';add.onclick=e=>{e.stopPropagation();addToCartByProduct(p);};
+  info.append(cat,name,seller,price,view,add);card.append(save,img,info);grid.append(card);
  });
 }
 
